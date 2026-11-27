@@ -1,0 +1,223 @@
+# EcoPulse REST API Contract — v1
+
+**Status:** Approved 27 Nov 2026 (Mashal, Umaina)
+**Base URL:** `http://<host>:8080/api/v1`
+
+> **Change rule:** any change to this file must be made in a PR that lists every affected
+> Android class, backend class and diagram. Both developers approve before merge.
+> Android and backend must never invent request/response fields that are not in this file.
+
+---
+
+## 1. Conventions
+
+- **Format:** JSON everywhere, except `POST /reports` (multipart) and `GET /reports/{id}/photo` (image bytes).
+- **Auth:** every endpoint except `POST /auth/register` and `POST /auth/login` requires
+  `Authorization: Bearer <token>`.
+- **Field names:** camelCase.
+- **Timestamps:** ISO-8601 UTC, e.g. `2026-12-03T09:15:00Z`. Plain dates: `2026-12-03`.
+  Android converts to PKT for display.
+- **Decimals:** JSON numbers (not strings).
+- **Enums:** UPPER_SNAKE_CASE strings, e.g. `"UNHEALTHY"`, `"WATER_POLLUTION"`.
+- **Optional fields** are marked `?`. Absent optional values are sent as `null`, never omitted from responses.
+
+### Paging
+
+Lists that can grow accept `?page=0&size=20` (page starts at 0, size max 100) and return:
+
+```json
+{ "items": [], "page": 0, "size": 20, "totalItems": 57, "totalPages": 3 }
+```
+
+### Status codes
+
+| Code | Meaning |
+|---|---|
+| 200 | OK |
+| 201 | Created (response has the created object) |
+| 204 | No Content |
+| 400 | Validation failed / bad parameter |
+| 401 | Missing, invalid or expired token; wrong login credentials |
+| 403 | Authenticated but not allowed |
+| 404 | Not found (also used for another user's resource, so ids are never confirmed) |
+| 409 | Conflict (e.g. email already registered) |
+| 413 | Uploaded file too large |
+| 415 | Unsupported file type |
+| 503 | Open-Meteo unavailable and no cached forecast |
+
+### Error body (all errors, produced only by `GlobalExceptionHandler`)
+
+```json
+{
+  "timestamp": "2026-12-03T09:15:00Z",
+  "status": 400,
+  "error": "VALIDATION_FAILED",
+  "message": "Request has invalid fields",
+  "path": "/api/v1/plantation/logs",
+  "fieldErrors": [
+    { "field": "treeCount", "message": "must be between 1 and 10000" }
+  ]
+}
+```
+
+`fieldErrors` is an empty array when not applicable.
+
+**Error codes:** `VALIDATION_FAILED`, `INVALID_CREDENTIALS`, `TOKEN_INVALID`, `TOKEN_EXPIRED`,
+`FORBIDDEN`, `NOT_FOUND`, `EMAIL_TAKEN`, `FILE_TOO_LARGE`, `UNSUPPORTED_FILE_TYPE`,
+`WEATHER_UNAVAILABLE`, `INTERNAL_ERROR`.
+
+Android shows `message` to the user and highlights the input fields named in `fieldErrors`.
+On any 401 (except login), Android clears the stored token and returns to the login screen.
+
+---
+
+## 2. Shared shapes
+
+```json
+// StationDto
+{ "id": 1, "name": "Islamabad Station", "city": "Islamabad", "region": "POTOHAR",
+  "latitude": 33.684400, "longitude": 73.047900 }
+
+// UserDto
+{ "id": 7, "fullName": "Mashal Test", "email": "mashal@test.com",
+  "homeStation": { /* StationDto */ } , "pm25Threshold": 55.5, "pm10Threshold": 155.0,
+  "waterAlertsEnabled": true, "createdAt": "2026-11-28T10:00:00Z" }
+```
+
+`homeStation` may be `null` until the user picks one.
+
+---
+
+## 3. Endpoints
+
+### Auth
+
+| ID | Method + path | Auth | Request | Success | Errors |
+|---|---|---|---|---|---|
+| A1 | `POST /auth/register` | Public | `{fullName, email, password}` | 201 `UserDto` | 400, 409 `EMAIL_TAKEN` |
+| A2 | `POST /auth/login` | Public | `{email, password}` | 200 `{token, tokenType: "Bearer", expiresIn: 86400, user: UserDto}` | 400, 401 `INVALID_CREDENTIALS` |
+
+### User and stations
+
+| ID | Method + path | Request | Success | Errors |
+|---|---|---|---|---|
+| U1 | `GET /users/me` | — | 200 `UserDto` | 401 |
+| U2 | `PUT /users/me/settings` | `{homeStationId, pm25Threshold, pm10Threshold, waterAlertsEnabled}` | 200 `UserDto` | 400, 404 station |
+| S1 | `GET /stations` | — | 200 `[StationDto]` | 401 |
+
+### Dashboard
+
+| ID | Method + path | Request | Success | Errors |
+|---|---|---|---|---|
+| D1 | `GET /dashboard` | — | 200 `{station, latestAir, latestWater, unreadAlerts, treesPlanted, myReports, totalReports}` | 401 |
+
+`station` = user's home station (`StationDto` or `null`); `latestAir` / `latestWater` = same shape as Q1 / W1 or `null`.
+
+### Air quality
+
+| ID | Method + path | Request | Success | Errors |
+|---|---|---|---|---|
+| Q1 | `GET /air/latest?stationId=` (default: home station) | — | 200 `{id, station, pm25, pm10, category, healthAdvice: [string], source: "SIMULATED", recordedAt}` | 400 no station given and no home station, 404 no readings yet |
+| Q2 | `GET /air/history?stationId=&hours=24` (hours 1–168) | — | 200 `[AirReadingDto]`, oldest first | 400 |
+
+`category`: `GOOD`, `MODERATE`, `UNHEALTHY_SENSITIVE`, `UNHEALTHY`, `VERY_UNHEALTHY`, `HAZARDOUS`
+(breakpoints in `docs/thresholds.md`).
+
+### Water quality
+
+| ID | Method + path | Request | Success | Errors |
+|---|---|---|---|---|
+| W1 | `GET /water/latest?stationId=` | — | 200 `{id, station, ph, tdsMgL, turbidityNtu, status, flags: [{parameter, value, level, note}], disclaimer, source: "SIMULATED", recordedAt}` | 400, 404 |
+| W2 | `GET /water/history?stationId=&hours=24` | — | 200 `[WaterReadingDto]`, oldest first | 400 |
+
+`status`: `NORMAL`, `CAUTION`, `NEEDS_FURTHER_TESTING`. `flags[].parameter`: `PH`, `TDS`, `TURBIDITY`;
+`flags[].level`: same values as `status`. `disclaimer` is always present and must always be displayed.
+
+### Alerts
+
+| ID | Method + path | Request | Success | Errors |
+|---|---|---|---|---|
+| L1 | `GET /alerts?unreadOnly=false&page=0&size=20` | — | 200 page of `{id, alertType, severity, title, message, read, createdAt}` | 401 |
+| L2 | `GET /alerts/unread-count` | — | 200 `{count}` | 401 |
+| L3 | `PATCH /alerts/{id}/read` | — | 204 | 404 (not found or not yours) |
+| L4 | `PATCH /alerts/read-all` | — | 204 | 401 |
+
+`alertType`: `AIR`, `WATER`. `severity`: `INFO`, `WARNING`, `CRITICAL`.
+
+### Plantation advisor
+
+| ID | Method + path | Request | Success | Errors |
+|---|---|---|---|---|
+| P1 | `GET /plantation/regions` | — | 200 `[{code, label}]` | 401 |
+| P2 | `GET /plantation/recommendations?region=&season=` (season optional; default = current or next planting season) | — | 200 `{region, season, isPlantingSeasonNow, advice, species: [{id, commonName, urduName, scientificName, description, waterNeed}]}` | 400 bad region/season |
+| P3 | `POST /plantation/logs` | `{speciesId, treeCount, locationName, latitude?, longitude?, plantedOn, notes?}` | 201 `PlantationLogDto` | 400, 404 species |
+| P4 | `GET /plantation/logs?page=0&size=20` | — | 200 page of `PlantationLogDto` + `totalTrees` | 401 |
+
+`region`: `POTOHAR`, `PUNJAB_PLAINS`, `SINDH`, `KPK`, `BALOCHISTAN`, `NORTHERN`.
+`season`: `SPRING`, `MONSOON`. `waterNeed`: `LOW`, `MEDIUM`, `HIGH`.
+`PlantationLogDto` = `{id, species: {id, commonName}, treeCount, locationName, latitude, longitude, plantedOn, notes, createdAt}`.
+
+### Rainwater calculator
+
+| ID | Method + path | Request | Success | Errors |
+|---|---|---|---|---|
+| R1 | `POST /rainwater/calculate` | `{roofAreaM2, roofType, latitude, longitude, forecastDays?, manualRainfallMm?}` | 200 `{id, rainfallMm, dailyRainfall: [{date, mm}], runoffFactor, harvestedLitres, suggestedTankLitres, rainfallSource, forecastFetchedAt, formula}` (also saves the calculation) | 400, 503 `WEATHER_UNAVAILABLE` |
+| R2 | `GET /rainwater/history?page=0&size=20` | — | 200 page of the R1 response shape + `roofAreaM2`, `roofType`, `createdAt` | 401 |
+
+`roofType`: `CONCRETE`, `METAL`, `TILE`, `OTHER`. `rainfallSource`: `FORECAST`, `CACHED`, `MANUAL`.
+`forecastDays` defaults to 7. When `manualRainfallMm` is sent, Open-Meteo is not called,
+`dailyRainfall` is `[]` and `rainfallSource` is `MANUAL`.
+Formula: Harvested water (L) = Rainfall (mm) × Roof area (m²) × Runoff factor.
+
+### Pollution reports and heatmap
+
+| ID | Method + path | Request | Success | Errors |
+|---|---|---|---|---|
+| M1 | `POST /reports` (multipart/form-data) | part `data` (application/json): `{category, description, latitude, longitude}`; optional part `photo` (JPEG/PNG, ≤ 5 MB) | 201 `ReportDto` | 400, 413 `FILE_TOO_LARGE`, 415 `UNSUPPORTED_FILE_TYPE` |
+| M2 | `GET /reports?days=30&minLat=&maxLat=&minLon=&maxLon=` (bounds optional) | — | 200 `[ReportDto]` | 400 |
+| M3 | `GET /reports/{id}` | — | 200 `ReportDto` | 404 |
+| M4 | `GET /reports/{id}/photo` | — | 200 `image/jpeg` or `image/png` bytes | 404 (no report or no photo) |
+| M5 | `GET /reports/heatmap?days=30&cellSizeDeg=0.01` | — | 200 `[{centerLat, centerLon, count, intensity}]` | 400 |
+| M6 | `GET /reports/mine?page=0&size=20` | — | 200 page of `ReportDto` | 401 |
+
+`ReportDto` = `{id, category, description, latitude, longitude, hasPhoto, reporterName, createdAt}`.
+`reporterName` = reporter's first name only (no email is ever exposed).
+`category`: `SMOKE`, `WASTE_BURNING`, `GARBAGE_DUMPING`, `WATER_POLLUTION`, `INDUSTRIAL`, `OTHER`.
+`intensity`: `LOW`, `MEDIUM`, `HIGH`.
+
+---
+
+## 4. Validation rules
+
+| Field | Rule |
+|---|---|
+| `email` | Valid format, ≤ 255 chars, stored lower-case |
+| `password` | 8–64 chars, at least one letter and one digit |
+| `fullName` | 2–100 chars |
+| `pm25Threshold`, `pm10Threshold` | 1–999 |
+| `homeStationId` | Must exist |
+| `hours` | 1–168 |
+| `treeCount` | Integer 1–10000 |
+| `locationName` | 2–120 chars |
+| `plantedOn` | Not in the future, not before 2000-01-01 |
+| `notes` | ≤ 500 chars |
+| `roofAreaM2` | 1–5000 |
+| `roofType` | `CONCRETE`, `METAL`, `TILE`, `OTHER` |
+| `forecastDays` | 1–16 (Open-Meteo maximum) |
+| `manualRainfallMm` | Optional, 0–1000 |
+| `latitude` / `longitude` | −90 to 90 / −180 to 180 |
+| `description` (report) | 10–1000 chars |
+| `category` (report) | One of the report categories above |
+| `photo` | JPEG or PNG, ≤ 5 MB |
+| `days` | 1–365 |
+| `cellSizeDeg` | 0.005–0.1 |
+| `page` / `size` | page ≥ 0; size 1–100 |
+
+---
+
+## 5. Method choices (viva notes)
+
+- `POST /rainwater/calculate` is POST, not GET, because it creates a history record and is not idempotent.
+- `PATCH /alerts/{id}/read` changes one field of an existing resource, so PATCH, not PUT.
+- Another user's alert or report returns 404, not 403, so the API never confirms that the id exists.
+- `PUT /users/me/settings` replaces the whole settings object, so PUT.
