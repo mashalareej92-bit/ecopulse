@@ -1,0 +1,37 @@
+# Shared settings, committed to Git.
+# The DB password lives in application-local.yml, which is git-ignored.
+
+spring:
+  application:
+    name: ecopulse
+  profiles:
+    active: local
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/ecopulse?serverTimezone=UTC&useSSL=false&allowPublicKeyRetrieval=true
+    username: ecopulse_app
+    password: ${DB_PASSWORD}
+
+  jpa:
+    hibernate:
+      # Flyway owns the schema. Hibernate only checks that entities match the tables.
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+server:
+  # 0.0.0.0 = accept connections from other devices on the Wi-Fi (the phone), not only localhost
+  address: 0.0.0.0
+  port: 8080

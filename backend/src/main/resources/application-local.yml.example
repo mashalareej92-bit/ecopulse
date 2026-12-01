@@ -1,0 +1,8 @@
+# HOW TO USE
+# 1. Copy this file in the same folder and name the copy:  application-local.yml
+# 2. Fill in your own value below.
+# 3. Never commit application-local.yml (it is already in .gitignore).
+
+spring:
+  datasource:
+    password: PUT_YOUR_ecopulse_app_MYSQL_PASSWORD_HERE
