@@ -1,6 +1,6 @@
 # EcoPulse REST API Contract — v1
 
-**Status:** Approved 27 Nov 2026 (Mashal, Umaina)
+**Status:** Approved 27 Nov 2026 (Mashal, Umaina). Revised 28 Nov 2026: no login, anonymous device profiles (decision #19).
 **Base URL:** `http://<host>:8080/api/v1`
 
 > **Change rule:** any change to this file must be made in a PR that lists every affected
@@ -12,8 +12,11 @@
 ## 1. Conventions
 
 - **Format:** JSON everywhere, except `POST /reports` (multipart) and `GET /reports/{id}/photo` (image bytes).
-- **Auth:** every endpoint except `POST /auth/register` and `POST /auth/login` requires
-  `Authorization: Bearer <token>`.
+- **Identity (no login):** on first launch the app generates a random UUID (v4), stores it, and sends
+  it on **every request** as the header `X-Device-Id: <uuid>`. The backend finds the profile for that id,
+  or creates one the first time it sees it. Exceptions that need no header: `GET /stations`, Swagger UI.
+- **Security note:** there is no authentication. Any device on the demo network can call the API.
+  This is a stated limitation of the project, not an oversight.
 - **Field names:** camelCase.
 - **Timestamps:** ISO-8601 UTC, e.g. `2026-12-03T09:15:00Z`. Plain dates: `2026-12-03`.
   Android converts to PKT for display.
@@ -37,10 +40,7 @@ Lists that can grow accept `?page=0&size=20` (page starts at 0, size max 100) an
 | 201 | Created (response has the created object) |
 | 204 | No Content |
 | 400 | Validation failed / bad parameter |
-| 401 | Missing, invalid or expired token; wrong login credentials |
-| 403 | Authenticated but not allowed |
-| 404 | Not found (also used for another user's resource, so ids are never confirmed) |
-| 409 | Conflict (e.g. email already registered) |
+| 404 | Not found (also used for another device's resource, so ids are never confirmed) |
 | 413 | Uploaded file too large |
 | 415 | Unsupported file type |
 | 503 | Open-Meteo unavailable and no cached forecast |
@@ -62,12 +62,13 @@ Lists that can grow accept `?page=0&size=20` (page starts at 0, size max 100) an
 
 `fieldErrors` is an empty array when not applicable.
 
-**Error codes:** `VALIDATION_FAILED`, `INVALID_CREDENTIALS`, `TOKEN_INVALID`, `TOKEN_EXPIRED`,
-`FORBIDDEN`, `NOT_FOUND`, `EMAIL_TAKEN`, `FILE_TOO_LARGE`, `UNSUPPORTED_FILE_TYPE`,
-`WEATHER_UNAVAILABLE`, `INTERNAL_ERROR`.
+**Error codes:** `VALIDATION_FAILED`, `MISSING_DEVICE_ID`, `INVALID_DEVICE_ID`, `NOT_FOUND`,
+`FILE_TOO_LARGE`, `UNSUPPORTED_FILE_TYPE`, `WEATHER_UNAVAILABLE`, `INTERNAL_ERROR`.
+
+A missing `X-Device-Id` header returns 400 `MISSING_DEVICE_ID`; a value that is not a UUID returns
+400 `INVALID_DEVICE_ID`.
 
 Android shows `message` to the user and highlights the input fields named in `fieldErrors`.
-On any 401 (except login), Android clears the stored token and returns to the login screen.
 
 ---
 
@@ -78,38 +79,34 @@ On any 401 (except login), Android clears the stored token and returns to the lo
 { "id": 1, "name": "Islamabad Station", "city": "Islamabad", "region": "POTOHAR",
   "latitude": 33.684400, "longitude": 73.047900 }
 
-// UserDto
-{ "id": 7, "fullName": "Mashal Test", "email": "mashal@test.com",
-  "homeStation": { /* StationDto */ } , "pm25Threshold": 55.5, "pm10Threshold": 155.0,
+// UserDto (the device profile)
+{ "id": 7, "displayName": "Mashal",
+  "homeStation": { /* StationDto */ }, "pm25Threshold": 55.5, "pm10Threshold": 255.0,
   "waterAlertsEnabled": true, "createdAt": "2026-11-28T10:00:00Z" }
 ```
 
-`homeStation` may be `null` until the user picks one.
+`displayName` and `homeStation` are `null` until the user sets them. The device id itself is never
+returned by the API. Threshold defaults are placeholders until `docs/thresholds.md` is final.
 
 ---
 
 ## 3. Endpoints
 
-### Auth
-
-| ID | Method + path | Auth | Request | Success | Errors |
-|---|---|---|---|---|---|
-| A1 | `POST /auth/register` | Public | `{fullName, email, password}` | 201 `UserDto` | 400, 409 `EMAIL_TAKEN` |
-| A2 | `POST /auth/login` | Public | `{email, password}` | 200 `{token, tokenType: "Bearer", expiresIn: 86400, user: UserDto}` | 400, 401 `INVALID_CREDENTIALS` |
-
 ### User and stations
 
 | ID | Method + path | Request | Success | Errors |
 |---|---|---|---|---|
-| U1 | `GET /users/me` | — | 200 `UserDto` | 401 |
-| U2 | `PUT /users/me/settings` | `{homeStationId, pm25Threshold, pm10Threshold, waterAlertsEnabled}` | 200 `UserDto` | 400, 404 station |
-| S1 | `GET /stations` | — | 200 `[StationDto]` | 401 |
+| U1 | `GET /users/me` | — | 200 `UserDto` (profile is created on first call) | 400 device id |
+| U2 | `PUT /users/me/settings` | `{displayName?, homeStationId, pm25Threshold, pm10Threshold, waterAlertsEnabled}` | 200 `UserDto` | 400, 404 station |
+| S1 | `GET /stations` (no header needed) | — | 200 `[StationDto]` | — |
+
+The app calls U1 once at startup; this creates the profile so every later call has one.
 
 ### Dashboard
 
 | ID | Method + path | Request | Success | Errors |
 |---|---|---|---|---|
-| D1 | `GET /dashboard` | — | 200 `{station, latestAir, latestWater, unreadAlerts, treesPlanted, myReports, totalReports}` | 401 |
+| D1 | `GET /dashboard` | — | 200 `{station, latestAir, latestWater, unreadAlerts, treesPlanted, myReports, totalReports}` | 400 device id |
 
 `station` = user's home station (`StationDto` or `null`); `latestAir` / `latestWater` = same shape as Q1 / W1 or `null`.
 
@@ -137,10 +134,10 @@ On any 401 (except login), Android clears the stored token and returns to the lo
 
 | ID | Method + path | Request | Success | Errors |
 |---|---|---|---|---|
-| L1 | `GET /alerts?unreadOnly=false&page=0&size=20` | — | 200 page of `{id, alertType, severity, title, message, read, createdAt}` | 401 |
-| L2 | `GET /alerts/unread-count` | — | 200 `{count}` | 401 |
+| L1 | `GET /alerts?unreadOnly=false&page=0&size=20` | — | 200 page of `{id, alertType, severity, title, message, read, createdAt}` | 400 device id |
+| L2 | `GET /alerts/unread-count` | — | 200 `{count}` | 400 device id |
 | L3 | `PATCH /alerts/{id}/read` | — | 204 | 404 (not found or not yours) |
-| L4 | `PATCH /alerts/read-all` | — | 204 | 401 |
+| L4 | `PATCH /alerts/read-all` | — | 204 | 400 device id |
 
 `alertType`: `AIR`, `WATER`. `severity`: `INFO`, `WARNING`, `CRITICAL`.
 
@@ -148,10 +145,10 @@ On any 401 (except login), Android clears the stored token and returns to the lo
 
 | ID | Method + path | Request | Success | Errors |
 |---|---|---|---|---|
-| P1 | `GET /plantation/regions` | — | 200 `[{code, label}]` | 401 |
+| P1 | `GET /plantation/regions` | — | 200 `[{code, label}]` | 400 device id |
 | P2 | `GET /plantation/recommendations?region=&season=` (season optional; default = current or next planting season) | — | 200 `{region, season, isPlantingSeasonNow, advice, species: [{id, commonName, urduName, scientificName, description, waterNeed}]}` | 400 bad region/season |
 | P3 | `POST /plantation/logs` | `{speciesId, treeCount, locationName, latitude?, longitude?, plantedOn, notes?}` | 201 `PlantationLogDto` | 400, 404 species |
-| P4 | `GET /plantation/logs?page=0&size=20` | — | 200 page of `PlantationLogDto` + `totalTrees` | 401 |
+| P4 | `GET /plantation/logs?page=0&size=20` | — | 200 page of `PlantationLogDto` + `totalTrees` | 400 device id |
 
 `region`: `POTOHAR`, `PUNJAB_PLAINS`, `SINDH`, `KPK`, `BALOCHISTAN`, `NORTHERN`.
 `season`: `SPRING`, `MONSOON`. `waterNeed`: `LOW`, `MEDIUM`, `HIGH`.
@@ -162,7 +159,7 @@ On any 401 (except login), Android clears the stored token and returns to the lo
 | ID | Method + path | Request | Success | Errors |
 |---|---|---|---|---|
 | R1 | `POST /rainwater/calculate` | `{roofAreaM2, roofType, latitude, longitude, forecastDays?, manualRainfallMm?}` | 200 `{id, rainfallMm, dailyRainfall: [{date, mm}], runoffFactor, harvestedLitres, suggestedTankLitres, rainfallSource, forecastFetchedAt, formula}` (also saves the calculation) | 400, 503 `WEATHER_UNAVAILABLE` |
-| R2 | `GET /rainwater/history?page=0&size=20` | — | 200 page of the R1 response shape + `roofAreaM2`, `roofType`, `createdAt` | 401 |
+| R2 | `GET /rainwater/history?page=0&size=20` | — | 200 page of the R1 response shape + `roofAreaM2`, `roofType`, `createdAt` | 400 device id |
 
 `roofType`: `CONCRETE`, `METAL`, `TILE`, `OTHER`. `rainfallSource`: `FORECAST`, `CACHED`, `MANUAL`.
 `forecastDays` defaults to 7. When `manualRainfallMm` is sent, Open-Meteo is not called,
@@ -178,10 +175,10 @@ Formula: Harvested water (L) = Rainfall (mm) × Roof area (m²) × Runoff factor
 | M3 | `GET /reports/{id}` | — | 200 `ReportDto` | 404 |
 | M4 | `GET /reports/{id}/photo` | — | 200 `image/jpeg` or `image/png` bytes | 404 (no report or no photo) |
 | M5 | `GET /reports/heatmap?days=30&cellSizeDeg=0.01` | — | 200 `[{centerLat, centerLon, count, intensity}]` | 400 |
-| M6 | `GET /reports/mine?page=0&size=20` | — | 200 page of `ReportDto` | 401 |
+| M6 | `GET /reports/mine?page=0&size=20` | — | 200 page of `ReportDto` | 400 device id |
 
 `ReportDto` = `{id, category, description, latitude, longitude, hasPhoto, reporterName, createdAt}`.
-`reporterName` = reporter's first name only (no email is ever exposed).
+`reporterName` = the reporter's `displayName`, or `"Anonymous"` if they have not set one.
 `category`: `SMOKE`, `WASTE_BURNING`, `GARBAGE_DUMPING`, `WATER_POLLUTION`, `INDUSTRIAL`, `OTHER`.
 `intensity`: `LOW`, `MEDIUM`, `HIGH`.
 
@@ -191,9 +188,8 @@ Formula: Harvested water (L) = Rainfall (mm) × Roof area (m²) × Runoff factor
 
 | Field | Rule |
 |---|---|
-| `email` | Valid format, ≤ 255 chars, stored lower-case |
-| `password` | 8–64 chars, at least one letter and one digit |
-| `fullName` | 2–100 chars |
+| `X-Device-Id` (header) | Required except on `GET /stations`; must be a UUID |
+| `displayName` | Optional, 2–60 chars |
 | `pm25Threshold`, `pm10Threshold` | 1–999 |
 | `homeStationId` | Must exist |
 | `hours` | 1–168 |
@@ -219,5 +215,6 @@ Formula: Harvested water (L) = Rainfall (mm) × Roof area (m²) × Runoff factor
 
 - `POST /rainwater/calculate` is POST, not GET, because it creates a history record and is not idempotent.
 - `PATCH /alerts/{id}/read` changes one field of an existing resource, so PATCH, not PUT.
-- Another user's alert or report returns 404, not 403, so the API never confirms that the id exists.
+- Another device's alert returns 404, so the API never confirms that the id exists.
+- No login (decision #19): a UUID per installation keeps data per person without asking for an account. The trade-off is no protection on a shared network, which is acceptable for a local demo and stated as a limitation.
 - `PUT /users/me/settings` replaces the whole settings object, so PUT.
