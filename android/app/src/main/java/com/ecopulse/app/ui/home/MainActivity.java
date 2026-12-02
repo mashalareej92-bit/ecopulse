@@ -1,25 +1,122 @@
 package com.ecopulse.app.ui.home;
 
 import android.os.Bundle;
+import android.view.View;
+import android.widget.Toast;
 
+import androidx.annotation.DrawableRes;
+import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.ecopulse.app.R;
+import com.ecopulse.app.databinding.ActivityMainBinding;
+import com.ecopulse.app.databinding.ItemHomeCardBinding;
+import com.ecopulse.app.network.AppError;
+import com.ecopulse.app.network.ErrorParser;
+import com.ecopulse.app.network.dto.UserDto;
+import com.ecopulse.app.ui.common.UiState;
+import com.google.android.material.snackbar.Snackbar;
 
+/** Home screen: greeting from GET /users/me and the five feature cards. */
 public class MainActivity extends AppCompatActivity {
+
+    private ActivityMainBinding binding;
+    private HomeViewModel viewModel;
+    private Snackbar errorSnackbar;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         WindowCompat.enableEdgeToEdge(getWindow());
-        setContentView(R.layout.activity_main);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+        // The toolbar is dark green, so status bar icons must be light.
+        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
+                .setAppearanceLightStatusBars(false);
+
+        binding = ActivityMainBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+        setSupportActionBar(binding.toolbar);
+        applyInsets();
+
+        setUpCard(binding.cardAir, R.drawable.ic_feature_air,
+                R.string.feature_air_title, R.string.feature_air_subtitle);
+        setUpCard(binding.cardWater, R.drawable.ic_feature_water,
+                R.string.feature_water_title, R.string.feature_water_subtitle);
+        setUpCard(binding.cardPlantation, R.drawable.ic_feature_plantation,
+                R.string.feature_plantation_title, R.string.feature_plantation_subtitle);
+        setUpCard(binding.cardRainwater, R.drawable.ic_feature_rainwater,
+                R.string.feature_rainwater_title, R.string.feature_rainwater_subtitle);
+        setUpCard(binding.cardReports, R.drawable.ic_feature_reports,
+                R.string.feature_reports_title, R.string.feature_reports_subtitle);
+
+        viewModel = new ViewModelProvider(this).get(HomeViewModel.class);
+        viewModel.getUser().observe(this, this::render);
+    }
+
+    private void render(UiState<UserDto> state) {
+        if (state == null) return;
+        binding.progress.setVisibility(
+                state.getStatus() == UiState.Status.LOADING ? View.VISIBLE : View.GONE);
+
+        switch (state.getStatus()) {
+            case LOADING:
+                dismissError();
+                break;
+            case SUCCESS:
+                dismissError();
+                showGreeting(state.getData());
+                break;
+            case ERROR:
+                showError(state.getError());
+                break;
+        }
+    }
+
+    private void showGreeting(UserDto user) {
+        String name = user == null ? null : user.getDisplayName();
+        if (name == null || name.trim().isEmpty()) {
+            binding.greeting.setText(R.string.home_greeting_default);
+        } else {
+            binding.greeting.setText(getString(R.string.home_greeting_named, name));
+        }
+    }
+
+    private void showError(AppError error) {
+        String message = error != null ? error.getMessage() : ErrorParser.MSG_UNKNOWN;
+        dismissError();
+        errorSnackbar = Snackbar.make(binding.main, message, Snackbar.LENGTH_INDEFINITE)
+                .setAction(R.string.action_retry, v -> viewModel.loadUser());
+        errorSnackbar.show();
+    }
+
+    private void dismissError() {
+        if (errorSnackbar != null) {
+            errorSnackbar.dismiss();
+            errorSnackbar = null;
+        }
+    }
+
+    private void setUpCard(ItemHomeCardBinding card, @DrawableRes int icon,
+                           @StringRes int title, @StringRes int subtitle) {
+        card.icon.setImageResource(icon);
+        card.title.setText(title);
+        card.subtitle.setText(subtitle);
+        // Placeholder until each feature screen exists.
+        card.getRoot().setOnClickListener(v ->
+                Toast.makeText(this, R.string.coming_soon, Toast.LENGTH_SHORT).show());
+    }
+
+    /** Edge-to-edge: green app bar extends under the status bar; content clears the nav bar. */
+    private void applyInsets() {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.main, (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            binding.appBar.setPadding(bars.left, bars.top, bars.right, 0);
+            binding.scroll.setPadding(bars.left, 0, bars.right, bars.bottom);
+            // Not consumed: the Snackbar still needs the nav-bar inset to sit above it.
             return insets;
         });
     }

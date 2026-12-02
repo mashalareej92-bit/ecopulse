@@ -14,3 +14,7 @@ backend/src/main/resources/application-local.yml
 Thumbs.db
 .idea/
 .postman/local/
+# Local editor settings and JVM crash dumps
+.vscode/settings.json
+hs_err_pid*.log
+replay_pid*.log

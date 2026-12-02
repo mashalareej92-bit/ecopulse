@@ -2,4 +2,31 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- EcoPulse day palette: forest green primary, teal secondary, soft green-white surfaces. -->
+    <color name="eco_primary">#FF2E6B34</color>
+    <color name="eco_on_primary">#FFFFFFFF</color>
+    <color name="eco_primary_container">#FFB4F0B0</color>
+    <color name="eco_on_primary_container">#FF002106</color>
+
+    <color name="eco_secondary">#FF00696E</color>
+    <color name="eco_on_secondary">#FFFFFFFF</color>
+    <color name="eco_secondary_container">#FF9CF0F5</color>
+    <color name="eco_on_secondary_container">#FF002022</color>
+
+    <color name="eco_tertiary">#FF2C638B</color>
+    <color name="eco_on_tertiary">#FFFFFFFF</color>
+
+    <color name="eco_background">#FFF6FBF3</color>
+    <color name="eco_on_background">#FF181D18</color>
+    <color name="eco_surface">#FFF6FBF3</color>
+    <color name="eco_on_surface">#FF181D18</color>
+    <color name="eco_surface_variant">#FFDEE5DA</color>
+    <color name="eco_on_surface_variant">#FF424940</color>
+    <color name="eco_card">#FFFFFFFF</color>
+    <color name="eco_outline">#FF72796F</color>
+    <color name="eco_outline_variant">#FFC2C9BD</color>
+
+    <color name="eco_error">#FFBA1A1A</color>
+    <color name="eco_on_error">#FFFFFFFF</color>
 </resources>

@@ -1,3 +1,24 @@
 <resources>
     <string name="app_name">EcoPulse</string>
+
+    <!-- Home -->
+    <string name="home_title">EcoPulse</string>
+    <string name="home_greeting_named">Hello, %1$s</string>
+    <string name="home_greeting_default">Welcome to EcoPulse</string>
+    <string name="home_tagline">Monitor your environment, act locally.</string>
+    <string name="home_loading">Loading your profile</string>
+    <string name="action_retry">Retry</string>
+    <string name="coming_soon">Coming soon</string>
+
+    <!-- Home feature cards -->
+    <string name="feature_air_title">Air Quality</string>
+    <string name="feature_air_subtitle">PM2.5 and PM10 near you</string>
+    <string name="feature_water_title">Water Quality</string>
+    <string name="feature_water_subtitle">pH, TDS and turbidity</string>
+    <string name="feature_plantation_title">Plantation Advisor</string>
+    <string name="feature_plantation_subtitle">What to plant and when</string>
+    <string name="feature_rainwater_title">Rainwater Calculator</string>
+    <string name="feature_rainwater_subtitle">Estimate your harvest</string>
+    <string name="feature_reports_title">Pollution Reports</string>
+    <string name="feature_reports_subtitle">Report and view hotspots</string>
 </resources>

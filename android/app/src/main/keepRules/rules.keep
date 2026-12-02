@@ -10,3 +10,5 @@
 #-keepclassmembers class fqcn.of.javascript.interface.for.webview {
 #   public *;
 #}
+# Gson maps JSON to these classes by field name via reflection; keep names in release builds.
+-keep class com.ecopulse.app.network.dto.** { *; }
