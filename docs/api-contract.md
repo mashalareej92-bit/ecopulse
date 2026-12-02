@@ -41,8 +41,9 @@ Lists that can grow accept `?page=0&size=20` (page starts at 0, size max 100) an
 | 204 | No Content |
 | 400 | Validation failed / bad parameter |
 | 404 | Not found (also used for another device's resource, so ids are never confirmed) |
+| 405 | HTTP method not allowed on this path (`METHOD_NOT_ALLOWED`) |
 | 413 | Uploaded file too large |
-| 415 | Unsupported file type |
+| 415 | Unsupported photo type (`UNSUPPORTED_FILE_TYPE`) or unsupported request `Content-Type` (`UNSUPPORTED_MEDIA_TYPE`) |
 | 503 | Open-Meteo unavailable and no cached forecast |
 
 ### Error body (all errors, produced only by `GlobalExceptionHandler`)
@@ -63,10 +64,14 @@ Lists that can grow accept `?page=0&size=20` (page starts at 0, size max 100) an
 `fieldErrors` is an empty array when not applicable.
 
 **Error codes:** `VALIDATION_FAILED`, `MISSING_DEVICE_ID`, `INVALID_DEVICE_ID`, `NOT_FOUND`,
-`FILE_TOO_LARGE`, `UNSUPPORTED_FILE_TYPE`, `WEATHER_UNAVAILABLE`, `INTERNAL_ERROR`.
+`METHOD_NOT_ALLOWED`, `FILE_TOO_LARGE`, `UNSUPPORTED_FILE_TYPE`, `UNSUPPORTED_MEDIA_TYPE`,
+`WEATHER_UNAVAILABLE`, `INTERNAL_ERROR`.
 
 A missing `X-Device-Id` header returns 400 `MISSING_DEVICE_ID`; a value that is not a UUID returns
-400 `INVALID_DEVICE_ID`.
+400 `INVALID_DEVICE_ID`. If X-Device-Id is missing, `MISSING_DEVICE_ID` is returned before any body validation.
+
+Missing, wrongly typed or out-of-range query parameters return 400 `VALIDATION_FAILED` with a
+`fieldErrors` entry named after the parameter (e.g. `hours`).
 
 Android shows `message` to the user and highlights the input fields named in `fieldErrors`.
 
@@ -190,7 +195,7 @@ Formula: Harvested water (L) = Rainfall (mm) × Roof area (m²) × Runoff factor
 |---|---|
 | `X-Device-Id` (header) | Required except on `GET /stations`; must be a UUID |
 | `displayName` | Optional, 2–60 chars |
-| `pm25Threshold`, `pm10Threshold` | 1–999 |
+| `pm25Threshold`, `pm10Threshold` | 1–999, at most 1 decimal place |
 | `homeStationId` | Must exist |
 | `hours` | 1–168 |
 | `treeCount` | Integer 1–10000 |
