@@ -31,6 +31,11 @@ spring:
       max-file-size: 5MB
       max-request-size: 6MB
 
+ecopulse:
+  simulator:
+    # Writes SIMULATED readings every 2 minutes and backfills 24 h on first start (simulator/SensorSimulator).
+    enabled: true
+
 server:
   # 0.0.0.0 = accept connections from other devices on the Wi-Fi (the phone), not only localhost
   address: 0.0.0.0

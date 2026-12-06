@@ -12,3 +12,8 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create-drop
+
+# Tests insert their own readings; background simulation would make results unpredictable.
+ecopulse:
+  simulator:
+    enabled: false

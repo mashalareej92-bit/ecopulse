@@ -112,6 +112,13 @@ public class GlobalExceptionHandler {
                 List.of(new ApiError.FieldError(ex.getRequestPartName(), "is required")), req);
     }
 
+    /** A rule checked in a service, e.g. Q1 without stationId when the user has no home station. */
+    @ExceptionHandler(ValidationFailedException.class)
+    public ResponseEntity<ApiError> handleValidationFailed(ValidationFailedException ex, HttpServletRequest req) {
+        return validationFailed(ex.getMessage(),
+                List.of(new ApiError.FieldError(ex.getField(), ex.getFieldMessage())), req);
+    }
+
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiError> handleUnreadable(HttpMessageNotReadableException ex, HttpServletRequest req) {
         return build(HttpStatus.BAD_REQUEST, VALIDATION_FAILED, "Request body is missing or malformed", req);
