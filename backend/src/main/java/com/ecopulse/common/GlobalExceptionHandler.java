@@ -1,5 +1,6 @@
 package com.ecopulse.common;
 
+import com.ecopulse.rainwater.WeatherUnavailableException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
@@ -149,6 +150,14 @@ public class GlobalExceptionHandler {
         String sent = (ex.getContentType() == null) ? "none" : ex.getContentType().toString();
         return build(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "UNSUPPORTED_MEDIA_TYPE",
                 "Content type '" + sent + "' is not supported", req);
+    }
+
+    // ---------- 503 ----------
+
+    /** Open-Meteo failed and no forecast is cached for that place (R1). */
+    @ExceptionHandler(WeatherUnavailableException.class)
+    public ResponseEntity<ApiError> handleWeatherUnavailable(WeatherUnavailableException ex, HttpServletRequest req) {
+        return build(HttpStatus.SERVICE_UNAVAILABLE, "WEATHER_UNAVAILABLE", ex.getMessage(), req);
     }
 
     // ---------- 500 ----------
