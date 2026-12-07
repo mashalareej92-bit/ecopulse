@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Drives every {@link ReadingSimulator} (air now, water later).
+ * Drives every {@link ReadingSimulator} (AirReadingSimulator, WaterReadingSimulator).
  * - On start: a station with no readings gets 24 hourly readings, so history charts have data at once.
  * - Every 2 minutes: one new reading per station per simulator.
  * Turned off with ecopulse.simulator.enabled=false (the test profile does this).

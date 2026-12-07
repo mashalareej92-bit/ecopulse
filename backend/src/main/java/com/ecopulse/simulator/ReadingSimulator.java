@@ -7,8 +7,9 @@ import java.time.Instant;
 /**
  * One kind of simulated sensor. SensorSimulator calls every bean that implements this interface.
  *
- * EXTENSION POINT: to simulate water, add a @Component WaterReadingSimulator implements ReadingSimulator
- * (ranges in docs/thresholds.md section 3). SensorSimulator needs no change.
+ * Implementations: AirReadingSimulator, WaterReadingSimulator.
+ * EXTENSION POINT: a new sensor kind is one more @Component implementing this interface; SensorSimulator
+ * needs no change.
  */
 public interface ReadingSimulator {
 
