@@ -1,6 +1,7 @@
 package com.ecopulse.common;
 
 import com.ecopulse.rainwater.WeatherUnavailableException;
+import com.ecopulse.reports.UnsupportedFileTypeException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
@@ -150,6 +151,12 @@ public class GlobalExceptionHandler {
         String sent = (ex.getContentType() == null) ? "none" : ex.getContentType().toString();
         return build(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "UNSUPPORTED_MEDIA_TYPE",
                 "Content type '" + sent + "' is not supported", req);
+    }
+
+    /** M1 photo that is not really a JPEG or PNG (decided by its first bytes, not the declared type). */
+    @ExceptionHandler(UnsupportedFileTypeException.class)
+    public ResponseEntity<ApiError> handleFileType(UnsupportedFileTypeException ex, HttpServletRequest req) {
+        return build(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "UNSUPPORTED_FILE_TYPE", ex.getMessage(), req);
     }
 
     // ---------- 503 ----------

@@ -35,6 +35,10 @@ ecopulse:
   simulator:
     # Writes SIMULATED readings every 2 minutes and backfills 24 h on first start (simulator/SensorSimulator).
     enabled: true
+  photos:
+    # Pollution report photos (M1 / M4). Relative to the working directory (backend/ when run with
+    # mvn spring-boot:run); created on startup. backend/uploads/ is git-ignored.
+    dir: uploads/photos
 
 server:
   # 0.0.0.0 = accept connections from other devices on the Wi-Fi (the phone), not only localhost
