@@ -9,6 +9,7 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.ecopulse.app.network.ApiClient;
 import com.ecopulse.app.network.ApiService;
+import com.ecopulse.app.network.dto.UnreadCountDto;
 import com.ecopulse.app.network.dto.UserDto;
 import com.ecopulse.app.ui.common.RetrofitCallback;
 import com.ecopulse.app.ui.common.UiState;
@@ -24,6 +25,8 @@ public class HomeViewModel extends AndroidViewModel {
     private final ApiService api;
     private final MutableLiveData<UiState<UserDto>> user = new MutableLiveData<>();
     private Call<UserDto> inFlight;
+    private final MutableLiveData<UiState<UnreadCountDto>> unreadAlerts = new MutableLiveData<>();
+    private Call<UnreadCountDto> unreadCall;
 
     public HomeViewModel(@NonNull Application application) {
         super(application);
@@ -42,8 +45,20 @@ public class HomeViewModel extends AndroidViewModel {
         inFlight = RetrofitCallback.enqueue(api.getMe(), user);
     }
 
+    @NonNull
+    public LiveData<UiState<UnreadCountDto>> getUnreadAlerts() {
+        return unreadAlerts;
+    }
+
+    /** L2, for the Alerts card badge. Separate from the user load, so its failure affects nothing else. */
+    public void loadUnreadAlerts() {
+        if (unreadCall != null) unreadCall.cancel();
+        unreadCall = RetrofitCallback.enqueue(api.getUnreadAlertCount(), unreadAlerts);
+    }
+
     @Override
     protected void onCleared() {
+        if (unreadCall != null) unreadCall.cancel();
         if (inFlight != null) inFlight.cancel();
     }
 }

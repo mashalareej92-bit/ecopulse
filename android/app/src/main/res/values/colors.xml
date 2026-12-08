@@ -51,4 +51,8 @@
     <color name="chart_pm25">#FF00696E</color>
     <color name="chart_pm10">#FFB3541E</color>
     <color name="chart_water">#FF2C638B</color>
+    <!-- Alert severity chips. -->
+    <color name="alert_info">#FF2C638B</color>
+    <color name="alert_warning">#FFF9A825</color>
+    <color name="alert_critical">#FFC62828</color>
 </resources>

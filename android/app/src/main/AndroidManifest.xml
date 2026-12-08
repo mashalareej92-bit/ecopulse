@@ -54,6 +54,10 @@
             android:exported="false"
             android:parentActivityName=".ui.home.MainActivity" />
         <activity
+            android:name=".ui.alerts.AlertsActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.home.MainActivity" />
+        <activity
             android:name=".ui.water.WaterActivity"
             android:exported="false"
             android:parentActivityName=".ui.home.MainActivity" />

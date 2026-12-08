@@ -212,4 +212,22 @@
     <string name="water_value_tds">%1$s mg/L</string>
     <string name="water_value_turbidity">%1$s NTU</string>
     <string name="water_chart_description">%1$s over the last 24 hours, %2$d readings, from %3$s to %4$s.</string>
+
+    <!-- Alerts (L1/L2) -->
+    <string name="feature_alerts_title">Alerts</string>
+    <string name="feature_alerts_subtitle">Air and water warnings</string>
+    <string name="alerts_title">Alerts</string>
+    <string name="alerts_loading">Loading alerts</string>
+    <string name="alerts_empty">No alerts right now</string>
+    <string name="alerts_truncated">Showing the newest %1$d of %2$d alerts.</string>
+    <string name="alerts_badge_description">%1$s unread alerts</string>
+    <string name="alert_severity_info">Info</string>
+    <string name="alert_severity_warning">Warning</string>
+    <string name="alert_severity_critical">Critical</string>
+    <!-- Same order as AlertSeverityStyle.SEVERITIES. -->
+    <string-array name="alert_severity_labels">
+        <item>@string/alert_severity_info</item>
+        <item>@string/alert_severity_warning</item>
+        <item>@string/alert_severity_critical</item>
+    </string-array>
 </resources>

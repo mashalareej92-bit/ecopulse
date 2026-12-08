@@ -19,15 +19,18 @@ import com.ecopulse.app.databinding.ActivityMainBinding;
 import com.ecopulse.app.databinding.ItemHomeCardBinding;
 import com.ecopulse.app.network.AppError;
 import com.ecopulse.app.network.ErrorParser;
+import com.ecopulse.app.network.dto.UnreadCountDto;
 import com.ecopulse.app.network.dto.UserDto;
 import com.ecopulse.app.ui.air.AirActivity;
+import com.ecopulse.app.ui.alerts.AlertBadge;
+import com.ecopulse.app.ui.alerts.AlertsActivity;
 import com.ecopulse.app.ui.common.UiState;
 import com.ecopulse.app.ui.rainwater.RainwaterActivity;
 import com.ecopulse.app.ui.reports.ReportsActivity;
 import com.ecopulse.app.ui.water.WaterActivity;
 import com.google.android.material.snackbar.Snackbar;
 
-/** Home screen: greeting from GET /users/me and the five feature cards. */
+/** Home screen: greeting from GET /users/me and the feature cards; the Alerts card shows the unread count. */
 public class MainActivity extends AppCompatActivity {
 
     private ActivityMainBinding binding;
@@ -65,9 +68,32 @@ public class MainActivity extends AppCompatActivity {
                 R.string.feature_reports_title, R.string.feature_reports_subtitle);
         binding.cardReports.getRoot().setOnClickListener(v ->
                 startActivity(new Intent(this, ReportsActivity.class)));
+        setUpCard(binding.cardAlerts, R.drawable.ic_feature_alerts,
+                R.string.feature_alerts_title, R.string.feature_alerts_subtitle);
+        binding.cardAlerts.getRoot().setOnClickListener(v ->
+                startActivity(new Intent(this, AlertsActivity.class)));
 
         viewModel = new ViewModelProvider(this).get(HomeViewModel.class);
         viewModel.getUser().observe(this, this::render);
+        viewModel.getUnreadAlerts().observe(this, this::renderBadge);
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        // Refreshed every time Home comes back, because alerts arrive while it is not visible.
+        viewModel.loadUnreadAlerts();
+    }
+
+    private void renderBadge(UiState<UnreadCountDto> state) {
+        // Keep what is shown while reloading, so the badge does not blink.
+        if (state != null && state.getStatus() == UiState.Status.LOADING) return;
+        String text = AlertBadge.text(state);
+        binding.cardAlerts.badge.setVisibility(text == null ? View.GONE : View.VISIBLE);
+        if (text != null) {
+            binding.cardAlerts.badge.setText(text);
+            binding.cardAlerts.badge.setContentDescription(getString(R.string.alerts_badge_description, text));
+        }
     }
 
     private void render(UiState<UserDto> state) {

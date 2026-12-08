@@ -1,5 +1,6 @@
 package com.ecopulse.simulator;
 
+import com.ecopulse.alerts.AlertService;
 import com.ecopulse.station.Station;
 import com.ecopulse.station.StationRepository;
 import org.slf4j.Logger;
@@ -19,7 +20,8 @@ import java.util.concurrent.TimeUnit;
 /**
  * Drives every {@link ReadingSimulator} (AirReadingSimulator, WaterReadingSimulator).
  * - On start: a station with no readings gets 24 hourly readings, so history charts have data at once.
- * - Every 2 minutes: one new reading per station per simulator.
+ * - Every 2 minutes: one new reading per station per simulator, then AlertService checks those readings.
+ *   Backfilled history is never alerted on.
  * Turned off with ecopulse.simulator.enabled=false (the test profile does this).
  */
 @Component
@@ -31,10 +33,13 @@ public class SensorSimulator {
 
     private final List<ReadingSimulator> simulators;
     private final StationRepository stationRepository;
+    private final AlertService alertService;
 
-    public SensorSimulator(List<ReadingSimulator> simulators, StationRepository stationRepository) {
+    public SensorSimulator(List<ReadingSimulator> simulators, StationRepository stationRepository,
+                           AlertService alertService) {
         this.simulators = simulators;
         this.stationRepository = stationRepository;
+        this.alertService = alertService;
     }
 
     /** Readings at now-23h, now-22h ... now. Runs once the app is fully started. */
@@ -66,6 +71,12 @@ public class SensorSimulator {
                     // One failing station must not stop the others.
                     log.error("Simulating {} for {} failed", simulator.name(), station.getName(), e);
                 }
+            }
+            try {
+                alertService.evaluateStation(station.getId(), now);
+            } catch (RuntimeException e) {
+                // Alerts must never stop the readings.
+                log.error("Evaluating alerts for {} failed", station.getName(), e);
             }
         }
         log.debug("Simulated readings at {}", now);

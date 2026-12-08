@@ -123,6 +123,15 @@
                     android:layout_columnWeight="1"
                     android:layout_gravity="fill"
                     android:layout_margin="6dp" />
+
+                <include
+                    android:id="@+id/cardAlerts"
+                    layout="@layout/item_home_card"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_columnWeight="1"
+                    android:layout_gravity="fill"
+                    android:layout_margin="6dp" />
             </GridLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

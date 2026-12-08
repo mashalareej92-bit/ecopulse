@@ -3,10 +3,12 @@ package com.ecopulse.app.network;
 import androidx.annotation.Nullable;
 
 import com.ecopulse.app.network.dto.AirReadingDto;
+import com.ecopulse.app.network.dto.AlertPageDto;
 import com.ecopulse.app.network.dto.RainwaterRequest;
 import com.ecopulse.app.network.dto.RainwaterResponse;
 import com.ecopulse.app.network.dto.ReportDto;
 import com.ecopulse.app.network.dto.StationDto;
+import com.ecopulse.app.network.dto.UnreadCountDto;
 import com.ecopulse.app.network.dto.UpdateSettingsRequest;
 import com.ecopulse.app.network.dto.UserDto;
 import com.ecopulse.app.network.dto.WaterReadingDto;
@@ -81,4 +83,13 @@ public interface ApiService {
     /** W2: water readings of the last {@code hours} hours (1-168), oldest first. */
     @GET("water/history")
     Call<List<WaterReadingDto>> getWaterHistory(@Query("stationId") long stationId, @Query("hours") int hours);
+
+    /** L1: this device's alerts, newest first (page from 0, size 1-100). */
+    @GET("alerts")
+    Call<AlertPageDto> getAlerts(@Query("unreadOnly") boolean unreadOnly, @Query("page") int page,
+                                 @Query("size") int size);
+
+    /** L2: number of unread alerts. */
+    @GET("alerts/unread-count")
+    Call<UnreadCountDto> getUnreadAlertCount();
 }
