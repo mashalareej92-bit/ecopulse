@@ -22,6 +22,7 @@ import com.ecopulse.app.network.AppError;
 import com.ecopulse.app.network.ErrorParser;
 import com.ecopulse.app.network.dto.ReportDto;
 import com.ecopulse.app.ui.common.UiState;
+import com.ecopulse.app.ui.map.MapActivity;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.Collections;
@@ -51,6 +52,12 @@ public class ReportsActivity extends AppCompatActivity {
         binding = ActivityReportsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         binding.toolbar.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
+        binding.toolbar.inflateMenu(R.menu.menu_reports);
+        binding.toolbar.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() != R.id.action_map) return false;
+            startActivity(new Intent(this, MapActivity.class));
+            return true;
+        });
         applyInsets();
 
         viewModel = new ViewModelProvider(this).get(ReportsViewModel.class);

@@ -124,4 +124,32 @@
     <string name="report_detail_photo">Report photo</string>
     <string name="report_detail_photo_loading">Loading photo</string>
     <string name="report_detail_photo_unavailable">Photo unavailable</string>
+
+    <!-- Reports map -->
+    <string name="reports_action_map">Map</string>
+    <string name="map_title">Reports Map</string>
+    <string name="map_loading">Loading reports</string>
+    <string name="map_days_7">7 days</string>
+    <string name="map_days_30">30 days</string>
+    <string name="map_days_90">90 days</string>
+    <string name="map_mode_markers">Markers</string>
+    <string name="map_mode_heatmap">Heatmap</string>
+    <plurals name="map_report_count">
+        <item quantity="one">%d report</item>
+        <item quantity="other">%d reports</item>
+    </plurals>
+    <plurals name="map_cell_reports">
+        <item quantity="one">%d report in this area</item>
+        <item quantity="other">%d reports in this area</item>
+    </plurals>
+    <string name="map_empty">No reports in this period</string>
+    <string name="map_view_details">View details</string>
+    <string name="map_legend_title">Reports per area</string>
+    <string name="map_legend_low">Low (1)</string>
+    <string name="map_legend_medium">Medium (2–3)</string>
+    <string name="map_legend_high">High (4+)</string>
+    <string name="map_my_location">My location</string>
+    <string name="map_location_denied">Location permission denied. The map stays where it is.</string>
+    <string name="map_location_unavailable">Location not available right now.</string>
+    <string name="map_attribution">© OpenStreetMap contributors</string>
 </resources>

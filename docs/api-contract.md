@@ -179,8 +179,10 @@ Formula: Harvested water (L) = Rainfall (mm) × Roof area (m²) × Runoff factor
 | M2 | `GET /reports?days=30&minLat=&maxLat=&minLon=&maxLon=` (bounds optional) | — | 200 `[ReportDto]` | 400 |
 | M3 | `GET /reports/{id}` | — | 200 `ReportDto` | 404 |
 | M4 | `GET /reports/{id}/photo` | — | 200 `image/jpeg` or `image/png` bytes | 404 (no report or no photo) |
-| M5 | `GET /reports/heatmap?days=30&cellSizeDeg=0.01` | — | 200 `[{centerLat, centerLon, count, intensity}]` | 400 |
-| M6 | `GET /reports/mine?page=0&size=20` | — | 200 page of `ReportDto` | 400 device id |
+| M5 | `GET /reports/heatmap?days=30&cellSizeDeg=0.01` **(not implemented in v1)** | — | 200 `[{centerLat, centerLon, count, intensity}]` | 400 |
+| M6 | `GET /reports/mine?page=0&size=20` **(not implemented in v1)** | — | 200 page of `ReportDto` | 400 device id |
+
+**Note:** M5 (server-side heatmap) and M6 (my reports) are not implemented in v1; the app builds the heatmap on the device from M2.
 
 `ReportDto` = `{id, category, description, latitude, longitude, hasPhoto, reporterName, createdAt}`.
 `reporterName` = the reporter's `displayName`, or `"Anonymous"` if they have not set one.

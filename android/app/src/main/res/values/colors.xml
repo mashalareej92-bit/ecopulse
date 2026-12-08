@@ -29,4 +29,10 @@
 
     <color name="eco_error">#FFBA1A1A</color>
     <color name="eco_on_error">#FFFFFFFF</color>
+
+    <!-- Reports heatmap: LOW yellow, MEDIUM orange, HIGH red (fill drawn at about 35% opacity). -->
+    <color name="heat_low">#FFFDD835</color>
+    <color name="heat_medium">#FFFB8C00</color>
+    <color name="heat_high">#FFE53935</color>
+    <color name="map_attribution_background">#CCFFFFFF</color>
 </resources>
