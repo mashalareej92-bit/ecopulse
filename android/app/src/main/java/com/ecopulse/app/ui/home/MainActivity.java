@@ -22,6 +22,7 @@ import com.ecopulse.app.network.ErrorParser;
 import com.ecopulse.app.network.dto.UserDto;
 import com.ecopulse.app.ui.common.UiState;
 import com.ecopulse.app.ui.rainwater.RainwaterActivity;
+import com.ecopulse.app.ui.reports.ReportsActivity;
 import com.google.android.material.snackbar.Snackbar;
 
 /** Home screen: greeting from GET /users/me and the five feature cards. */
@@ -56,6 +57,8 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(new Intent(this, RainwaterActivity.class)));
         setUpCard(binding.cardReports, R.drawable.ic_feature_reports,
                 R.string.feature_reports_title, R.string.feature_reports_subtitle);
+        binding.cardReports.getRoot().setOnClickListener(v ->
+                startActivity(new Intent(this, ReportsActivity.class)));
 
         viewModel = new ViewModelProvider(this).get(HomeViewModel.class);
         viewModel.getUser().observe(this, this::render);

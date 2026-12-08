@@ -70,4 +70,58 @@
     <string name="rainwater_fetched_at">Forecast fetched %1$s</string>
     <string name="rainwater_chart_title">Daily rainfall (mm)</string>
     <string name="rainwater_chart_description">Daily rainfall chart for %1$d days, %2$s mm in total</string>
+
+    <!-- Pollution reports -->
+    <string-array name="report_category_labels">
+        <item>Smoke</item>
+        <item>Waste burning</item>
+        <item>Garbage dumping</item>
+        <item>Water pollution</item>
+        <item>Industrial</item>
+        <item>Other</item>
+    </string-array>
+    <string name="reports_title">Pollution Reports</string>
+    <string name="reports_new">New report</string>
+    <string name="reports_loading">Loading reports</string>
+    <string name="reports_empty">No reports yet. Be the first.</string>
+    <string name="reports_item_meta">%1$s · %2$s</string>
+    <string name="reports_item_has_photo">Has a photo</string>
+
+    <string name="new_report_title">New Report</string>
+    <string name="new_report_category_hint">Category</string>
+    <string name="new_report_description_hint">Description</string>
+    <string name="new_report_description_helper">10 to 1000 characters</string>
+    <string name="new_report_section_location">Location</string>
+    <string name="new_report_latitude_hint">Latitude</string>
+    <string name="new_report_longitude_hint">Longitude</string>
+    <string name="new_report_use_my_location">Use my location</string>
+    <string name="new_report_location_denied">Location permission denied. Using the coordinates above.</string>
+    <string name="new_report_location_unavailable">Location not available right now. Using the coordinates above.</string>
+    <string name="new_report_location_filled">Location filled in from your device.</string>
+    <string name="new_report_section_photo">Photo (optional)</string>
+    <string name="new_report_add_photo">Add photo</string>
+    <string name="new_report_change_photo">Change photo</string>
+    <string name="new_report_remove_photo">Remove photo</string>
+    <string name="new_report_photo_preview">Selected photo</string>
+    <string name="new_report_photo_processing">Preparing photo</string>
+    <string name="new_report_photo_failed">That image could not be read. The report will be sent without a photo.</string>
+    <string name="new_report_submit">Submit report</string>
+    <string name="new_report_submitting">Sending report</string>
+    <string name="new_report_submitted">Report submitted</string>
+    <string name="new_report_error_required">Required</string>
+    <string name="new_report_error_not_a_number">Enter a number</string>
+    <string name="new_report_error_category">Choose a category from the list</string>
+    <string name="new_report_error_description_short">Write at least %1$d characters</string>
+    <string name="new_report_error_description_long">Use at most %1$d characters</string>
+    <string name="new_report_error_latitude_range">Enter a value from -90 to 90</string>
+    <string name="new_report_error_longitude_range">Enter a value from -180 to 180</string>
+
+    <string name="report_detail_title">Report</string>
+    <string name="report_detail_loading">Loading report</string>
+    <string name="report_detail_not_found">Report not found</string>
+    <string name="report_detail_reporter">Reported by %1$s</string>
+    <string name="report_detail_coordinates">Location: %1$s, %2$s</string>
+    <string name="report_detail_photo">Report photo</string>
+    <string name="report_detail_photo_loading">Loading photo</string>
+    <string name="report_detail_photo_unavailable">Photo unavailable</string>
 </resources>

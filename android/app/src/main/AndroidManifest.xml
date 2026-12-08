@@ -32,6 +32,19 @@
             android:exported="false"
             android:parentActivityName=".ui.home.MainActivity"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.reports.ReportsActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.home.MainActivity" />
+        <activity
+            android:name=".ui.reports.NewReportActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.reports.ReportsActivity"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.reports.ReportDetailActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.reports.ReportsActivity" />
     </application>
 
 </manifest>

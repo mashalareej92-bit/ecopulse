@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Reports list: room under the last row so the New report button never covers it. -->
+    <dimen name="reports_list_bottom_space">88dp</dimen>
+    <dimen name="reports_fab_margin">16dp</dimen>
+</resources>
