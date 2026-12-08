@@ -152,4 +152,64 @@
     <string name="map_location_denied">Location permission denied. The map stays where it is.</string>
     <string name="map_location_unavailable">Location not available right now.</string>
     <string name="map_attribution">© OpenStreetMap contributors</string>
+
+    <!-- Air and Water screens (Q1/Q2, W1/W2) -->
+    <string name="label_simulated">SIMULATED</string>
+    <string name="station_hint">Station</string>
+    <string name="stations_empty">No stations are available yet.</string>
+    <string name="reading_none_yet">No readings yet for this station. New simulated readings arrive every 2 minutes.</string>
+    <string name="reading_updated">Updated %1$s</string>
+    <string name="history_title">Last 24 hours</string>
+    <string name="history_empty">No readings in the last 24 hours.</string>
+
+    <string name="air_title">Air Quality</string>
+    <string name="air_current_title">Current air quality</string>
+    <string name="air_pm25_label">PM2.5</string>
+    <string name="air_pm10_label">PM10</string>
+    <string name="air_value_ugm3">%1$s µg/m³</string>
+    <string name="air_advice_title">Health advice</string>
+    <string name="air_simulated_note">All readings are simulated. Categories follow the US EPA AQI breakpoints for PM2.5 and PM10.</string>
+    <string name="air_chart_description">PM2.5 and PM10 over the last 24 hours, %1$d readings. PM2.5 from %2$s to %3$s, PM10 from %4$s to %5$s µg/m³.</string>
+    <string name="air_category_good">Good</string>
+    <string name="air_category_moderate">Moderate</string>
+    <string name="air_category_unhealthy_sensitive">Unhealthy for sensitive groups</string>
+    <string name="air_category_unhealthy">Unhealthy</string>
+    <string name="air_category_very_unhealthy">Very unhealthy</string>
+    <string name="air_category_hazardous">Hazardous</string>
+    <!-- Same order as AirCategoryStyle.CATEGORIES. -->
+    <string-array name="air_category_labels">
+        <item>@string/air_category_good</item>
+        <item>@string/air_category_moderate</item>
+        <item>@string/air_category_unhealthy_sensitive</item>
+        <item>@string/air_category_unhealthy</item>
+        <item>@string/air_category_very_unhealthy</item>
+        <item>@string/air_category_hazardous</item>
+    </string-array>
+
+    <string name="water_title">Water Quality</string>
+    <string name="water_current_title">Current water quality</string>
+    <!-- Word for word from docs/thresholds.md section 2; replaced by the server's disclaimer field when it arrives. -->
+    <string name="water_disclaimer">These values are simulated indicators, not a laboratory test. Do not use them to decide whether water is safe to drink. If the status is Caution or Needs further testing, have the water tested by an accredited laboratory.</string>
+    <string name="water_level_normal">Normal</string>
+    <string name="water_level_caution">Caution</string>
+    <string name="water_level_needs_testing">Needs further testing</string>
+    <!-- Same order as WaterLevelStyle.LEVELS. -->
+    <string-array name="water_level_labels">
+        <item>@string/water_level_normal</item>
+        <item>@string/water_level_caution</item>
+        <item>@string/water_level_needs_testing</item>
+    </string-array>
+    <string name="water_param_ph">pH</string>
+    <string name="water_param_tds">TDS</string>
+    <string name="water_param_turbidity">Turbidity</string>
+    <!-- Same order as WaterLevelStyle.PARAMETERS. -->
+    <string-array name="water_parameter_labels">
+        <item>@string/water_param_ph</item>
+        <item>@string/water_param_tds</item>
+        <item>@string/water_param_turbidity</item>
+    </string-array>
+    <string name="water_value_ph">%1$s</string>
+    <string name="water_value_tds">%1$s mg/L</string>
+    <string name="water_value_turbidity">%1$s NTU</string>
+    <string name="water_chart_description">%1$s over the last 24 hours, %2$d readings, from %3$s to %4$s.</string>
 </resources>

@@ -2,12 +2,14 @@ package com.ecopulse.app.network;
 
 import androidx.annotation.Nullable;
 
+import com.ecopulse.app.network.dto.AirReadingDto;
 import com.ecopulse.app.network.dto.RainwaterRequest;
 import com.ecopulse.app.network.dto.RainwaterResponse;
 import com.ecopulse.app.network.dto.ReportDto;
 import com.ecopulse.app.network.dto.StationDto;
 import com.ecopulse.app.network.dto.UpdateSettingsRequest;
 import com.ecopulse.app.network.dto.UserDto;
+import com.ecopulse.app.network.dto.WaterReadingDto;
 
 import java.util.List;
 
@@ -63,4 +65,20 @@ public interface ApiService {
     /** M4: the report's photo bytes (image/jpeg or image/png); 404 if there is none. */
     @GET("reports/{id}/photo")
     Call<ResponseBody> getReportPhoto(@Path("id") long id);
+
+    /** Q1: newest air reading at the station; 404 if it has none yet. */
+    @GET("air/latest")
+    Call<AirReadingDto> getAirLatest(@Query("stationId") long stationId);
+
+    /** Q2: air readings of the last {@code hours} hours (1-168), oldest first. */
+    @GET("air/history")
+    Call<List<AirReadingDto>> getAirHistory(@Query("stationId") long stationId, @Query("hours") int hours);
+
+    /** W1: newest water reading at the station; 404 if it has none yet. */
+    @GET("water/latest")
+    Call<WaterReadingDto> getWaterLatest(@Query("stationId") long stationId);
+
+    /** W2: water readings of the last {@code hours} hours (1-168), oldest first. */
+    @GET("water/history")
+    Call<List<WaterReadingDto>> getWaterHistory(@Query("stationId") long stationId, @Query("hours") int hours);
 }

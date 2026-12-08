@@ -49,6 +49,14 @@
             android:name=".ui.map.MapActivity"
             android:exported="false"
             android:parentActivityName=".ui.reports.ReportsActivity" />
+        <activity
+            android:name=".ui.air.AirActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.home.MainActivity" />
+        <activity
+            android:name=".ui.water.WaterActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.home.MainActivity" />
     </application>
 
 </manifest>

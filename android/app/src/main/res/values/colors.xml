@@ -35,4 +35,20 @@
     <color name="heat_medium">#FFFB8C00</color>
     <color name="heat_high">#FFE53935</color>
     <color name="map_attribution_background">#CCFFFFFF</color>
+
+    <!-- Air quality categories: the US EPA AQI colours (docs/thresholds.md section 1). -->
+    <color name="aqi_good">#FF00E400</color>
+    <color name="aqi_moderate">#FFFFFF00</color>
+    <color name="aqi_unhealthy_sensitive">#FFFF7E00</color>
+    <color name="aqi_unhealthy">#FFFF0000</color>
+    <color name="aqi_very_unhealthy">#FF8F3F97</color>
+    <color name="aqi_hazardous">#FF7E0023</color>
+    <!-- Water levels (docs/thresholds.md section 2). -->
+    <color name="water_normal">#FF2E7D32</color>
+    <color name="water_caution">#FFF9A825</color>
+    <color name="water_needs_testing">#FFC62828</color>
+    <!-- 24 h line charts. -->
+    <color name="chart_pm25">#FF00696E</color>
+    <color name="chart_pm10">#FFB3541E</color>
+    <color name="chart_water">#FF2C638B</color>
 </resources>
