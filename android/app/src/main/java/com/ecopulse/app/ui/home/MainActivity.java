@@ -1,5 +1,6 @@
 package com.ecopulse.app.ui.home;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
@@ -20,6 +21,7 @@ import com.ecopulse.app.network.AppError;
 import com.ecopulse.app.network.ErrorParser;
 import com.ecopulse.app.network.dto.UserDto;
 import com.ecopulse.app.ui.common.UiState;
+import com.ecopulse.app.ui.rainwater.RainwaterActivity;
 import com.google.android.material.snackbar.Snackbar;
 
 /** Home screen: greeting from GET /users/me and the five feature cards. */
@@ -50,6 +52,8 @@ public class MainActivity extends AppCompatActivity {
                 R.string.feature_plantation_title, R.string.feature_plantation_subtitle);
         setUpCard(binding.cardRainwater, R.drawable.ic_feature_rainwater,
                 R.string.feature_rainwater_title, R.string.feature_rainwater_subtitle);
+        binding.cardRainwater.getRoot().setOnClickListener(v ->
+                startActivity(new Intent(this, RainwaterActivity.class)));
         setUpCard(binding.cardReports, R.drawable.ic_feature_reports,
                 R.string.feature_reports_title, R.string.feature_reports_subtitle);
 

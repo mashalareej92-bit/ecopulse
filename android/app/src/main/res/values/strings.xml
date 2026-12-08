@@ -21,4 +21,53 @@
     <string name="feature_rainwater_subtitle">Estimate your harvest</string>
     <string name="feature_reports_title">Pollution Reports</string>
     <string name="feature_reports_subtitle">Report and view hotspots</string>
+
+    <!-- Rainwater calculator -->
+    <string name="action_back">Back</string>
+    <string name="rainwater_title">Rainwater Calculator</string>
+    <string name="rainwater_section_roof">Your roof</string>
+    <string name="rainwater_roof_area_hint">Roof area (m²)</string>
+    <string name="rainwater_roof_area_helper">1 to 5000 m²</string>
+    <string name="rainwater_roof_type_hint">Roof type</string>
+    <string-array name="rainwater_roof_type_labels">
+        <item>Concrete</item>
+        <item>Metal</item>
+        <item>Tile</item>
+        <item>Other</item>
+    </string-array>
+    <string name="rainwater_section_location">Location</string>
+    <string name="rainwater_latitude_hint">Latitude</string>
+    <string name="rainwater_longitude_hint">Longitude</string>
+    <string name="rainwater_use_my_location">Use my location</string>
+    <string name="rainwater_location_denied">Location permission denied. Using the coordinates above.</string>
+    <string name="rainwater_location_unavailable">Location not available right now. Using the coordinates above.</string>
+    <string name="rainwater_location_filled">Location filled in from your device.</string>
+    <string name="rainwater_manual_switch">Enter rainfall manually</string>
+    <string name="rainwater_forecast_note">Uses the 7-day rainfall forecast for this location.</string>
+    <string name="rainwater_manual_rainfall_hint">Rainfall (mm)</string>
+    <string name="rainwater_manual_rainfall_helper">0 to 1000 mm</string>
+    <string name="rainwater_calculate">Calculate</string>
+    <string name="rainwater_idle_hint">Enter your roof details and tap Calculate.</string>
+    <string name="rainwater_loading">Calculating</string>
+
+    <string name="rainwater_error_required">Required</string>
+    <string name="rainwater_error_not_a_number">Enter a number</string>
+    <string name="rainwater_error_roof_area_range">Enter a value from 1 to 5000</string>
+    <string name="rainwater_error_roof_type">Choose a roof type</string>
+    <string name="rainwater_error_latitude_range">Enter a value from -90 to 90</string>
+    <string name="rainwater_error_longitude_range">Enter a value from -180 to 180</string>
+    <string name="rainwater_error_rainfall_range">Enter a value from 0 to 1000</string>
+    <string name="rainwater_weather_unavailable_hint">Switch on manual rainfall to continue.</string>
+
+    <string name="rainwater_result_label">You could harvest</string>
+    <string name="rainwater_litres">%1$s L</string>
+    <string name="rainwater_suggested_tank">Suggested tank: %1$s L</string>
+    <string name="rainwater_total_rainfall">Total rainfall: %1$s mm</string>
+    <string name="rainwater_runoff_factor">Runoff factor: %1$s</string>
+    <string name="rainwater_source_forecast">Live forecast</string>
+    <string name="rainwater_source_cached">Saved forecast (offline)</string>
+    <string name="rainwater_source_manual">Manual rainfall</string>
+    <string name="rainwater_fetched_at">Forecast fetched %1$s</string>
+    <string name="rainwater_chart_title">Daily rainfall (mm)</string>
+    <string name="rainwater_chart_description">Daily rainfall chart for %1$d days, %2$s mm in total</string>
 </resources>
