@@ -141,10 +141,12 @@ The app calls U1 once at startup; this creates the profile so every later call h
 |---|---|---|---|---|
 | L1 | `GET /alerts?unreadOnly=false&page=0&size=20` | — | 200 page of `{id, alertType, severity, title, message, read, createdAt}` | 400 device id |
 | L2 | `GET /alerts/unread-count` | — | 200 `{count}` | 400 device id |
-| L3 | `PATCH /alerts/{id}/read` | — | 204 | 404 (not found or not yours) |
-| L4 | `PATCH /alerts/read-all` | — | 204 | 400 device id |
+| L3 | `PATCH /alerts/{id}/read` **(not implemented in v1)** | — | 204 | 404 (not found or not yours) |
+| L4 | `PATCH /alerts/read-all` **(not implemented in v1)** | — | 204 | 400 device id |
 
 `alertType`: `AIR`, `WATER`. `severity`: `INFO`, `WARNING`, `CRITICAL`.
+
+**Note:** L3 (mark one as read) and L4 (mark all as read) are not implemented in v1, so every alert stays unread.
 
 ### Plantation advisor
 

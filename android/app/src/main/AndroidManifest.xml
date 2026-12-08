@@ -54,6 +54,11 @@
             android:exported="false"
             android:parentActivityName=".ui.home.MainActivity" />
         <activity
+            android:name=".ui.settings.SettingsActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.home.MainActivity"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".ui.alerts.AlertsActivity"
             android:exported="false"
             android:parentActivityName=".ui.home.MainActivity" />

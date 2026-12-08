@@ -73,6 +73,44 @@
                 android:textAppearance="?attr/textAppearanceBodyMedium"
                 android:textColor="@color/eco_on_surface_variant" />
 
+            <!-- Shown while the profile has no home station: without one there are no alerts. -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/stationHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="6dp"
+                android:layout_marginBottom="8dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:visibility="gone"
+                app:cardBackgroundColor="@color/eco_secondary_container"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                tools:visibility="visible">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/home_station_hint"
+                        android:textAppearance="?attr/textAppearanceTitleSmall"
+                        android:textColor="@color/eco_on_secondary_container" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/home_station_hint_action"
+                        android:textAppearance="?attr/textAppearanceLabelLarge"
+                        android:textColor="@color/eco_primary" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
             <GridLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

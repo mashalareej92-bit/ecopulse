@@ -231,4 +231,31 @@
         <item>@string/alert_severity_warning</item>
         <item>@string/alert_severity_critical</item>
     </string-array>
+
+    <!-- Settings (U1/U2) and the Home hint -->
+    <string name="home_station_hint">Choose your home station to get alerts</string>
+    <string name="home_station_hint_action">Open settings</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_loading">Loading your settings</string>
+    <string name="settings_saving">Saving your settings</string>
+    <string name="settings_saved">Settings saved</string>
+    <string name="settings_save">Save</string>
+    <string name="settings_display_name">Display name (optional)</string>
+    <string name="settings_display_name_help">Shown on your pollution reports</string>
+    <string name="settings_home_station">Home station</string>
+    <string name="settings_home_station_help">Alerts are about this station</string>
+    <string name="settings_alerts_section">Alerts</string>
+    <string name="settings_alerts_help">You get an air alert when a reading reaches either level. Lower levels mean more alerts.</string>
+    <string name="settings_pm25">PM2.5 alert level</string>
+    <string name="settings_pm25_help">Default 55.5, where Unhealthy starts</string>
+    <string name="settings_pm10">PM10 alert level</string>
+    <string name="settings_pm10_help">Default 255, where Unhealthy starts</string>
+    <string name="settings_unit_ugm3">µg/m³</string>
+    <string name="settings_water_alerts">Water quality alerts</string>
+    <string name="settings_error_required">Required</string>
+    <string name="settings_error_station">Choose a station</string>
+    <string name="settings_error_not_a_number">Enter a number</string>
+    <string name="settings_error_range">Must be between 1 and 999</string>
+    <string name="settings_error_decimals">Use at most 1 decimal place</string>
+    <string name="settings_error_name_length">Use 2 to 60 characters, or leave it empty</string>
 </resources>

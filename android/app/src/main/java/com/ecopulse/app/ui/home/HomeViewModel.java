@@ -28,6 +28,8 @@ public class HomeViewModel extends AndroidViewModel {
     private final MutableLiveData<UiState<UnreadCountDto>> unreadAlerts = new MutableLiveData<>();
     private Call<UnreadCountDto> unreadCall;
 
+    private boolean shownOnce;
+
     public HomeViewModel(@NonNull Application application) {
         super(application);
         api = ApiClient.getInstance(application).getService();
@@ -43,6 +45,17 @@ public class HomeViewModel extends AndroidViewModel {
     public void loadUser() {
         if (inFlight != null) inFlight.cancel();
         inFlight = RetrofitCallback.enqueue(api.getMe(), user);
+    }
+
+    /**
+     * Called every time Home becomes visible. Except for the first time (the constructor has just loaded it)
+     * the profile is read again, so a home station or name saved in Settings shows at once. Kept here, not in
+     * the activity, because the activity may be recreated while Settings is open.
+     */
+    public void onHomeShown() {
+        if (shownOnce) loadUser();
+        shownOnce = true;
+        loadUnreadAlerts();
     }
 
     @NonNull

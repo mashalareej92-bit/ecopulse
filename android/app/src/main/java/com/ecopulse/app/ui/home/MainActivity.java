@@ -2,10 +2,13 @@ package com.ecopulse.app.ui.home;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.widget.Toast;
 
 import androidx.annotation.DrawableRes;
+import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -27,6 +30,7 @@ import com.ecopulse.app.ui.alerts.AlertsActivity;
 import com.ecopulse.app.ui.common.UiState;
 import com.ecopulse.app.ui.rainwater.RainwaterActivity;
 import com.ecopulse.app.ui.reports.ReportsActivity;
+import com.ecopulse.app.ui.settings.SettingsActivity;
 import com.ecopulse.app.ui.water.WaterActivity;
 import com.google.android.material.snackbar.Snackbar;
 
@@ -73,6 +77,8 @@ public class MainActivity extends AppCompatActivity {
         binding.cardAlerts.getRoot().setOnClickListener(v ->
                 startActivity(new Intent(this, AlertsActivity.class)));
 
+        binding.stationHint.setOnClickListener(v -> openSettings());
+
         viewModel = new ViewModelProvider(this).get(HomeViewModel.class);
         viewModel.getUser().observe(this, this::render);
         viewModel.getUnreadAlerts().observe(this, this::renderBadge);
@@ -81,8 +87,28 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onStart() {
         super.onStart();
-        // Refreshed every time Home comes back, because alerts arrive while it is not visible.
-        viewModel.loadUnreadAlerts();
+        // Refreshed every time Home comes back: alerts arrive while it is not visible, and Settings may
+        // have changed the profile.
+        viewModel.onHomeShown();
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_home, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == R.id.action_settings) {
+            openSettings();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
+    private void openSettings() {
+        startActivity(new Intent(this, SettingsActivity.class));
     }
 
     private void renderBadge(UiState<UnreadCountDto> state) {
@@ -108,11 +134,17 @@ public class MainActivity extends AppCompatActivity {
             case SUCCESS:
                 dismissError();
                 showGreeting(state.getData());
+                showStationHint(state);
                 break;
             case ERROR:
                 showError(state.getError());
                 break;
         }
+    }
+
+    private void showStationHint(UiState<UserDto> state) {
+        Boolean show = HomeStationHint.visibility(state);
+        if (show != null) binding.stationHint.setVisibility(show ? View.VISIBLE : View.GONE);
     }
 
     private void showGreeting(UserDto user) {
