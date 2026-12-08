@@ -235,26 +235,13 @@
                                 tools:text="96 µg/m³" />
                         </LinearLayout>
                     </LinearLayout>
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:text="@string/air_advice_title"
-                        android:textAppearance="?attr/textAppearanceTitleSmall"
-                        android:textColor="@color/eco_on_surface" />
-
-                    <TextView
-                        android:id="@+id/advice"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:lineSpacingExtra="4dp"
-                        android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textColor="@color/eco_on_surface"
-                        tools:text="• Acceptable for most people." />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
+
+            <!-- ===== Plain-language advice (hidden when there is no reading) ===== -->
+            <include
+                android:id="@+id/adviceCard"
+                layout="@layout/card_advice" />
 
             <!-- ===== 24 h history ===== -->
             <com.google.android.material.card.MaterialCardView

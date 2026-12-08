@@ -17,6 +17,7 @@ import com.ecopulse.app.R;
 import com.ecopulse.app.databinding.ActivityAirBinding;
 import com.ecopulse.app.network.dto.AirReadingDto;
 import com.ecopulse.app.network.dto.StationDto;
+import com.ecopulse.app.ui.common.AdviceCard;
 import com.ecopulse.app.ui.common.LineChartView;
 import com.ecopulse.app.ui.common.PakistanTime;
 import com.ecopulse.app.ui.common.ReadingFormat;
@@ -34,6 +35,7 @@ public class AirActivity extends AppCompatActivity {
     private ActivityAirBinding binding;
     private AirViewModel viewModel;
     private StationPicker picker;
+    private String[][] adviceText;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -46,6 +48,7 @@ public class AirActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
         binding.toolbar.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         applyInsets();
+        adviceText = AdviceCard.load(getResources(), AirCategoryStyle.ADVICE_ARRAYS);
 
         viewModel = new ViewModelProvider(this).get(AirViewModel.class);
         picker = new StationPicker(binding.station, id -> viewModel.selectStation(id));
@@ -75,6 +78,9 @@ public class AirActivity extends AppCompatActivity {
         if (state.main == ReadingsScreenState.Main.READING && latest != null && latest.getData() != null) {
             showLatest(latest.getData());
         }
+        // No card without a reading, or for a category the app does not know.
+        AirReadingDto shown = state.main == ReadingsScreenState.Main.READING && latest != null ? latest.getData() : null;
+        AdviceCard.show(binding.adviceCard, shown == null ? null : AirAdvice.of(shown.getCategory(), adviceText));
 
         binding.historyCard.setVisibility(state.history == ReadingsScreenState.History.HIDDEN ? View.GONE : View.VISIBLE);
         binding.historyProgress.setVisibility(
@@ -135,9 +141,7 @@ public class AirActivity extends AppCompatActivity {
 
         binding.pm25.setText(getString(R.string.air_value_ugm3, ReadingFormat.oneDecimal(r.getPm25(), locale)));
         // PM10 is classified after rounding to a whole number (docs/thresholds.md), so it is shown that way.
-        binding.pm10.setText(getString(R.string.air_value_ugm3, ReadingFormat.wholeNumber(r.getPm10(), locale)));
-        binding.advice.setText(ReadingFormat.bullets(r.getHealthAdvice()));
-    }
+        binding.pm10.setText(getString(R.string.air_value_ugm3, ReadingFormat.wholeNumber(r.getPm10(), locale)));    }
 
     private void showHistory(@NonNull List<AirReadingDto> rows) {
         Locale locale = Locale.getDefault();
