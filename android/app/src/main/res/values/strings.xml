@@ -169,7 +169,11 @@
     <string name="air_pm10_label">PM10</string>
     <string name="air_value_ugm3">%1$s µg/m³</string>
     <string name="air_advice_title">Health advice</string>
-    <string name="air_simulated_note">All readings are simulated. Categories follow the US EPA AQI breakpoints for PM2.5 and PM10.</string>
+    <string name="air_source_live">Live (CAMS model via Open-Meteo)</string>
+    <string name="air_source_simulated">Simulated</string>
+    <string name="air_attribution">Air quality data: Open-Meteo.com (CAMS), CC BY 4.0. Modelled for the area, not measured at the station.</string>
+    <string name="air_some_simulated">Some values shown are simulated.</string>
+    <string name="air_categories_note">Categories follow the US EPA AQI breakpoints for PM2.5 and PM10.</string>
     <string name="air_chart_description">PM2.5 and PM10 over the last 24 hours, %1$d readings. PM2.5 from %2$s to %3$s, PM10 from %4$s to %5$s µg/m³.</string>
     <string name="air_category_good">Good</string>
     <string name="air_category_moderate">Moderate</string>

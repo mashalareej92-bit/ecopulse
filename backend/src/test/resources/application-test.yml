@@ -17,6 +17,9 @@ spring:
 ecopulse:
   simulator:
     enabled: false
+  # Tests never call Open-Meteo.
+  air:
+    source: simulated
   # A fresh folder in the system temp directory, so tests never write into backend/uploads.
   photos:
     dir: ${java.io.tmpdir}/ecopulse-test-photos/${random.uuid}

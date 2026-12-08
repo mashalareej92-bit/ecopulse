@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Drives every {@link ReadingSimulator} (AirReadingSimulator, WaterReadingSimulator).
+ * Drives every {@link ReadingSimulator} (today only WaterReadingSimulator; air readings are AirIngestJob's).
  * - On start: a station with no readings gets 24 hourly readings, so history charts have data at once.
  * - Every 2 minutes: one new reading per station per simulator, then AlertService checks those readings.
  *   Backfilled history is never alerted on.

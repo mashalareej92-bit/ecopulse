@@ -19,8 +19,10 @@ import java.time.Instant;
 @MappedSuperclass
 public abstract class EnvironmentalReading {
 
-    /** Every row in EcoPulse is simulated (docs/thresholds.md section 3). */
+    /** Made up by a simulator (docs/thresholds.md section 3). All water rows, and air rows when not live. */
     public static final String SOURCE_SIMULATED = "SIMULATED";
+    /** Air only: from the Open-Meteo Air Quality API. */
+    public static final String SOURCE_LIVE = "LIVE";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

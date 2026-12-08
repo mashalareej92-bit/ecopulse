@@ -1,9 +1,5 @@
-package com.ecopulse.simulator;
+package com.ecopulse.air;
 
-import com.ecopulse.air.AirQualityCategory;
-import com.ecopulse.air.AirQualityClassifier;
-import com.ecopulse.air.AirReading;
-import com.ecopulse.air.AirReadingRepository;
 import com.ecopulse.common.EnvironmentalReading;
 import com.ecopulse.station.Station;
 import org.springframework.stereotype.Component;
@@ -13,6 +9,8 @@ import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.ConcurrentHashMap;
@@ -20,9 +18,10 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Simulated PM2.5 / PM10 (docs/thresholds.md section 3): a slow random walk per station,
  * multiplied by a daily pattern, plus a spike in about 1 reading in 20 so alerts can be demonstrated.
+ * Used when ecopulse.air.source=simulated, and as the fallback for the live source.
  */
 @Component
-public class AirReadingSimulator implements ReadingSimulator {
+public class SimulatedAirSource implements AirDataSource {
 
     private static final ZoneId PAKISTAN = ZoneId.of("Asia/Karachi");
     private static final double SPIKE_CHANCE = 1.0 / 20;
@@ -42,28 +41,17 @@ public class AirReadingSimulator implements ReadingSimulator {
         double ratio;
     }
 
-    private final AirReadingRepository repository;
-    private final AirQualityClassifier classifier;
     private final Map<Long, Walk> walks = new ConcurrentHashMap<>();
     private final Random random = new Random();
 
-    public AirReadingSimulator(AirReadingRepository repository, AirQualityClassifier classifier) {
-        this.repository = repository;
-        this.classifier = classifier;
+    @Override
+    public List<AirSample> fetch(List<Station> stations) {
+        Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        return stations.stream().map(station -> sample(station, now)).toList();
     }
 
-    @Override
-    public String name() {
-        return "air";
-    }
-
-    @Override
-    public boolean hasReadings(Station station) {
-        return repository.existsByStationId(station.getId());
-    }
-
-    @Override
-    public synchronized void record(Station station, Instant at) {
+    /** One simulated value for the station, timestamped {@code at}. */
+    public synchronized AirSample sample(Station station, Instant at) {
         Profile p = profileFor(station);
         Walk walk = walks.computeIfAbsent(station.getId(), id -> newWalk());
 
@@ -82,11 +70,7 @@ public class AirReadingSimulator implements ReadingSimulator {
             pm10 = uniform(Math.max(pm10, 250), SPIKE_PM10_MAX);
         }
 
-        BigDecimal pm25Value = round1(pm25);
-        BigDecimal pm10Value = round1(pm10);
-        AirQualityCategory category = classifier.classify(pm25Value, pm10Value);
-        repository.save(new AirReading(station, pm25Value, pm10Value, category,
-                EnvironmentalReading.SOURCE_SIMULATED, at));
+        return new AirSample(station, round1(pm25), round1(pm10), at, EnvironmentalReading.SOURCE_SIMULATED);
     }
 
     private Walk newWalk() {

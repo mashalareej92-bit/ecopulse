@@ -1,6 +1,6 @@
 # EcoPulse
 
-EcoPulse is an Android app with a Spring Boot backend. It shows simulated air and water quality,
+EcoPulse is an Android app with a Spring Boot backend. It shows air quality (live or simulated) and simulated water quality,
 sends threshold alerts, suggests trees to plant, estimates rainwater harvest, and maps
 community pollution reports. There is no login: each installation is an anonymous device profile.
 
@@ -56,6 +56,30 @@ mvn spring-boot:run
 The API listens on `http://localhost:8080/api/v1`, and Swagger UI is at
 `http://localhost:8080/swagger-ui.html`. Run the tests with `mvn test`. They use an in-memory
 H2 database, so MySQL is not needed for them.
+
+### Air data: live or simulated
+
+Air quality data: Open-Meteo.com (CAMS), CC BY 4.0.
+
+By default the backend reads current PM2.5 and PM10 for all stations from the
+[Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api), in one request every 30 minutes.
+No API key is needed; the free tier is for non-commercial use, under 10,000 calls a day. If the call fails, or
+has no values for a station, a simulated reading is stored instead and a `WARN` is logged. Every reading's
+`source` field says `LIVE` or `SIMULATED`. Water readings are always simulated.
+
+Settings (in `application.yml`):
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `ecopulse.air.source` | `live` | `live`, or `simulated` to never call Open-Meteo |
+| `ecopulse.air.poll-interval` | `30m` | live mode; shorter values are raised to 30 minutes |
+| `ecopulse.air.base-url` | `https://air-quality-api.open-meteo.com` | API address |
+
+To run offline or for a demo with frequent readings, without editing any file:
+
+```bash
+mvn spring-boot:run -Dspring-boot.run.arguments=--ecopulse.air.source=simulated
+```
 
 ## Android setup
 

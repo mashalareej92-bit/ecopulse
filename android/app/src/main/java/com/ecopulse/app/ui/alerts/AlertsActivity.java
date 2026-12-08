@@ -64,6 +64,8 @@ public class AlertsActivity extends AppCompatActivity {
         if (state.page != null) {
             adapter.submitList(state.page.getItems());
             binding.disclaimer.setVisibility(state.hasWaterAlert() ? View.VISIBLE : View.GONE);
+            // Water is always simulated; each air alert's message says whether it was live or simulated.
+            binding.simulatedLabel.setVisibility(state.hasWaterAlert() ? View.VISIBLE : View.GONE);
             binding.truncatedNote.setVisibility(state.isTruncated() ? View.VISIBLE : View.GONE);
             if (state.isTruncated()) {
                 binding.truncatedNote.setText(getString(R.string.alerts_truncated,

@@ -4,7 +4,8 @@
 **Used by:** `AirQualityClassifier` and `WaterQualityClassifier` (backend), the alert rules, and the health-advice text.
 **Rule:** the classifiers must match this file exactly. Any change here must be made in the same PR as the code and tests.
 
-All sensor data in EcoPulse is **SIMULATED**. Water results are an indicator only, never a lab test.
+Water data in EcoPulse is **SIMULATED**. Air data is either **LIVE** (Open-Meteo, CAMS model; not a sensor) or
+**SIMULATED**, and each reading says which. Water results are an indicator only, never a lab test.
 
 ---
 

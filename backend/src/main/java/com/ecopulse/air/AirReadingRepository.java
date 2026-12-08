@@ -20,4 +20,7 @@ public interface AirReadingRepository extends JpaRepository<AirReading, Long> {
             Long stationId, Instant since);
 
     boolean existsByStationId(Long stationId);
+
+    // Has this live observation been stored already?
+    boolean existsByStationIdAndSourceAndRecordedAt(Long stationId, String source, Instant recordedAt);
 }

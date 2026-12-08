@@ -7,7 +7,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 /**
  * Entry point of the EcoPulse REST API.
  * Run this class to start the server on port 8080.
- * @EnableScheduling runs the @Scheduled sensor simulator (simulator/SensorSimulator).
+ * @EnableScheduling runs the @Scheduled jobs: air/AirIngestJob and simulator/SensorSimulator (water).
  */
 @SpringBootApplication
 @EnableScheduling

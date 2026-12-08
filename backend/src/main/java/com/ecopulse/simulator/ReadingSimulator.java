@@ -7,7 +7,7 @@ import java.time.Instant;
 /**
  * One kind of simulated sensor. SensorSimulator calls every bean that implements this interface.
  *
- * Implementations: AirReadingSimulator, WaterReadingSimulator.
+ * Implementations: WaterReadingSimulator. Air has its own job (air/AirIngestJob), with a live source.
  * EXTENSION POINT: a new sensor kind is one more @Component implementing this interface; SensorSimulator
  * needs no change.
  */

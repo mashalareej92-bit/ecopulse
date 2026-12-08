@@ -88,6 +88,27 @@ public class AirActivity extends AppCompatActivity {
         binding.historyMessage.setText(failed ? state.historyErrorText : getString(R.string.history_empty));
         binding.historyRetry.setVisibility(failed ? View.VISIBLE : View.GONE);
         if (chart && history != null && history.getData() != null) showHistory(history.getData());
+
+        showSource(AirSourceInfo.of(
+                state.main == ReadingsScreenState.Main.READING && latest != null ? latest.getData() : null,
+                chart && history != null ? history.getData() : null));
+    }
+
+    /** Caption under the station, the SIMULATED tag, and the footnote with the attribution when due. */
+    private void showSource(@NonNull AirSourceInfo info) {
+        binding.sourceCaption.setVisibility(info.caption == AirSourceInfo.Caption.NONE ? View.GONE : View.VISIBLE);
+        if (info.caption != AirSourceInfo.Caption.NONE) {
+            binding.sourceCaption.setText(info.caption == AirSourceInfo.Caption.LIVE
+                    ? R.string.air_source_live : R.string.air_source_simulated);
+        }
+        binding.simulatedLabel.setVisibility(
+                info.caption == AirSourceInfo.Caption.SIMULATED ? View.VISIBLE : View.GONE);
+
+        StringBuilder note = new StringBuilder();
+        if (info.hasLive) note.append(getString(R.string.air_attribution)).append(' ');
+        if (info.hasSimulated) note.append(getString(R.string.air_some_simulated)).append(' ');
+        note.append(getString(R.string.air_categories_note));
+        binding.footnote.setText(note);
     }
 
     @NonNull

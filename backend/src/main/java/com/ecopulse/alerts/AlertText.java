@@ -3,6 +3,7 @@ package com.ecopulse.alerts;
 import com.ecopulse.air.AirQualityCategory;
 import com.ecopulse.air.AirReading;
 import com.ecopulse.air.HealthAdvice;
+import com.ecopulse.common.EnvironmentalReading;
 import com.ecopulse.water.WaterFlag;
 import com.ecopulse.water.WaterLevel;
 
@@ -29,7 +30,8 @@ final class AlertText {
         return cut("PM2.5 " + reading.getPm25() + " µg/m³, PM10 " + reading.getPm10() + " µg/m³ (your alert levels: "
                 + pm25Threshold + " and " + pm10Threshold + "). "
                 + String.join(" ", HealthAdvice.forCategory(reading.getCategory()))
-                + " Simulated reading.", MESSAGE_MAX);
+                + (EnvironmentalReading.SOURCE_LIVE.equals(reading.getSource())
+                        ? " Modelled value (CAMS via Open-Meteo)." : " Simulated reading."), MESSAGE_MAX);
     }
 
     static String waterTitle(String stationName, WaterLevel status) {

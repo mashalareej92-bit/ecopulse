@@ -35,8 +35,15 @@ spring:
 
 ecopulse:
   simulator:
-    # Writes SIMULATED readings every 2 minutes and backfills 24 h on first start (simulator/SensorSimulator).
+    # Background readings on/off: the water simulator (every 2 minutes) and the air job (air/AirIngestJob).
     enabled: true
+  air:
+    # live = Open-Meteo Air Quality API, falling back to simulated values when it fails. simulated = never call it.
+    # Air quality data: Open-Meteo.com (CAMS), CC BY 4.0. Free for non-commercial use, under 10,000 calls a day.
+    source: live
+    # Live mode only; values under 30m are raised to 30m (the data updates hourly).
+    poll-interval: 30m
+    base-url: https://air-quality-api.open-meteo.com
   photos:
     # Pollution report photos (M1 / M4). Relative to the working directory (backend/ when run with
     # mvn spring-boot:run); created on startup. backend/uploads/ is git-ignored.

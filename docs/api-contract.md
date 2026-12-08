@@ -119,11 +119,20 @@ The app calls U1 once at startup; this creates the profile so every later call h
 
 | ID | Method + path | Request | Success | Errors |
 |---|---|---|---|---|
-| Q1 | `GET /air/latest?stationId=` (default: home station) | — | 200 `{id, station, pm25, pm10, category, healthAdvice: [string], source: "SIMULATED", recordedAt}` | 400 no station given and no home station, 404 no readings yet |
+| Q1 | `GET /air/latest?stationId=` (default: home station) | — | 200 `{id, station, pm25, pm10, category, healthAdvice: [string], source: "LIVE" \| "SIMULATED", recordedAt}` | 400 no station given and no home station, 404 no readings yet |
 | Q2 | `GET /air/history?stationId=&hours=24` (hours 1–168) | — | 200 `[AirReadingDto]`, oldest first | 400 |
 
 `category`: `GOOD`, `MODERATE`, `UNHEALTHY_SENSITIVE`, `UNHEALTHY`, `VERY_UNHEALTHY`, `HAZARDOUS`
 (breakpoints in `docs/thresholds.md`).
+
+`source` (added with live data; older clients can ignore it):
+
+- `LIVE`: modelled values from the Open-Meteo Air Quality API (CAMS). `recordedAt` is the model's observation
+  time (hourly, UTC), so it can be up to about an hour old.
+- `SIMULATED`: made up by the backend, either because it is configured so or because the live call failed or
+  had no values for that station.
+
+Air quality data: Open-Meteo.com (CAMS), CC BY 4.0. This attribution must be shown wherever live values are.
 
 ### Water quality
 
