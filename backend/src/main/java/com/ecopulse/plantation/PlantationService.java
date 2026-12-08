@@ -2,7 +2,12 @@ package com.ecopulse.plantation;
 
 import com.ecopulse.common.NotFoundException;
 import com.ecopulse.common.ValidationFailedException;
+import com.ecopulse.rainwater.ForecastCache;
+import com.ecopulse.rainwater.RainwaterCalculator;
+import com.ecopulse.station.Station;
 import com.ecopulse.user.User;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,12 +31,18 @@ public class PlantationService {
     static final String DISCLAIMER = "General guidance only, not agronomic advice: "
             + "check with a local nursery or forest department before planting.";
 
+    private static final Logger log = LoggerFactory.getLogger(PlantationService.class);
+
     private final SpeciesRepository speciesRepository;
     private final PlantationLogRepository logRepository;
+    private final ForecastCache forecastCache;
+    private final RainwaterCalculator calculator = new RainwaterCalculator();
 
-    public PlantationService(SpeciesRepository speciesRepository, PlantationLogRepository logRepository) {
+    public PlantationService(SpeciesRepository speciesRepository, PlantationLogRepository logRepository,
+                             ForecastCache forecastCache) {
         this.speciesRepository = speciesRepository;
         this.logRepository = logRepository;
+        this.forecastCache = forecastCache;
     }
 
     /** P1: every region, in the contract's order. */
@@ -48,7 +59,27 @@ public class PlantationService {
         List<SpeciesDto> species = speciesRepository.findSuitable(region, season).stream()
                 .map(SpeciesDto::from)
                 .toList();
-        return new RecommendationsDto(region, season, now, advice(season, now, species.isEmpty()), species);
+        return new RecommendationsDto(region, season, now, advice(season, now, species.isEmpty()), species, null);
+    }
+
+    /**
+     * P2's rainOutlook: the next 7 days' forecast rain at the user's home station, from the same cached
+     * Open-Meteo forecast as the rainwater calculator. Null without a home station, and null (never an
+     * error) when the weather is unavailable, so P2 still answers.
+     */
+    public RainOutlook rainOutlook(User user) {
+        Station station = user == null ? null : user.getHomeStation();
+        if (station == null) {
+            return null;
+        }
+        try {
+            ForecastCache.Lookup forecast = forecastCache.get(station.getLatitude().doubleValue(),
+                    station.getLongitude().doubleValue(), RainOutlook.FORECAST_DAYS);
+            return RainOutlook.of(calculator.totalRainfallMm(forecast.dailyRainfall()));
+        } catch (RuntimeException ex) {
+            log.warn("No rain outlook for station {}: {}", station.getId(), ex.toString());
+            return null;
+        }
     }
 
     static String advice(Season season, boolean now, boolean noSpecies) {

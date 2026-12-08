@@ -5,6 +5,7 @@
     Array names are "advice_air_" / "advice_water_" + the API value in lower case; AirCategoryStyle and
     WaterLevelStyle list them in API order, and AdviceTextTest checks both the names and the content.
     Calm, non-alarmist wording. No apostrophes, so nothing needs escaping.
+    advice_rain_outlook is different: one tip per rain level for the Plantation screen (RainTip).
 -->
 <resources>
     <string name="advice_disclaimer">General guidance only, not medical advice.</string>
@@ -61,5 +62,12 @@
         <item>Do not drink this water untreated.</item>
         <item>Use boiled, filtered or bottled water for drinking and cooking.</item>
         <item>Have the water tested by an accredited laboratory.</item>
+    </string-array>
+
+    <!-- ===== Plantation rain tip: one item per rainOutlook.level, RainTip.LEVELS order (WET, MODERATE, DRY) ===== -->
+    <string-array name="advice_rain_outlook">
+        <item>Rain is expected this week: a good time to plant, the soil will stay moist.</item>
+        <item>Some rain is expected this week: water new saplings if the soil dries out.</item>
+        <item>Little rain is expected this week: water new saplings regularly.</item>
     </string-array>
 </resources>

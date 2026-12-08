@@ -162,13 +162,21 @@ Air quality data: Open-Meteo.com (CAMS), CC BY 4.0. This attribution must be sho
 | ID | Method + path | Request | Success | Errors |
 |---|---|---|---|---|
 | P1 | `GET /plantation/regions` | — | 200 `[{code, label}]` | 400 device id |
-| P2 | `GET /plantation/recommendations?region=&season=` (season optional; default = current or next planting season) | — | 200 `{region, season, isPlantingSeasonNow, advice, species: [{id, commonName, urduName, scientificName, description, waterNeed}]}` | 400 bad region/season |
+| P2 | `GET /plantation/recommendations?region=&season=` (season optional; default = current or next planting season) | — | 200 `{region, season, isPlantingSeasonNow, advice, species: [{id, commonName, urduName, scientificName, description, waterNeed}], rainOutlook?}` | 400 bad region/season |
 | P3 | `POST /plantation/logs` | `{speciesId, treeCount, locationName, latitude?, longitude?, plantedOn, notes?}` | 201 `PlantationLogDto` | 400, 404 species |
 | P4 | `GET /plantation/logs?page=0&size=20` | — | 200 page of `PlantationLogDto` + `totalTrees` | 400 device id |
 
 `region`: `POTOHAR`, `PUNJAB_PLAINS`, `SINDH`, `KPK`, `BALOCHISTAN`, `NORTHERN`.
 `season`: `SPRING`, `MONSOON`. `waterNeed`: `LOW`, `MEDIUM`, `HIGH`.
 `PlantationLogDto` = `{id, species: {id, commonName}, treeCount, locationName, latitude, longitude, plantedOn, notes, createdAt}`.
+
+**P2 `rainOutlook`** (optional, additive): `{level, totalRainMm7d}` or `null`. `totalRainMm7d` is the
+total forecast rain (mm, 2 decimals) for the next 7 days at the user's **home station**, from the same
+Open-Meteo forecast and 30-minute cache as the rainwater calculator (`CACHED` data is used when Open-Meteo
+is down). `level`: `WET` (total ≥ 10 mm), `MODERATE` (2 mm ≤ total < 10 mm), `DRY` (total < 2 mm).
+It is `null` when the user has no home station, or when the forecast is unavailable and nothing is cached.
+P2 never fails because of the weather: it still answers 200 (the server logs a warning).
+The `region` parameter does not change the outlook; it always describes the home station.
 
 ### Rainwater calculator
 

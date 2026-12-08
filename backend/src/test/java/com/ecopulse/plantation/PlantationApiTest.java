@@ -101,7 +101,9 @@ class PlantationApiTest {
                 .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
 
         JsonNode body = objectMapper.readTree(json);
-        assertEquals(Set.of("region", "season", "isPlantingSeasonNow", "advice", "species"), fields(body));
+        assertEquals(Set.of("region", "season", "isPlantingSeasonNow", "advice", "species", "rainOutlook"),
+                fields(body));
+        assertEquals(true, body.get("rainOutlook").isNull()); // this device has no home station
         assertEquals(Set.of("id", "commonName", "urduName", "scientificName", "description", "waterNeed"),
                 fields(body.get("species").get(0)));
         assertEquals(PlantationService.advice(Season.SPRING,

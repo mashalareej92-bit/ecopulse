@@ -88,6 +88,31 @@
             tools:text="Spring planting runs from February to April."
             tools:visibility="visible" />
 
+        <!-- Rain tip from P2's rainOutlook (RainTip); gone when there is none. -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/rainTipCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="8dp"
+            android:visibility="gone"
+            app:cardBackgroundColor="@color/eco_card"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/eco_outline_variant"
+            app:strokeWidth="1dp"
+            tools:visibility="visible">
+
+            <TextView
+                android:id="@+id/rainTip"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="12dp"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="@color/eco_on_surface"
+                tools:text="Rain is expected this week: a good time to plant, the soil will stay moist." />
+        </com.google.android.material.card.MaterialCardView>
+
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
