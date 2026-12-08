@@ -184,6 +184,23 @@ Formula: Harvested water (L) = Rainfall (mm) × Roof area (m²) × Runoff factor
 
 **Note:** M5 (server-side heatmap) and M6 (my reports) are not implemented in v1; the app builds the heatmap on the device from M2.
 
+#### Map tiles (not part of this API)
+
+The Android map (osmdroid) loads tiles directly from the tile provider, never through this backend.
+With a CARTO key it uses CARTO Voyager; without one, OpenStreetMap Mapnik.
+
+CARTO basemap terms, read December 2026 (<https://carto.com/legal/basemap-terms/>,
+<https://docs.carto.com/faqs/carto-basemaps>):
+
+- Raster tiles need an API key (since 25 September 2026).
+- Free for non-commercial use, which includes educational and academic use, up to 5 million tile requests a month.
+- CARTO and OpenStreetMap must be credited visibly on the map.
+- Tiles may be cached on the user's device for at most 30 days.
+- Tiles must not be proxied or cached on a server, or downloaded in bulk.
+- CARTO may change or withdraw the service.
+
+Risk to note: the key is built into the APK, so anyone who has the app can extract it.
+
 `ReportDto` = `{id, category, description, latitude, longitude, hasPhoto, reporterName, createdAt}`.
 `reporterName` = the reporter's `displayName`, or `"Anonymous"` if they have not set one.
 `category`: `SMOKE`, `WASTE_BURNING`, `GARBAGE_DUMPING`, `WATER_POLLUTION`, `INDUSTRIAL`, `OTHER`.

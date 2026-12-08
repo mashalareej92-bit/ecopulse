@@ -28,6 +28,11 @@ android {
             "String", "API_BASE_URL",
             "\"${localProps.getProperty("api.baseUrl", "http://10.0.2.2:8080/api/v1/")}\""
         )
+        // Map tiles (README, "Map tiles"). Empty when not set: the map then uses plain OSM tiles.
+        buildConfigField(
+            "String", "CARTO_API_KEY",
+            "\"${localProps.getProperty("carto.apiKey", "").trim()}\""
+        )
     }
     buildFeatures {
         viewBinding = true

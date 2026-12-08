@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.pm.PackageManager;
 import android.location.Location;
 import android.os.Bundle;
+import android.util.Log;
 import android.util.TypedValue;
 import android.view.View;
 
@@ -23,6 +24,7 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.ecopulse.app.BuildConfig;
 import com.ecopulse.app.R;
 import com.ecopulse.app.databinding.ActivityMapBinding;
 import com.ecopulse.app.network.AppError;
@@ -39,6 +41,7 @@ import org.osmdroid.api.IGeoPoint;
 import org.osmdroid.config.Configuration;
 import org.osmdroid.config.IConfigurationProvider;
 import org.osmdroid.events.MapEventsReceiver;
+import org.osmdroid.tileprovider.modules.SqlTileWriter;
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory;
 import org.osmdroid.util.GeoPoint;
 import org.osmdroid.views.MapView;
@@ -52,11 +55,13 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Pollution reports on an OpenStreetMap map (osmdroid): one marker per report, or a heatmap of
  * coloured circles built on the device by HeatmapAggregator (the server-side M5 is not built).
  * Overlays are drawn even when tiles cannot load (offline), on the blank map.
+ * Tiles are CARTO Voyager when the build has a CARTO key, otherwise OSM Mapnik.
  */
 public class MapActivity extends AppCompatActivity {
 
@@ -66,6 +71,11 @@ public class MapActivity extends AppCompatActivity {
     private static final int CIRCLE_FILL_ALPHA = 90;
     private static final double LOCATION_ZOOM = 14.0;
     private static final double MIN_ZOOM = 3.0;
+    private static final String TAG = "MapActivity";
+    /** CARTO allows caching on the device for 30 days at most; one day of margin. */
+    private static final long CARTO_TILE_LIFETIME_MS = TimeUnit.DAYS.toMillis(29);
+    private static final boolean USE_CARTO = CartoVoyagerTileSource.hasKey(BuildConfig.CARTO_API_KEY);
+    private static boolean warnedNoKey;
 
     private ActivityMapBinding binding;
     private MapViewModel viewModel;
@@ -84,6 +94,7 @@ public class MapActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         // Must run before the MapView is inflated.
         configureOsmdroid(getApplicationContext());
+        deleteExpiredTiles();
 
         WindowCompat.enableEdgeToEdge(getWindow());
         WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
@@ -106,9 +117,9 @@ public class MapActivity extends AppCompatActivity {
     }
 
     /**
-     * osmdroid settings: identify the app to the OpenStreetMap tile servers (their usage policy asks
-     * for a real user agent) and keep the tile cache in app-private storage, so no storage permission
-     * is needed. load() first, because it reads saved settings that would otherwise overwrite ours.
+     * osmdroid settings: identify the app to the tile servers (their usage policies ask for a real user
+     * agent) and keep the tile cache in app-private storage, so no storage permission is needed.
+     * load() first, because it reads saved settings that would otherwise overwrite ours.
      */
     private static void configureOsmdroid(Context context) {
         IConfigurationProvider config = Configuration.getInstance();
@@ -117,11 +128,46 @@ public class MapActivity extends AppCompatActivity {
         File base = new File(context.getFilesDir(), "osmdroid");
         config.setOsmdroidBasePath(base);
         config.setOsmdroidTileCache(new File(context.getCacheDir(), "osmdroid-tiles"));
+        // The CARTO key is part of the tile URL, and these settings make osmdroid log URLs.
+        config.setDebugMode(false);
+        config.setDebugMapTileDownloader(false);
+        config.setMapTileDownloaderFollowRedirects(true);
+        // CARTO tiles expire within its 30 days; OSM tiles keep the lifetime their server sends.
+        config.setExpirationOverrideDuration(USE_CARTO ? CARTO_TILE_LIFETIME_MS : null);
+    }
+
+    /**
+     * osmdroid still shows an expired tile while it fetches a new one (and always when offline), so expired
+     * tiles are deleted whenever the map is opened. Off the main thread: it is database work.
+     */
+    private static void deleteExpiredTiles() {
+        new Thread(() -> {
+            try {
+                new SqlTileWriter().runCleanupOperation(Long.MAX_VALUE, 500, 0L, false);
+            } catch (RuntimeException e) {
+                Log.w(TAG, "Could not delete expired map tiles", e);
+            }
+        }, "tile-cleanup").start();
+    }
+
+    /** CARTO with its credit when there is a key; otherwise plain OSM, never CARTO's "key required" tiles. */
+    private void setUpTileSource() {
+        if (USE_CARTO) {
+            mapView.setTileSource(new CartoVoyagerTileSource(BuildConfig.CARTO_API_KEY));
+            binding.attribution.setText(R.string.map_attribution_carto);
+            return;
+        }
+        if (!warnedNoKey) {
+            warnedNoKey = true;
+            Log.w(TAG, "No carto.apiKey in local.properties: using OpenStreetMap tiles");
+        }
+        mapView.setTileSource(TileSourceFactory.MAPNIK);
+        binding.attribution.setText(R.string.map_attribution);
     }
 
     private void setUpMap() {
         mapView = binding.map;
-        mapView.setTileSource(TileSourceFactory.MAPNIK);
+        setUpTileSource();
         mapView.setMultiTouchControls(true);
         mapView.setTilesScaledToDpi(true);
         mapView.setMinZoomLevel(MIN_ZOOM);

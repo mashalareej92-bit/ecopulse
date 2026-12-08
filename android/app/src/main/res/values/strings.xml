@@ -152,6 +152,7 @@
     <string name="map_location_denied">Location permission denied. The map stays where it is.</string>
     <string name="map_location_unavailable">Location not available right now.</string>
     <string name="map_attribution">© OpenStreetMap contributors</string>
+    <string name="map_attribution_carto">© OpenStreetMap contributors © CARTO</string>
 
     <!-- Air and Water screens (Q1/Q2, W1/W2) -->
     <string name="label_simulated">SIMULATED</string>

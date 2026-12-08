@@ -73,6 +73,22 @@ H2 database, so MySQL is not needed for them.
    If you leave it out, the emulator address is used. The trailing `/` is required by Retrofit.
 3. Run the `app` configuration. Plain `http` is allowed only in debug builds.
 
+### Map tiles (CARTO key, optional)
+
+The reports map uses CARTO Voyager tiles, which have English place labels and are sharp on phone screens.
+CARTO requires a free API key:
+
+1. Request one at <https://carto.com/basemaps/apikey> (an email address is needed, no CARTO account).
+2. Add it to `android/local.properties`, then rebuild:
+
+   ```properties
+   carto.apiKey=your-key-here
+   ```
+
+Without a key the app still builds and works: the map falls back to plain OpenStreetMap tiles, which label
+many places in Urdu and look softer. `local.properties` is git-ignored; never put the key in a committed file.
+The CARTO usage terms are in [docs/api-contract.md](docs/api-contract.md), under "Map tiles".
+
 ### Emulator cannot reach the backend (timeout)
 
 If the app shows "Cannot reach the server" and Logcat shows a 10 s SocketTimeoutException to 10.0.2.2,
