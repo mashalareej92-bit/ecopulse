@@ -59,6 +59,15 @@
             android:parentActivityName=".ui.home.MainActivity"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".ui.plantation.PlantationActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.home.MainActivity" />
+        <activity
+            android:name=".ui.plantation.SpeciesActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.plantation.PlantationActivity"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".ui.alerts.AlertsActivity"
             android:exported="false"
             android:parentActivityName=".ui.home.MainActivity" />

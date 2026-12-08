@@ -28,6 +28,7 @@ import com.ecopulse.app.ui.air.AirActivity;
 import com.ecopulse.app.ui.alerts.AlertBadge;
 import com.ecopulse.app.ui.alerts.AlertsActivity;
 import com.ecopulse.app.ui.common.UiState;
+import com.ecopulse.app.ui.plantation.PlantationActivity;
 import com.ecopulse.app.ui.rainwater.RainwaterActivity;
 import com.ecopulse.app.ui.reports.ReportsActivity;
 import com.ecopulse.app.ui.settings.SettingsActivity;
@@ -64,6 +65,8 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(new Intent(this, WaterActivity.class)));
         setUpCard(binding.cardPlantation, R.drawable.ic_feature_plantation,
                 R.string.feature_plantation_title, R.string.feature_plantation_subtitle);
+        binding.cardPlantation.getRoot().setOnClickListener(v ->
+                startActivity(new Intent(this, PlantationActivity.class)));
         setUpCard(binding.cardRainwater, R.drawable.ic_feature_rainwater,
                 R.string.feature_rainwater_title, R.string.feature_rainwater_subtitle);
         binding.cardRainwater.getRoot().setOnClickListener(v ->

@@ -4,7 +4,11 @@ import androidx.annotation.Nullable;
 
 import com.ecopulse.app.network.dto.AirReadingDto;
 import com.ecopulse.app.network.dto.AlertPageDto;
+import com.ecopulse.app.network.dto.PlantationLogDto;
+import com.ecopulse.app.network.dto.PlantationLogRequest;
 import com.ecopulse.app.network.dto.RainwaterRequest;
+import com.ecopulse.app.network.dto.RecommendationsDto;
+import com.ecopulse.app.network.dto.RegionDto;
 import com.ecopulse.app.network.dto.RainwaterResponse;
 import com.ecopulse.app.network.dto.ReportDto;
 import com.ecopulse.app.network.dto.StationDto;
@@ -92,4 +96,17 @@ public interface ApiService {
     /** L2: number of unread alerts. */
     @GET("alerts/unread-count")
     Call<UnreadCountDto> getUnreadAlertCount();
+
+    /** P1: the planting regions. */
+    @GET("plantation/regions")
+    Call<List<RegionDto>> getPlantationRegions();
+
+    /** P2: species for a region; a null season is left out, and the server picks the current or next one. */
+    @GET("plantation/recommendations")
+    Call<RecommendationsDto> getRecommendations(@Query("region") String region,
+                                                @Nullable @Query("season") String season);
+
+    /** P3: record a planting. */
+    @POST("plantation/logs")
+    Call<PlantationLogDto> createPlantationLog(@Body PlantationLogRequest request);
 }

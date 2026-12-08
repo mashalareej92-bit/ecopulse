@@ -258,4 +258,41 @@
     <string name="settings_error_range">Must be between 1 and 999</string>
     <string name="settings_error_decimals">Use at most 1 decimal place</string>
     <string name="settings_error_name_length">Use 2 to 60 characters, or leave it empty</string>
+
+    <!-- Plantation advisor (P1-P3) -->
+    <string name="plantation_title">Plantation Advisor</string>
+    <string name="plantation_species_title">Species</string>
+    <string name="plantation_region">Region</string>
+    <string name="plantation_season_spring">Spring (Feb–Apr)</string>
+    <string name="plantation_season_monsoon">Monsoon (Jul–Sep)</string>
+    <string name="plantation_loading">Loading species</string>
+    <string name="plantation_empty">No species listed for this region and season yet</string>
+    <string name="plantation_water_need">Water need: %1$s</string>
+    <!-- Same order as PlantationFormat.WATER_NEEDS. -->
+    <string-array name="plantation_water_need_labels">
+        <item>@string/plantation_water_low</item>
+        <item>@string/plantation_water_medium</item>
+        <item>@string/plantation_water_high</item>
+    </string-array>
+    <string name="plantation_water_low">Low</string>
+    <string name="plantation_water_medium">Medium</string>
+    <string name="plantation_water_high">High</string>
+    <string name="plantation_disclaimer">General guidance only, not agronomic advice: check with a local nursery or forest department before planting.</string>
+    <string name="plantation_log_title">Log a planting</string>
+    <string name="plantation_tree_count">Number of plants</string>
+    <string name="plantation_location">Where you planted</string>
+    <string name="plantation_planted_on">Planting date</string>
+    <string name="plantation_pick_date">Pick the planting date</string>
+    <string name="plantation_notes">Notes (optional)</string>
+    <string name="plantation_save">Save planting</string>
+    <string name="plantation_saving">Saving</string>
+    <plurals name="plantation_saved">
+        <item quantity="one">Saved: %1$d plant</item>
+        <item quantity="other">Saved: %1$d plants</item>
+    </plurals>
+    <string name="plantation_error_required">Required</string>
+    <string name="plantation_error_tree_count">Enter a whole number from 1 to 10000</string>
+    <string name="plantation_error_location">Use 2 to 120 characters</string>
+    <string name="plantation_error_date">Pick a date from 2000 up to today</string>
+    <string name="plantation_error_notes">Use at most 500 characters</string>
 </resources>
