@@ -25,6 +25,8 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+    # Apply a lower version added later (e.g. V3 after V4 already ran) instead of failing validation.
+    out-of-order: true
 
   servlet:
     multipart:
