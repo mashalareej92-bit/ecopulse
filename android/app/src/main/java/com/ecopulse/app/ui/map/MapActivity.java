@@ -121,7 +121,7 @@ public class MapActivity extends AppCompatActivity {
      * agent) and keep the tile cache in app-private storage, so no storage permission is needed.
      * load() first, because it reads saved settings that would otherwise overwrite ours.
      */
-    private static void configureOsmdroid(Context context) {
+    public static void configureOsmdroid(Context context) {
         IConfigurationProvider config = Configuration.getInstance();
         config.load(context, context.getSharedPreferences("osmdroid", Context.MODE_PRIVATE));
         config.setUserAgentValue(context.getPackageName());

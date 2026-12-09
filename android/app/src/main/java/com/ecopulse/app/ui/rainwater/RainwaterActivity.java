@@ -3,9 +3,15 @@ package com.ecopulse.app.ui.rainwater;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.location.Location;
+import android.location.LocationManager;
+import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.Settings;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
@@ -20,6 +26,7 @@ import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
+import androidx.core.location.LocationManagerCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -36,10 +43,15 @@ import com.ecopulse.app.ui.common.BarChartView;
 import com.ecopulse.app.ui.common.UiState;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.location.Priority;
+import com.google.android.gms.tasks.CancellationTokenSource;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputLayout;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.math.RoundingMode;
+import java.nio.charset.StandardCharsets;
 import java.text.NumberFormat;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -47,6 +59,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -56,12 +69,31 @@ import java.util.function.Consumer;
 public class RainwaterActivity extends AppCompatActivity {
 
     private static final String WEATHER_UNAVAILABLE = "WEATHER_UNAVAILABLE";
+    private static final long FRESH_FIX_TIMEOUT_MS = 10_000;
     private static final ZoneId PAKISTAN = ZoneId.of("Asia/Karachi");
 
     private ActivityRainwaterBinding binding;
     private RainwaterViewModel viewModel;
     private FusedLocationProviderClient locationClient;
     private String[] roofTypeLabels;
+    private RainwaterLocationViewModel location;
+    private PlaceAdapter placeAdapter;
+    private List<Place> bundledPlaces = Collections.emptyList();
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    @Nullable private CancellationTokenSource freshFix;
+    private boolean locating;
+
+    private final ActivityResultLauncher<Intent> mapPicker = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), result -> {
+                Intent data = result.getData();
+                if (result.getResultCode() != RESULT_OK || data == null
+                        || !data.hasExtra(LocationPickerActivity.EXTRA_LATITUDE)) {
+                    return;
+                }
+                double lat = data.getDoubleExtra(LocationPickerActivity.EXTRA_LATITUDE, Double.NaN);
+                double lon = data.getDoubleExtra(LocationPickerActivity.EXTRA_LONGITUDE, Double.NaN);
+                if (PlaceCatalog.validPoint(lat, lon)) location.choose(new Place(null, lat, lon, Place.Kind.PIN));
+            });
 
     private final ActivityResultLauncher<String[]> locationPermission = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(), this::onLocationPermissionResult);
@@ -81,11 +113,17 @@ public class RainwaterActivity extends AppCompatActivity {
 
         viewModel = new ViewModelProvider(this).get(RainwaterViewModel.class);
         locationClient = LocationServices.getFusedLocationProviderClient(this);
+        location = new ViewModelProvider(this).get(RainwaterLocationViewModel.class);
 
         setUpForm();
+        setUpLocationChooser();
         binding.calculate.setOnClickListener(v -> calculate());
         binding.retry.setOnClickListener(v -> calculate());
         binding.useLocation.setOnClickListener(v -> requestLocation());
+        binding.pickOnMap.setOnClickListener(v -> {
+            Place now = location.current();
+            mapPicker.launch(LocationPickerActivity.intent(this, now.latitude, now.longitude));
+        });
 
         // Registered in this order so server field errors (in the result) are applied after client ones.
         viewModel.getInputErrors().observe(this, this::showInputErrors);
@@ -97,15 +135,11 @@ public class RainwaterActivity extends AppCompatActivity {
     /** Fills the inputs from the ViewModel (also after rotation), then keeps the ViewModel in sync. */
     private void setUpForm() {
         binding.roofArea.setText(viewModel.getRoofArea());
-        binding.latitude.setText(viewModel.getLatitude());
-        binding.longitude.setText(viewModel.getLongitude());
         binding.manualRainfall.setText(viewModel.getManualRainfall());
         binding.householdSize.setText(viewModel.getHouseholdSize());
         binding.storageDays.setText(viewModel.getStorageDays());
 
         binding.roofArea.addTextChangedListener(new AfterTextChanged(viewModel::setRoofArea));
-        binding.latitude.addTextChangedListener(new AfterTextChanged(viewModel::setLatitude));
-        binding.longitude.addTextChangedListener(new AfterTextChanged(viewModel::setLongitude));
         binding.manualRainfall.addTextChangedListener(new AfterTextChanged(viewModel::setManualRainfall));
         binding.householdSize.addTextChangedListener(new AfterTextChanged(viewModel::setHouseholdSize));
         binding.storageDays.addTextChangedListener(new AfterTextChanged(viewModel::setStorageDays));
@@ -142,10 +176,11 @@ public class RainwaterActivity extends AppCompatActivity {
                 R.string.rainwater_error_roof_area_range));
         binding.roofTypeLayout.setError(problemText(errors.get(RainwaterInputValidator.FIELD_ROOF_TYPE),
                 R.string.rainwater_error_roof_type));
-        binding.latitudeLayout.setError(problemText(errors.get(RainwaterInputValidator.FIELD_LATITUDE),
-                R.string.rainwater_error_latitude_range));
-        binding.longitudeLayout.setError(problemText(errors.get(RainwaterInputValidator.FIELD_LONGITUDE),
-                R.string.rainwater_error_longitude_range));
+        String latitudeProblem = problemText(errors.get(RainwaterInputValidator.FIELD_LATITUDE),
+                R.string.rainwater_error_latitude_range);
+        String longitudeProblem = problemText(errors.get(RainwaterInputValidator.FIELD_LONGITUDE),
+                R.string.rainwater_error_longitude_range);
+        showLocationError(latitudeProblem != null ? latitudeProblem : longitudeProblem);
         binding.manualRainfallLayout.setError(problemText(errors.get(RainwaterInputValidator.FIELD_MANUAL_RAINFALL),
                 R.string.rainwater_error_rainfall_range));
         binding.householdSizeLayout.setError(problemText(errors.get(RainwaterInputValidator.FIELD_HOUSEHOLD_SIZE),
@@ -171,8 +206,6 @@ public class RainwaterActivity extends AppCompatActivity {
         switch (field) {
             case RainwaterInputValidator.FIELD_ROOF_AREA: return binding.roofAreaLayout;
             case RainwaterInputValidator.FIELD_ROOF_TYPE: return binding.roofTypeLayout;
-            case RainwaterInputValidator.FIELD_LATITUDE: return binding.latitudeLayout;
-            case RainwaterInputValidator.FIELD_LONGITUDE: return binding.longitudeLayout;
             case RainwaterInputValidator.FIELD_MANUAL_RAINFALL: return binding.manualRainfallLayout;
             case RainwaterInputValidator.FIELD_HOUSEHOLD_SIZE: return binding.householdSizeLayout;
             case RainwaterInputValidator.FIELD_STORAGE_DAYS: return binding.storageDaysLayout;
@@ -219,6 +252,11 @@ public class RainwaterActivity extends AppCompatActivity {
 
         if (error == null) return;
         for (ApiError.FieldError fe : error.getFieldErrors()) {
+            if (RainwaterInputValidator.FIELD_LATITUDE.equals(fe.getField())
+                    || RainwaterInputValidator.FIELD_LONGITUDE.equals(fe.getField())) {
+                showLocationError(fe.getMessage());
+                continue;
+            }
             TextInputLayout layout = fe.getField() == null ? null : layoutFor(fe.getField());
             if (layout != null) layout.setError(fe.getMessage());
         }
@@ -319,22 +357,89 @@ public class RainwaterActivity extends AppCompatActivity {
 
     // ---------- location ----------
 
+    /** The dropdown, the selection line and the link from the selection to the form's latitude and longitude. */
+    private void setUpLocationChooser() {
+        bundledPlaces = PlaceCatalog.parseBundled(readAsset("places_pk.json"));
+        placeAdapter = new PlaceAdapter(this);
+        placeAdapter.setPlaces(PlaceCatalog.combine(location.stationPlaces(), bundledPlaces));
+        binding.placeSearch.setAdapter(placeAdapter);
+        // Restored from the ViewModel instead: a system-restored text would filter the list to one item.
+        binding.placeSearch.setSaveEnabled(false);
+        binding.placeSearch.setOnItemClickListener((parent, view, position, id) -> {
+            location.choose(placeAdapter.getItem(position));
+            hideKeyboard();
+        });
+        binding.placeSearch.setOnClickListener(v -> {
+            placeAdapter.getFilter().filter(null);
+            binding.placeSearch.showDropDown();
+        });
+
+        location.getStations().observe(this, state ->
+                placeAdapter.setPlaces(PlaceCatalog.combine(location.stationPlaces(), bundledPlaces)));
+        location.getUser().observe(this, state -> {
+            if (state != null && state.getStatus() == UiState.Status.SUCCESS) location.onUserLoaded(state.getData());
+        });
+        location.getSelection().observe(this, this::showSelection);
+    }
+
+    /** One line (name, or "Pinned location"), the coordinates in small text, and the values the request sends. */
+    private void showSelection(@NonNull Place place) {
+        binding.placeLine.setText(place.name == null ? getString(R.string.rainwater_pinned_location) : place.name);
+        binding.placeCoordinates.setText(PlaceCatalog.coordinates(place.latitude, place.longitude));
+        binding.placeSearch.setText(place.name == null ? "" : place.name, false);
+        viewModel.setLatitude(PlaceCatalog.decimal(place.latitude));
+        viewModel.setLongitude(PlaceCatalog.decimal(place.longitude));
+        showLocationError(null);
+    }
+
+    private void showLocationError(@Nullable String message) {
+        binding.locationError.setVisibility(message == null ? View.GONE : View.VISIBLE);
+        binding.locationError.setText(message);
+    }
+
+    @Nullable
+    private String readAsset(String name) {
+        try (InputStream in = getAssets().open(name)) {
+            return new String(readAll(in), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    private static byte[] readAll(InputStream in) throws IOException {
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        byte[] buffer = new byte[4096];
+        int n;
+        while ((n = in.read(buffer)) > 0) out.write(buffer, 0, n);
+        return out.toByteArray();
+    }
+
+    /** Permission, then location services, then the last known fix, then one fresh request (10 s). */
     private void requestLocation() {
-        if (hasLocationPermission()) {
-            fetchLastLocation();
-        } else {
+        if (locating) return;
+        if (!hasLocationPermission()) {
             locationPermission.launch(new String[]{
                     Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION});
+            return;
         }
+        LocationManager manager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+        if (manager == null || !LocationManagerCompat.isLocationEnabled(manager)) {
+            showFix(R.string.rainwater_location_off, R.string.rainwater_action_location_settings,
+                    new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS));
+            return;
+        }
+        fetchLastLocation();
     }
 
     private void onLocationPermissionResult(Map<String, Boolean> grants) {
         // Coarse alone is enough for a rainfall forecast.
         if (Boolean.TRUE.equals(grants.get(Manifest.permission.ACCESS_FINE_LOCATION))
                 || Boolean.TRUE.equals(grants.get(Manifest.permission.ACCESS_COARSE_LOCATION))) {
-            fetchLastLocation();
+            requestLocation();
         } else {
-            showMessage(R.string.rainwater_location_denied);
+            showFix(R.string.rainwater_permission_denied, R.string.rainwater_action_app_settings,
+                    new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.fromParts("package", getPackageName(), null)));
         }
     }
 
@@ -345,34 +450,87 @@ public class RainwaterActivity extends AppCompatActivity {
                 == PackageManager.PERMISSION_GRANTED;
     }
 
-    // Checked by hasLocationPermission() just above; SecurityException is still caught in case it is revoked.
+    // Checked by hasLocationPermission() before this runs; SecurityException is still caught in case it is revoked.
     @SuppressLint("MissingPermission")
     private void fetchLastLocation() {
-        if (!hasLocationPermission()) {
-            showMessage(R.string.rainwater_location_denied);
-            return;
-        }
+        setLocating(true);
         try {
-            // Activity-scoped listeners are removed when the activity stops, so nothing leaks on rotation.
-            locationClient.getLastLocation()
-                    .addOnSuccessListener(this, this::onLocation)
-                    .addOnFailureListener(this, e -> showMessage(R.string.rainwater_location_unavailable));
+            locationClient.getLastLocation().addOnCompleteListener(this, task -> {
+                Location last = task.isSuccessful() ? task.getResult() : null;
+                if (last != null) {
+                    onFix(last);
+                } else {
+                    fetchFreshLocation();
+                }
+            });
         } catch (SecurityException e) {
-            showMessage(R.string.rainwater_location_denied);
+            setLocating(false);
+            onLocationPermissionResult(Collections.emptyMap());
         }
     }
 
-    private void onLocation(@Nullable Location location) {
-        if (location == null) {
-            showMessage(R.string.rainwater_location_unavailable);
+    @SuppressLint("MissingPermission")
+    private void fetchFreshLocation() {
+        CancellationTokenSource source = new CancellationTokenSource();
+        freshFix = source;
+        // One request; if there is no fix in about 10 seconds it is cancelled and reported as "no fix".
+        handler.postDelayed(source::cancel, FRESH_FIX_TIMEOUT_MS);
+        try {
+            locationClient.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, source.getToken())
+                    .addOnCompleteListener(this, task -> {
+                        handler.removeCallbacksAndMessages(null);
+                        freshFix = null;
+                        Location fix = task.isSuccessful() ? task.getResult() : null;
+                        if (fix != null) {
+                            onFix(fix);
+                        } else {
+                            setLocating(false);
+                            showFix(R.string.rainwater_location_no_fix, R.string.rainwater_action_location_settings,
+                                    new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS));
+                        }
+                    });
+        } catch (SecurityException e) {
+            setLocating(false);
+            onLocationPermissionResult(Collections.emptyMap());
+        }
+    }
+
+    private void onFix(@NonNull Location fix) {
+        setLocating(false);
+        if (!PlaceCatalog.validPoint(fix.getLatitude(), fix.getLongitude())) {
+            showFix(R.string.rainwater_location_no_fix, R.string.rainwater_action_location_settings,
+                    new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS));
             return;
         }
-        // Locale.US: always a decimal point, which the validator and backend expect.
-        binding.latitude.setText(String.format(Locale.US, "%.4f", location.getLatitude()));
-        binding.longitude.setText(String.format(Locale.US, "%.4f", location.getLongitude()));
-        binding.latitudeLayout.setError(null);
-        binding.longitudeLayout.setError(null);
-        showMessage(R.string.rainwater_location_filled);
+        location.choose(new Place(getString(R.string.rainwater_my_location), fix.getLatitude(), fix.getLongitude(),
+                Place.Kind.PIN));
+        showMessage(R.string.rainwater_location_set);
+    }
+
+    private void setLocating(boolean value) {
+        locating = value;
+        binding.useLocation.setEnabled(!value);
+        binding.useLocation.setText(value ? R.string.rainwater_locating : R.string.rainwater_use_my_location);
+    }
+
+    /** A message that says what is wrong, with a button to the settings page that fixes it. */
+    private void showFix(@StringRes int message, @StringRes int action, @NonNull Intent settings) {
+        Snackbar.make(binding.main, message, Snackbar.LENGTH_INDEFINITE)
+                .setAction(action, v -> {
+                    try {
+                        startActivity(settings);
+                    } catch (android.content.ActivityNotFoundException e) {
+                        startActivity(new Intent(Settings.ACTION_SETTINGS));
+                    }
+                })
+                .show();
+    }
+
+    @Override
+    protected void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
+        if (freshFix != null) freshFix.cancel();
+        super.onDestroy();
     }
 
     // ---------- helpers ----------

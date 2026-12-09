@@ -132,57 +132,75 @@
                         android:textAppearance="?attr/textAppearanceTitleMedium"
                         android:textColor="@color/eco_on_surface" />
 
+                    <!-- The chosen place: one readable line, the coordinates in small text. -->
                     <LinearLayout
+                        android:id="@+id/selectedPlace"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:baselineAligned="false"
-                        android:orientation="horizontal">
+                        android:orientation="vertical">
 
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/latitudeLayout"
-                            style="@style/Widget.Ds.TextInput"
-                            android:layout_width="0dp"
+                        <TextView
+                            android:id="@+id/placeLine"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginEnd="6dp"
-                            android:layout_weight="1"
-                            android:hint="@string/rainwater_latitude_hint">
+                            android:textAppearance="@style/TextAppearance.Ds.Title"
+                            tools:text="Islamabad" />
 
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/latitude"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:imeOptions="actionNext"
-                                android:inputType="numberDecimal|numberSigned"
-                                android:maxLength="12" />
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/longitudeLayout"
-                            style="@style/Widget.Ds.TextInput"
-                            android:layout_width="0dp"
+                        <TextView
+                            android:id="@+id/placeCoordinates"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="6dp"
-                            android:layout_weight="1"
-                            android:hint="@string/rainwater_longitude_hint">
+                            android:textAppearance="@style/TextAppearance.Ds.Caption"
+                            tools:text="33.6844, 73.0479" />
 
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/longitude"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:imeOptions="actionDone"
-                                android:inputType="numberDecimal|numberSigned"
-                                android:maxLength="12" />
-                        </com.google.android.material.textfield.TextInputLayout>
+                        <TextView
+                            android:id="@+id/locationError"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:textColor="@color/eco_error"
+                            android:visibility="gone" />
                     </LinearLayout>
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/useLocation"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="wrap_content"
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/placeSearchLayout"
+                        style="@style/Widget.Ds.TextInput.Dropdown"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:hint="@string/rainwater_search_hint">
+
+                        <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                            android:id="@+id/placeSearch"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:imeOptions="actionDone"
+                            android:inputType="text"
+                            android:saveEnabled="false" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="@string/rainwater_use_my_location" />
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/pickOnMap"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="8dp"
+                            android:text="@string/rainwater_pick_on_map" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/useLocation"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/rainwater_use_my_location" />
+                    </LinearLayout>
 
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/manualSwitch"

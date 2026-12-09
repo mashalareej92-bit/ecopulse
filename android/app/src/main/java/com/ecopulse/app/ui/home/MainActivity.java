@@ -29,7 +29,6 @@ import com.ecopulse.app.network.dto.RecommendationsDto;
 import com.ecopulse.app.network.dto.RegionDto;
 import com.ecopulse.app.network.dto.SpeciesDto;
 import com.ecopulse.app.network.dto.StationDto;
-import com.ecopulse.app.network.dto.UnreadCountDto;
 import com.ecopulse.app.network.dto.UserDto;
 import com.ecopulse.app.network.dto.WaterReadingDto;
 import com.ecopulse.app.notify.AlertWork;
@@ -39,7 +38,8 @@ import com.ecopulse.app.ui.air.AirActivity;
 import com.ecopulse.app.ui.air.AirCategoryStyle;
 import com.ecopulse.app.ui.air.AirSourceInfo;
 import com.ecopulse.app.ui.air.AirViewModel;
-import com.ecopulse.app.ui.alerts.AlertBadge;
+import com.ecopulse.app.ui.alerts.AlertBanner;
+import com.ecopulse.app.ui.alerts.AlertBannerView;
 import com.ecopulse.app.ui.alerts.AlertsActivity;
 import com.ecopulse.app.ui.alerts.AlertsViewModel;
 import com.ecopulse.app.ui.common.Motion;
@@ -62,6 +62,7 @@ import com.google.android.material.snackbar.Snackbar;
 
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
@@ -122,10 +123,10 @@ public class MainActivity extends AppCompatActivity {
         planting = provider.get(PlantationViewModel.class);
 
         home.getUser().observe(this, this::onUser);
-        home.getUnreadAlerts().observe(this, this::renderUnread);
         air.getLatest().observe(this, state -> renderHero());
         water.getLatest().observe(this, state -> renderWater());
         alerts.getAlerts().observe(this, this::renderAlerts);
+        alerts.getLocallyRead().observe(this, read -> renderAlerts(alerts.getAlerts().getValue()));
         planting.getRecommendations().observe(this, this::renderPlanting);
         planting.getRegions().observe(this, state -> renderPlanting(planting.getRecommendations().getValue()));
 
@@ -158,7 +159,7 @@ public class MainActivity extends AppCompatActivity {
         binding.heroCard.setOnClickListener(v -> openAtHomeStation(AirActivity.class, AirActivity.EXTRA_STATION_ID));
         binding.waterRow.setOnClickListener(v ->
                 openAtHomeStation(WaterActivity.class, WaterActivity.EXTRA_STATION_ID));
-        binding.alertsRow.setOnClickListener(v -> open(AlertsActivity.class));
+        binding.alertsBell.setOnClickListener(v -> open(AlertsActivity.class));
         binding.actionRainwater.setOnClickListener(v -> open(RainwaterActivity.class));
         binding.actionReport.setOnClickListener(v -> open(ReportsActivity.class));
         binding.actionMap.setOnClickListener(v -> open(MapActivity.class));
@@ -362,26 +363,18 @@ public class MainActivity extends AppCompatActivity {
 
     // ---------- alerts ----------
 
-    private void renderUnread(@Nullable UiState<UnreadCountDto> state) {
-        // Keep what is shown while reloading, so the chip does not blink.
-        if (state != null && state.getStatus() == UiState.Status.LOADING) return;
-        String count = AlertBadge.text(state);
-        binding.alertsChip.setVisibility(count == null ? View.GONE : View.VISIBLE);
-        if (count != null) {
-            binding.alertsChip.setStatus(getString(R.string.home_alerts_unread, count),
-                    ContextCompat.getColor(this, R.color.ds_amber));
-        }
-    }
-
+    /** The banner and the bell badge; both hide on loading-without-data, errors and nothing unread. */
     private void renderAlerts(@Nullable UiState<AlertPageDto> state) {
-        AlertPageDto page = alerts.getLastPage();
-        if (page != null) {
-            binding.alertsLine.setText(page.getItems().isEmpty()
-                    ? getString(R.string.home_alerts_none) : page.getItems().get(0).getTitle());
-        } else if (state != null && state.getStatus() == UiState.Status.ERROR) {
-            binding.alertsLine.setText(R.string.home_alerts_failed);
+        AlertBanner banner = AlertBanner.of(state, alerts.getLastPage(), alerts.getLocallyRead().getValue() == null
+                ? Collections.<Long>emptySet() : alerts.getLocallyRead().getValue(), null, null);
+        AlertBannerView.bind(binding.alertBanner, banner, true, v -> open(AlertsActivity.class));
+        binding.alertsBadge.setVisibility(banner == null ? View.GONE : View.VISIBLE);
+        if (banner == null) {
+            binding.alertsBell.setContentDescription(getString(R.string.ui_alerts_bell));
         } else {
-            binding.alertsLine.setText(R.string.home_alerts_loading);
+            String count = AlertBanner.countText(banner.unread);
+            binding.alertsBadge.setText(count);
+            binding.alertsBell.setContentDescription(getString(R.string.ui_alerts_bell_unread, count));
         }
     }
 

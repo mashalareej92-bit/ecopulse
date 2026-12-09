@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Alert banner (Home) / strip (Air, Water): severity chip, title, optional time and unread count. -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/alertCard"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clickable="true"
+    android:focusable="true"
+    android:visibility="gone"
+    tools:visibility="visible">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="@dimen/ds_space_3">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <com.ecopulse.app.ui.common.StatusChip
+                android:id="@+id/alertChip"
+                style="@style/Widget.Ds.StatusChip"
+                tools:text="Warning" />
+
+            <TextView
+                android:id="@+id/alertTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ds_space_2"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textAppearance="@style/TextAppearance.Ds.Title"
+                tools:text="Air quality at Islamabad: Unhealthy" />
+
+            <TextView
+                android:id="@+id/alertMeta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ds_space_1"
+                android:textAppearance="@style/TextAppearance.Ds.Caption"
+                tools:text="5 min ago · 3 unread" />
+        </LinearLayout>
+
+        <ImageView
+            android:layout_width="@dimen/ds_icon"
+            android:layout_height="@dimen/ds_icon"
+            android:layout_marginStart="@dimen/ds_space_2"
+            android:importantForAccessibility="no"
+            app:srcCompat="@drawable/ic_ds_chevron"
+            app:tint="@color/ds_ink_soft" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

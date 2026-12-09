@@ -1,6 +1,7 @@
 package com.ecopulse.app.ui.air;
 
 import android.content.res.ColorStateList;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 
@@ -14,6 +15,10 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.ecopulse.app.R;
+import com.ecopulse.app.ui.alerts.AlertBanner;
+import com.ecopulse.app.ui.alerts.AlertBannerView;
+import com.ecopulse.app.ui.alerts.AlertsActivity;
+import com.ecopulse.app.ui.alerts.AlertsViewModel;
 import com.ecopulse.app.databinding.ActivityAirBinding;
 import com.ecopulse.app.network.dto.AirReadingDto;
 import com.ecopulse.app.network.dto.StationDto;
@@ -26,6 +31,7 @@ import com.ecopulse.app.ui.common.StationPicker;
 import com.ecopulse.app.ui.common.UiState;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
@@ -37,6 +43,7 @@ public class AirActivity extends AppCompatActivity {
 
     private ActivityAirBinding binding;
     private AirViewModel viewModel;
+    private AlertsViewModel alerts;
     private StationPicker picker;
     private String[][] adviceText;
 
@@ -59,12 +66,38 @@ public class AirActivity extends AppCompatActivity {
         binding.historyRetry.setOnClickListener(v -> viewModel.loadHistory());
 
         // All three feed one render, so the screen always matches their combination.
-        viewModel.getStations().observe(this, s -> render());
-        viewModel.getLatest().observe(this, s -> render());
+        viewModel.getStations().observe(this, s -> { render(); renderAlertStrip(); });
+        viewModel.getLatest().observe(this, s -> { render(); renderAlertStrip(); });
         viewModel.getHistory().observe(this, s -> render());
         long station = getIntent().getLongExtra(EXTRA_STATION_ID, -1);
         if (savedInstanceState == null && station >= 0) viewModel.selectStation(station);
         viewModel.start();
+
+        alerts = new ViewModelProvider(this).get(AlertsViewModel.class);
+        alerts.getAlerts().observe(this, s -> renderAlertStrip());
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        // A failed or slow alerts call only hides the strip; it never touches the screen.
+        alerts.load();
+    }
+
+    /** An unread AIR alert for the selected station, if any; otherwise nothing. */
+    private void renderAlertStrip() {
+        String station = null;
+        UiState<List<StationDto>> stations = viewModel.getStations().getValue();
+        if (stations != null && stations.getData() != null) {
+            for (StationDto s : stations.getData()) {
+                if (s.getId() == viewModel.getStationId()) station = s.getName();
+            }
+        }
+        AlertBanner banner = AlertBanner.of(alerts.getAlerts().getValue(), alerts.getLastPage(),
+                alerts.getLocallyRead().getValue() == null ? Collections.<Long>emptySet()
+                        : alerts.getLocallyRead().getValue(), AlertBanner.TYPE_AIR, station);
+        AlertBannerView.bind(binding.alertStrip, banner, false,
+                v -> startActivity(new Intent(this, AlertsActivity.class)));
     }
 
     private void render() {

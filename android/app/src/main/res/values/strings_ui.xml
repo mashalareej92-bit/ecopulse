@@ -52,10 +52,6 @@
     <string name="home_water_line">%1$s · %2$s</string>
     <string name="home_water_all_normal">pH, TDS and turbidity within limits</string>
     <string name="home_water_outside">Outside the usual limits: %1$s</string>
-    <string name="home_alerts">Alerts</string>
-    <string name="home_alerts_loading">Checking for alerts…</string>
-    <string name="home_alerts_none">No alerts right now</string>
-    <string name="home_alerts_failed">Alerts unavailable</string>
     <string name="home_alerts_unread">%1$s unread</string>
 
     <string name="home_section_actions">Do something</string>
@@ -73,4 +69,28 @@
     <string name="home_planting_monsoon">Monsoon</string>
     <string name="home_planting_region">%1$s: %2$s</string>
     <string name="home_planting_region_only">%1$s</string>
+
+    <!-- Alert banner, strip and bell -->
+    <string name="ui_alert_banner_meta">%1$s · %2$s</string>
+    <string name="ui_alert_banner_description">%1$s alert: %2$s. Open alerts</string>
+    <string name="ui_alert_strip_description">%1$s alert: %2$s. Open alerts</string>
+    <string name="ui_alerts_bell">Alerts</string>
+    <string name="ui_alerts_bell_unread">Alerts, %1$s unread</string>
+
+    <!-- Rainwater location chooser -->
+    <string name="rainwater_search_hint">Search a station or city</string>
+    <string name="rainwater_pick_on_map">Pick on map</string>
+    <string name="rainwater_pinned_location">Pinned location</string>
+    <string name="rainwater_my_location">My location</string>
+    <string name="rainwater_permission_denied">Location permission is off for EcoPulse. Allow it in app settings to use your location, or pick a place instead.</string>
+    <string name="rainwater_location_set">Using your current location.</string>
+    <string name="rainwater_locating">Finding you…</string>
+    <string name="rainwater_location_off">Location is switched off. Turn it on to use your location, or pick a place instead.</string>
+    <string name="rainwater_location_no_fix">Could not get a location fix. Check that location is on and try again, or pick a place instead.</string>
+    <string name="rainwater_action_location_settings">Location settings</string>
+    <string name="rainwater_action_app_settings">App settings</string>
+    <string name="picker_title">Pick a location</string>
+    <string name="picker_hint">Tap the map to place a pin</string>
+    <string name="picker_coordinates">Pin at %1$s</string>
+    <string name="picker_confirm">Confirm</string>
 </resources>

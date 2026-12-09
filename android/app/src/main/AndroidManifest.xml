@@ -39,6 +39,10 @@
             android:parentActivityName=".ui.home.MainActivity"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".ui.rainwater.LocationPickerActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.rainwater.RainwaterActivity" />
+        <activity
             android:name=".ui.reports.ReportsActivity"
             android:exported="false"
             android:parentActivityName=".ui.home.MainActivity" />
