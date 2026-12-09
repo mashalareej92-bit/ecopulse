@@ -6,7 +6,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/eco_background"
+    android:background="@color/ds_paper"
     android:orientation="vertical"
     tools:context=".ui.rainwater.LocationPickerActivity">
 
@@ -45,8 +45,8 @@
             android:paddingHorizontal="6dp"
             android:paddingVertical="1dp"
             android:text="@string/map_attribution"
-            android:textAppearance="?attr/textAppearanceLabelSmall"
-            android:textColor="@color/eco_on_surface" />
+            android:textAppearance="@style/TextAppearance.Ds.LabelSmall"
+            />
     </FrameLayout>
 
     <LinearLayout

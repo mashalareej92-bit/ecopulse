@@ -53,6 +53,9 @@ public class LineChartView extends View {
     private final int defaultHeight;
     private ChartScale scale = ChartScale.of(Float.NaN, Float.NaN);
     private int pointCount;
+    /** Real-time mode: x position (0..1) of each point and the labelled clock times; null in index mode. */
+    @Nullable private float[] xFractions;
+    private final List<TimeAxis.Tick> timeTicks = new ArrayList<>();
 
     public LineChartView(Context context) {
         this(context, null);
@@ -72,14 +75,30 @@ public class LineChartView extends View {
         linePaint.setStrokeWidth(dp(2));
         linePaint.setStrokeJoin(Paint.Join.ROUND);
         linePaint.setStrokeCap(Paint.Cap.ROUND);
-        gridPaint.setColor(ContextCompat.getColor(context, R.color.eco_outline_variant));
+        gridPaint.setColor(ContextCompat.getColor(context, R.color.ds_hairline));
         gridPaint.setStrokeWidth(dp(1));
-        labelPaint.setColor(ContextCompat.getColor(context, R.color.eco_on_surface_variant));
-        labelPaint.setTextSize(sp(11));
+        labelPaint.setColor(ContextCompat.getColor(context, R.color.ds_ink_soft));
+        labelPaint.setTextSize(sp(12));
+    }
+
+    /**
+     * Like {@link #setData}, but each point sits at its real time: {@code fractions} is its position from 0
+     * (first reading) to 1 (last), and {@code ticks} are the round clock times that get a label.
+     */
+    public void setTimedData(@NonNull float[] fractions, @NonNull List<TimeAxis.Tick> ticks,
+                             @NonNull List<Series> newSeries) {
+        setData(java.util.Collections.<String>emptyList(), newSeries);
+        xFractions = fractions.clone();
+        timeTicks.clear();
+        timeTicks.addAll(ticks);
+        pointCount = fractions.length;
+        invalidate();
     }
 
     /** Replaces the data. Every series should have one value per x label. */
     public void setData(@NonNull List<String> labels, @NonNull List<Series> newSeries) {
+        xFractions = null;
+        timeTicks.clear();
         xLabels.clear();
         xLabels.addAll(labels);
         series.clear();
@@ -133,7 +152,18 @@ public class LineChartView extends View {
 
         // x labels, kept inside the view at both ends.
         float stepX = pointCount > 1 ? (right - left) / (pointCount - 1) : 0f;
-        for (int i = 0; i < xLabels.size(); i++) {
+        if (xFractions != null) {
+            for (TimeAxis.Tick tick : timeTicks) {
+                float x = left + tick.fraction * (right - left);
+                float half = labelPaint.measureText(tick.label) / 2f;
+                x = Math.max(left + half, Math.min(right - half, x));
+                canvas.drawLine(left + tick.fraction * (right - left), bottom, left + tick.fraction * (right - left),
+                        bottom + gap / 2f, gridPaint);
+                labelPaint.setTextAlign(Paint.Align.CENTER);
+                canvas.drawText(tick.label, x, getHeight() - getPaddingBottom() - labelPaint.descent(), labelPaint);
+            }
+        }
+        for (int i = 0; xFractions == null && i < xLabels.size(); i++) {
             String label = xLabels.get(i);
             if (label == null || label.isEmpty()) continue;
             float x = pointCount > 1 ? left + stepX * i : (left + right) / 2f;
@@ -156,6 +186,14 @@ public class LineChartView extends View {
                     continue;
                 }
                 float x = pointCount > 1 ? left + stepX * i : (left + right) / 2f;
+                if (xFractions != null) {
+                    float f = i < xFractions.length ? xFractions[i] : Float.NaN;
+                    if (Float.isNaN(f)) {
+                        penDown = false;
+                        continue;
+                    }
+                    x = left + f * (right - left);
+                }
                 float y = bottom - (v - scale.min) / span * (bottom - top);
                 if (penDown) path.lineTo(x, y); else path.moveTo(x, y);
                 penDown = true;

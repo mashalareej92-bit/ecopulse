@@ -17,6 +17,7 @@ import com.ecopulse.app.R;
 import com.ecopulse.app.databinding.ActivityPlantationBinding;
 import com.ecopulse.app.network.dto.RecommendationsDto;
 import com.ecopulse.app.network.dto.RegionDto;
+import com.ecopulse.app.ui.common.Motion;
 import com.ecopulse.app.ui.common.UiState;
 
 import java.util.ArrayList;
@@ -56,6 +57,13 @@ public class PlantationActivity extends AppCompatActivity {
 
         viewModel = new ViewModelProvider(this).get(PlantationViewModel.class);
         binding.retry.setOnClickListener(v -> viewModel.retry());
+        binding.learnMore.setOnClickListener(v -> {
+            boolean open = binding.honesty.getVisibility() != View.VISIBLE;
+            binding.honesty.setVisibility(open ? View.VISIBLE : View.GONE);
+            binding.learnMore.setText(open ? R.string.ui_show_less : R.string.ui_learn_more);
+        });
+        binding.emptyState.stateTitle.setText(R.string.plantation_empty);
+        binding.emptyState.stateHint.setText(R.string.ui_species_empty_hint);
         // Restored from the ViewModel instead: a system-restored text would filter the list to one item.
         binding.region.setSaveEnabled(false);
         binding.region.setOnItemClickListener((parent, view, position, id) -> {
@@ -89,7 +97,9 @@ public class PlantationActivity extends AppCompatActivity {
             binding.soilGroup.getChildAt(i).setEnabled(state.filtersEnabled);
         }
 
-        binding.progress.setVisibility(state.view == PlantationScreenState.View.LOADING ? View.VISIBLE : View.GONE);
+        boolean loadingList = state.view == PlantationScreenState.View.LOADING;
+        binding.progress.setVisibility(loadingList ? View.VISIBLE : View.GONE);
+        Motion.pulse(binding.loadingState.getRoot(), loadingList);
         binding.errorView.setVisibility(state.view == PlantationScreenState.View.ERROR ? View.VISIBLE : View.GONE);
         binding.errorMessage.setText(state.errorText);
         boolean list = state.view == PlantationScreenState.View.LIST;
@@ -100,14 +110,15 @@ public class PlantationActivity extends AppCompatActivity {
                 ? RainTip.of(state.data.getRainOutlook(), rainTips) : null;
         binding.rainTipCard.setVisibility(rainTip == null ? View.GONE : View.VISIBLE);
         binding.rainTip.setText(rainTip);
-        binding.emptyView.setVisibility(empty ? View.VISIBLE : View.GONE);
+        binding.emptyState.getRoot().setVisibility(empty ? View.VISIBLE : View.GONE);
         binding.list.setVisibility(list ? View.VISIBLE : View.GONE);
+        binding.speciesHeader.setVisibility(list ? View.VISIBLE : View.GONE);
 
         showSeason(state.data);
         if (state.data != null) {
             binding.advice.setText(state.data.getAdvice());
             String summary = state.data.getFeasibility() == null ? null : state.data.getFeasibility().getSummary();
-            binding.feasibility.setVisibility(summary == null || summary.isEmpty() ? View.GONE : View.VISIBLE);
+            binding.feasibilityCard.setVisibility(summary == null || summary.isEmpty() ? View.GONE : View.VISIBLE);
             binding.feasibility.setText(summary);
             adapter.submitList(state.data.getSpecies());
         }

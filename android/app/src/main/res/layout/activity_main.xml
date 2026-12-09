@@ -86,14 +86,6 @@
                             tools:visibility="visible" />
                     </FrameLayout>
 
-                    <ImageButton
-                        android:id="@+id/settings"
-                        android:layout_width="@dimen/ds_touch"
-                        android:layout_height="@dimen/ds_touch"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="@string/home_open_settings"
-                        android:padding="@dimen/ds_space_3"
-                        app:srcCompat="@drawable/ic_ds_settings" />
                 </LinearLayout>
 
                 <TextView
@@ -111,8 +103,11 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/ds_space_2"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
                     android:focusable="true"
                     android:gravity="center_vertical"
+                    android:minHeight="@dimen/ds_touch"
                     android:orientation="horizontal"
                     android:paddingHorizontal="@dimen/ds_space_5">
 
@@ -132,6 +127,14 @@
                         android:textAppearance="@style/TextAppearance.Ds.Subtitle"
                         android:textColor="@color/ds_on_ink_soft"
                         tools:text="Islamabad Station" />
+
+                    <ImageView
+                        android:layout_width="@dimen/ds_icon"
+                        android:layout_height="@dimen/ds_icon"
+                        android:layout_marginStart="@dimen/ds_space_1"
+                        android:importantForAccessibility="no"
+                        app:srcCompat="@drawable/ic_ds_chevron"
+                        app:tint="@color/ds_on_ink_soft" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -141,7 +144,7 @@
                 android:orientation="vertical"
                 android:paddingHorizontal="@dimen/ds_space_4"
                 android:paddingTop="@dimen/ds_space_4"
-                android:paddingBottom="@dimen/ds_space_7">
+                android:paddingBottom="@dimen/ds_space_6">
 
                 <!-- ===== Alert banner: only with unread alerts ===== -->
                 <include
@@ -151,7 +154,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="@dimen/ds_space_3" />
 
-                <!-- ===== Hero: one of loading, prompt, reading, empty, error ===== -->
+                <!-- ===== Air: one of loading, prompt, reading, empty, error ===== -->
                 <FrameLayout
                     android:id="@+id/heroContainer"
                     android:layout_width="match_parent"
@@ -175,6 +178,7 @@
                         android:layout_height="wrap_content"
                         android:visibility="gone" />
 
+                    <!-- No area chosen yet. -->
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/promptCard"
                         android:layout_width="match_parent"
@@ -189,16 +193,24 @@
                             android:orientation="vertical"
                             android:padding="@dimen/ds_space_5">
 
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:text="@string/home_prompt_title"
-                                android:textAppearance="@style/TextAppearance.Ds.Title" />
+                            <ImageView
+                                android:layout_width="32dp"
+                                android:layout_height="32dp"
+                                android:importantForAccessibility="no"
+                                app:srcCompat="@drawable/ic_ds_location"
+                                app:tint="@color/ds_tide_deep" />
 
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="@dimen/ds_space_2"
+                                android:text="@string/home_prompt_title"
+                                android:textAppearance="@style/TextAppearance.Ds.Headline" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/ds_space_1"
                                 android:text="@string/home_prompt_body"
                                 android:textAppearance="@style/TextAppearance.Ds.Body" />
 
@@ -211,6 +223,7 @@
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
+                    <!-- The verdict first, then where the reading sits, then what to do, then the number. -->
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/heroCard"
                         android:layout_width="match_parent"
@@ -243,71 +256,128 @@
                                     android:text="@string/home_air_overline"
                                     android:textAppearance="@style/TextAppearance.Ds.Overline" />
 
-                                <LinearLayout
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
+                                <com.ecopulse.app.ui.common.StatusChip
+                                    android:id="@+id/heroChip"
+                                    style="@style/Widget.Ds.StatusChip"
                                     android:layout_marginTop="@dimen/ds_space_3"
-                                    android:gravity="bottom"
+                                    android:paddingHorizontal="@dimen/ds_space_4"
+                                    android:paddingVertical="@dimen/ds_space_2"
+                                    android:textAppearance="@style/TextAppearance.Ds.Headline"
+                                    tools:text="Unhealthy" />
+
+                                <com.ecopulse.app.ui.home.GaugeBarView
+                                    android:id="@+id/heroGauge"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="@dimen/ds_space_4" />
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
                                     android:orientation="horizontal">
+
+                                    <TextView
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_weight="1"
+                                        android:text="@string/ui_gauge_best"
+                                        android:textAppearance="@style/TextAppearance.Ds.LabelSmall"
+                                        android:textColor="@color/ds_ink_soft" />
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/ui_gauge_worst"
+                                        android:textAppearance="@style/TextAppearance.Ds.LabelSmall"
+                                        android:textColor="@color/ds_ink_soft" />
+                                </LinearLayout>
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="@dimen/ds_space_4"
+                                    android:orientation="horizontal">
+
+                                    <ImageView
+                                        style="@style/Widget.Ds.RowIcon"
+                                        app:srcCompat="@drawable/ic_ds_info"
+                                        app:tint="@color/ds_tide" />
+
+                                    <TextView
+                                        android:id="@+id/heroAdvice"
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginStart="@dimen/ds_space_3"
+                                        android:layout_weight="1"
+                                        android:textAppearance="@style/TextAppearance.Ds.Subtitle"
+                                        tools:text="Limit long outdoor exertion" />
+                                </LinearLayout>
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="@dimen/ds_space_8"
+                                    android:text="@string/advice_disclaimer"
+                                    android:textAppearance="@style/TextAppearance.Ds.LabelSmall"
+                                    android:textColor="@color/ds_ink_soft" />
+
+                                <View
+                                    style="@style/Widget.Ds.Divider"
+                                    android:layout_marginVertical="@dimen/ds_space_3" />
+
+                                <!-- The technical value, small, with where it comes from. -->
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/home_pm25"
+                                        android:textAppearance="@style/TextAppearance.Ds.Label" />
 
                                     <TextView
                                         android:id="@+id/pm25"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:textAppearance="@style/TextAppearance.Ds.Display"
+                                        android:layout_marginStart="@dimen/ds_space_2"
+                                        android:textAppearance="@style/TextAppearance.Ds.Title"
                                         tools:text="82.7" />
 
-                                    <LinearLayout
+                                    <TextView
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginStart="@dimen/ds_space_1"
+                                        android:layout_weight="1"
+                                        android:text="@string/home_unit"
+                                        android:textAppearance="@style/TextAppearance.Ds.Caption" />
+
+                                    <TextView
+                                        android:id="@+id/heroSource"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:layout_marginStart="@dimen/ds_space_2"
-                                        android:orientation="vertical">
-
-                                        <TextView
-                                            android:layout_width="wrap_content"
-                                            android:layout_height="wrap_content"
-                                            android:text="@string/home_pm25"
-                                            android:textAppearance="@style/TextAppearance.Ds.Label" />
-
-                                        <TextView
-                                            android:layout_width="wrap_content"
-                                            android:layout_height="wrap_content"
-                                            android:text="@string/home_unit"
-                                            android:textAppearance="@style/TextAppearance.Ds.Caption" />
-                                    </LinearLayout>
+                                        android:background="@drawable/ds_bg_tag"
+                                        android:paddingHorizontal="@dimen/ds_space_2"
+                                        android:paddingVertical="2dp"
+                                        android:textAppearance="@style/TextAppearance.Ds.LabelSmall"
+                                        tools:text="Live" />
                                 </LinearLayout>
 
-                                <com.ecopulse.app.ui.common.StatusChip
-                                    android:id="@+id/heroChip"
-                                    style="@style/Widget.Ds.StatusChip"
-                                    android:layout_marginTop="@dimen/ds_space_3"
-                                    tools:text="Unhealthy" />
-
                                 <TextView
-                                    android:id="@+id/heroAdvice"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginTop="@dimen/ds_space_3"
-                                    android:textAppearance="@style/TextAppearance.Ds.Subtitle"
-                                    tools:text="Limit long outdoor exertion" />
-
-                                <View
-                                    style="@style/Widget.Ds.Divider"
-                                    android:layout_marginTop="@dimen/ds_space_4"
-                                    android:layout_marginBottom="@dimen/ds_space_3" />
-
-                                <TextView
-                                    android:id="@+id/heroSource"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:textAppearance="@style/TextAppearance.Ds.Label"
-                                    tools:text="Live (CAMS model via Open-Meteo)" />
+                                    android:text="@string/ui_pm25_explain"
+                                    android:textAppearance="@style/TextAppearance.Ds.Caption" />
 
                                 <TextView
                                     android:id="@+id/heroUpdated"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:textAppearance="@style/TextAppearance.Ds.Caption"
+                                    android:layout_marginTop="@dimen/ds_space_2"
+                                    android:textAppearance="@style/TextAppearance.Ds.LabelSmall"
+                                    android:textColor="@color/ds_ink_soft"
                                     tools:text="Observed 9 Dec 2026, 1:00 PM" />
 
                                 <TextView
@@ -315,93 +385,174 @@
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:text="@string/home_attribution"
-                                    android:textAppearance="@style/TextAppearance.Ds.Caption" />
-
-                                <LinearLayout
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="@dimen/ds_space_3"
-                                    android:gravity="center_vertical"
-                                    android:orientation="horizontal">
-
-                                    <TextView
-                                        android:layout_width="0dp"
-                                        android:layout_height="wrap_content"
-                                        android:layout_weight="1"
-                                        android:text="@string/home_air_trend"
-                                        android:textAppearance="@style/TextAppearance.Ds.Button"
-                                        android:textColor="@color/ds_tide_deep" />
-
-                                    <ImageView
-                                        android:layout_width="@dimen/ds_icon"
-                                        android:layout_height="@dimen/ds_icon"
-                                        android:importantForAccessibility="no"
-                                        app:srcCompat="@drawable/ic_ds_chevron"
-                                        app:tint="@color/ds_tide_deep" />
-                                </LinearLayout>
+                                    android:textAppearance="@style/TextAppearance.Ds.LabelSmall"
+                                    android:textColor="@color/ds_ink_soft" />
                             </LinearLayout>
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
                 </FrameLayout>
 
-                <!-- ===== At a glance ===== -->
-                <TextView
-                    style="@style/Widget.Ds.SectionHeader"
-                    android:text="@string/home_section_now" />
-
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/glanceCard"
+                <!-- ===== Water and rain, side by side ===== -->
+                <LinearLayout
+                    android:id="@+id/cardsRow"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ds_space_3"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical">
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/waterRow"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginEnd="@dimen/ds_space_1"
+                        android:layout_weight="1"
+                        android:clickable="true"
+                        android:focusable="true">
 
                         <LinearLayout
-                            android:id="@+id/waterRow"
-                            style="@style/Widget.Ds.Row">
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="128dp"
+                            android:orientation="vertical"
+                            android:padding="@dimen/ds_space_4">
 
-                            <ImageView
-                                style="@style/Widget.Ds.RowIcon"
-                                app:srcCompat="@drawable/ic_ds_water"
-                                app:tint="@color/ds_tide" />
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
 
-                            <LinearLayout style="@style/Widget.Ds.RowText">
+                                <ImageView
+                                    style="@style/Widget.Ds.RowIcon"
+                                    app:srcCompat="@drawable/ic_ds_water"
+                                    app:tint="@color/ds_tide" />
 
                                 <TextView
-                                    android:layout_width="match_parent"
+                                    android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="@string/home_water"
+                                    android:layout_marginStart="@dimen/ds_space_2"
+                                    android:text="@string/ui_water_title"
                                     android:textAppearance="@style/TextAppearance.Ds.Title" />
-
-                                <com.ecopulse.app.ui.common.StatusChip
-                                    android:id="@+id/waterChip"
-                                    style="@style/Widget.Ds.StatusChip"
-                                    android:layout_marginTop="@dimen/ds_space_2"
-                                    android:visibility="gone"
-                                    tools:text="Normal"
-                                    tools:visibility="visible" />
-
-                                <TextView
-                                    android:id="@+id/waterLine"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="@dimen/ds_space_2"
-                                    android:text="@string/home_water_loading"
-                                    android:textAppearance="@style/TextAppearance.Ds.Caption" />
                             </LinearLayout>
 
-                            <ImageView
-                                style="@style/Widget.Ds.RowIcon"
-                                app:srcCompat="@drawable/ic_ds_chevron"
-                                app:tint="@color/ds_ink_soft" />
-                        </LinearLayout>
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
+                            <com.ecopulse.app.ui.common.StatusChip
+                                android:id="@+id/waterChip"
+                                style="@style/Widget.Ds.StatusChip"
+                                android:layout_marginTop="@dimen/ds_space_3"
+                                android:visibility="gone"
+                                tools:text="Normal"
+                                tools:visibility="visible" />
 
-                <!-- ===== Actions: 2 x 2 ===== -->
+                            <TextView
+                                android:id="@+id/waterLine"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/ds_space_2"
+                                android:ellipsize="end"
+                                android:maxLines="3"
+                                android:textAppearance="@style/TextAppearance.Ds.Caption"
+                                tools:text="Simulated · pH, TDS and turbidity within limits" />
+
+                            <LinearLayout
+                                android:id="@+id/waterSkeleton"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/ds_space_3"
+                                android:contentDescription="@string/ui_loading"
+                                android:orientation="vertical"
+                                android:visibility="gone">
+
+                                <View
+                                    android:layout_width="72dp"
+                                    android:layout_height="24dp"
+                                    android:background="@drawable/ds_bg_skeleton" />
+
+                                <View
+                                    android:layout_width="match_parent"
+                                    android:layout_height="12dp"
+                                    android:layout_marginTop="@dimen/ds_space_2"
+                                    android:background="@drawable/ds_bg_skeleton" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/rainCard"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="@dimen/ds_space_1"
+                        android:layout_weight="1"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="128dp"
+                            android:orientation="vertical"
+                            android:padding="@dimen/ds_space_4">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <ImageView
+                                    style="@style/Widget.Ds.RowIcon"
+                                    app:srcCompat="@drawable/ic_ds_cloud"
+                                    app:tint="@color/ds_tide" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="@dimen/ds_space_2"
+                                    android:text="@string/ui_rain_title"
+                                    android:textAppearance="@style/TextAppearance.Ds.Title" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/rainTitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/ds_space_3"
+                                android:textAppearance="@style/TextAppearance.Ds.Subtitle"
+                                tools:text="Rain expected this week" />
+
+                            <TextView
+                                android:id="@+id/rainLine"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/ds_space_1"
+                                android:textAppearance="@style/TextAppearance.Ds.Caption"
+                                tools:text="About 42 mm in 7 days" />
+
+                            <LinearLayout
+                                android:id="@+id/rainSkeleton"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/ds_space_3"
+                                android:contentDescription="@string/ui_loading"
+                                android:orientation="vertical"
+                                android:visibility="gone">
+
+                                <View
+                                    android:layout_width="match_parent"
+                                    android:layout_height="16dp"
+                                    android:background="@drawable/ds_bg_skeleton" />
+
+                                <View
+                                    android:layout_width="96dp"
+                                    android:layout_height="12dp"
+                                    android:layout_marginTop="@dimen/ds_space_2"
+                                    android:background="@drawable/ds_bg_skeleton" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+                </LinearLayout>
+
+                <!-- ===== What would you like to do? ===== -->
                 <TextView
                     style="@style/Widget.Ds.SectionHeader"
                     android:text="@string/home_section_actions" />
@@ -419,18 +570,18 @@
                         android:orientation="horizontal">
 
                         <TextView
-                            android:id="@+id/actionRainwater"
-                            style="@style/Widget.Ds.ActionTile"
-                            android:layout_marginEnd="@dimen/ds_space_1"
-                            android:text="@string/home_action_rainwater"
-                            app:drawableTopCompat="@drawable/ic_ds_rainwater" />
-
-                        <TextView
                             android:id="@+id/actionReport"
                             style="@style/Widget.Ds.ActionTile"
-                            android:layout_marginStart="@dimen/ds_space_1"
+                            android:layout_marginEnd="@dimen/ds_space_1"
                             android:text="@string/home_action_report"
-                            app:drawableTopCompat="@drawable/ic_ds_report" />
+                            app:drawableTopCompat="@drawable/ic_ds_act_report" />
+
+                        <TextView
+                            android:id="@+id/actionPlantation"
+                            style="@style/Widget.Ds.ActionTile"
+                            android:layout_marginStart="@dimen/ds_space_1"
+                            android:text="@string/home_action_plantation"
+                            app:drawableTopCompat="@drawable/ic_ds_act_tree" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -441,59 +592,35 @@
                         android:orientation="horizontal">
 
                         <TextView
-                            android:id="@+id/actionMap"
+                            android:id="@+id/actionRainwater"
                             style="@style/Widget.Ds.ActionTile"
                             android:layout_marginEnd="@dimen/ds_space_1"
-                            android:text="@string/home_action_map"
-                            app:drawableTopCompat="@drawable/ic_ds_map" />
+                            android:text="@string/home_action_rainwater"
+                            app:drawableTopCompat="@drawable/ic_ds_act_rain" />
 
                         <TextView
-                            android:id="@+id/actionPlantation"
+                            android:id="@+id/actionMap"
                             style="@style/Widget.Ds.ActionTile"
                             android:layout_marginStart="@dimen/ds_space_1"
-                            android:text="@string/home_action_plantation"
-                            app:drawableTopCompat="@drawable/ic_ds_plantation" />
+                            android:text="@string/home_action_map"
+                            app:drawableTopCompat="@drawable/ic_ds_act_map" />
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- ===== Planting teaser ===== -->
+                <!-- ===== Quiet footer ===== -->
                 <TextView
-                    style="@style/Widget.Ds.SectionHeader"
-                    android:text="@string/home_section_planting" />
-
-                <LinearLayout
-                    android:id="@+id/plantingBlock"
-                    style="@style/Widget.Ds.Row"
-                    android:background="@drawable/ds_bg_lichen">
-
-                    <LinearLayout
-                        style="@style/Widget.Ds.RowText"
-                        android:layout_marginStart="0dp">
-
-                        <TextView
-                            android:id="@+id/plantingTitle"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/home_planting_loading"
-                            android:textAppearance="@style/TextAppearance.Ds.Title" />
-
-                        <TextView
-                            android:id="@+id/plantingHint"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/ds_space_1"
-                            android:textAppearance="@style/TextAppearance.Ds.Caption"
-                            android:textColor="@color/ds_tide_deep"
-                            android:visibility="gone"
-                            tools:text="Potohar: Amaltas, Arjun, Beri"
-                            tools:visibility="visible" />
-                    </LinearLayout>
-
-                    <ImageView
-                        style="@style/Widget.Ds.RowIcon"
-                        app:srcCompat="@drawable/ic_ds_chevron"
-                        app:tint="@color/ds_tide_deep" />
-                </LinearLayout>
+                    android:id="@+id/footerLink"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ds_space_5"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:minHeight="@dimen/ds_touch"
+                    android:text="@string/ui_home_footer"
+                    android:textAppearance="@style/TextAppearance.Ds.Caption"
+                    android:textColor="@color/ds_tide_deep" />
             </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

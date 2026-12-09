@@ -26,8 +26,6 @@ import com.ecopulse.app.databinding.ActivityMainBinding;
 import com.ecopulse.app.network.dto.AirReadingDto;
 import com.ecopulse.app.network.dto.AlertPageDto;
 import com.ecopulse.app.network.dto.RecommendationsDto;
-import com.ecopulse.app.network.dto.RegionDto;
-import com.ecopulse.app.network.dto.SpeciesDto;
 import com.ecopulse.app.network.dto.StationDto;
 import com.ecopulse.app.network.dto.UserDto;
 import com.ecopulse.app.network.dto.WaterReadingDto;
@@ -35,6 +33,7 @@ import com.ecopulse.app.notify.AlertWork;
 import com.ecopulse.app.notify.NotificationPrefs;
 import com.ecopulse.app.notify.NotificationRules;
 import com.ecopulse.app.ui.air.AirActivity;
+import com.ecopulse.app.ui.air.AirAdvice;
 import com.ecopulse.app.ui.air.AirCategoryStyle;
 import com.ecopulse.app.ui.air.AirSourceInfo;
 import com.ecopulse.app.ui.air.AirViewModel;
@@ -42,7 +41,9 @@ import com.ecopulse.app.ui.alerts.AlertBanner;
 import com.ecopulse.app.ui.alerts.AlertBannerView;
 import com.ecopulse.app.ui.alerts.AlertsActivity;
 import com.ecopulse.app.ui.alerts.AlertsViewModel;
+import com.ecopulse.app.ui.common.AdviceCard;
 import com.ecopulse.app.ui.common.Motion;
+import com.ecopulse.app.ui.common.ReadingAdvice;
 import com.ecopulse.app.ui.common.PakistanTime;
 import com.ecopulse.app.ui.common.ReadingFormat;
 import com.ecopulse.app.ui.common.UiState;
@@ -84,6 +85,7 @@ public class MainActivity extends AppCompatActivity {
     @Nullable private AirReadingDto airShown;
     @Nullable private WaterReadingDto waterShown;
     private long animatedReading = -1;
+    private String[][] adviceText;
     private NotificationPrefs notificationPrefs;
     private boolean askingNotifications;
 
@@ -114,6 +116,7 @@ public class MainActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
         applyInsets();
         setUpNavigation();
+        adviceText = AdviceCard.load(getResources(), AirCategoryStyle.ADVICE_ARRAYS);
 
         ViewModelProvider provider = new ViewModelProvider(this);
         home = provider.get(HomeViewModel.class);
@@ -127,16 +130,16 @@ public class MainActivity extends AppCompatActivity {
         water.getLatest().observe(this, state -> renderWater());
         alerts.getAlerts().observe(this, this::renderAlerts);
         alerts.getLocallyRead().observe(this, read -> renderAlerts(alerts.getAlerts().getValue()));
-        planting.getRecommendations().observe(this, this::renderPlanting);
-        planting.getRegions().observe(this, state -> renderPlanting(planting.getRecommendations().getValue()));
+        planting.getRecommendations().observe(this, state -> renderRain());
 
         notificationPrefs = new NotificationPrefs(this);
 
         if (savedInstanceState == null) {
+            // Short and staggered; nothing moves when the system has animations switched off.
             Motion.enter(binding.heroContainer, 0);
-            Motion.enter(binding.glanceCard, 1);
+            Motion.enter(binding.cardsRow, 1);
             Motion.enter(binding.actions, 2);
-            Motion.enter(binding.plantingBlock, 3);
+            Motion.enter(binding.footerLink, 3);
         }
     }
 
@@ -154,7 +157,9 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setUpNavigation() {
-        binding.settings.setOnClickListener(v -> open(SettingsActivity.class));
+        binding.stationRow.setOnClickListener(v -> open(SettingsActivity.class));
+        binding.footerLink.setOnClickListener(v -> open(SettingsActivity.class));
+        binding.rainCard.setOnClickListener(v -> open(RainwaterActivity.class));
         binding.promptAction.setOnClickListener(v -> open(SettingsActivity.class));
         binding.heroCard.setOnClickListener(v -> openAtHomeStation(AirActivity.class, AirActivity.EXTRA_STATION_ID));
         binding.waterRow.setOnClickListener(v ->
@@ -164,7 +169,6 @@ public class MainActivity extends AppCompatActivity {
         binding.actionReport.setOnClickListener(v -> open(ReportsActivity.class));
         binding.actionMap.setOnClickListener(v -> open(MapActivity.class));
         binding.actionPlantation.setOnClickListener(v -> openPlantation());
-        binding.plantingBlock.setOnClickListener(v -> openPlantation());
         binding.heroError.stateRetry.setOnClickListener(v -> {
             if (user == null) home.loadUser();
             else air.loadLatest();
@@ -242,6 +246,7 @@ public class MainActivity extends AppCompatActivity {
         showHeader();
         renderHero();
         renderWater();
+        renderRain();
     }
 
     private void showHeader() {
@@ -255,8 +260,8 @@ public class MainActivity extends AppCompatActivity {
         binding.stationRow.setVisibility(user == null ? View.INVISIBLE : View.VISIBLE);
         binding.stationName.setText(station == null ? getString(R.string.home_no_station) : station.getName());
         binding.stationRow.setContentDescription(station == null
-                ? getString(R.string.home_no_station)
-                : getString(R.string.home_station_label, station.getName()));
+                ? getString(R.string.ui_area_open_none)
+                : getString(R.string.ui_area_open, station.getName()));
     }
 
     // ---------- hero: air ----------
@@ -282,7 +287,7 @@ public class MainActivity extends AppCompatActivity {
         airShown = r;
         Locale locale = Locale.getDefault();
         String category = AirCategoryStyle.label(r.getCategory(),
-                getResources().getStringArray(R.array.air_category_labels));
+                getResources().getStringArray(R.array.ui_air_category_labels));
         int color = ContextCompat.getColor(this, AirCategoryStyle.color(r.getCategory()));
 
         // A pale wash of the severity colour, with a stripe at full strength.
@@ -295,19 +300,23 @@ public class MainActivity extends AppCompatActivity {
             animatedReading = r.getId();
             Motion.countUp(binding.pm25, r.getPm25(), v -> ReadingFormat.oneDecimal(v, locale));
         }
+        binding.heroGauge.setFraction(AirGauge.fraction(r.getPm25(), r.getCategory()));
+        ReadingAdvice tip = AirAdvice.of(r.getCategory(), adviceText);
         List<String> advice = r.getHealthAdvice();
-        binding.heroAdvice.setVisibility(advice.isEmpty() ? View.GONE : View.VISIBLE);
-        if (!advice.isEmpty()) binding.heroAdvice.setText(advice.get(0));
+        String line = tip != null ? tip.headline : advice.isEmpty() ? null : advice.get(0);
+        binding.heroAdvice.setText(line);
+        binding.heroAdvice.setVisibility(line == null ? View.GONE : View.VISIBLE);
 
         AirSourceInfo source = AirSourceInfo.of(r, null);
-        String sourceText = source.caption == AirSourceInfo.Caption.LIVE ? getString(R.string.air_source_live)
-                : source.caption == AirSourceInfo.Caption.SIMULATED ? getString(R.string.air_source_simulated) : "";
+        String sourceText = source.caption == AirSourceInfo.Caption.LIVE ? getString(R.string.ui_tag_live)
+                : source.caption == AirSourceInfo.Caption.SIMULATED ? getString(R.string.ui_tag_simulated) : "";
         binding.heroSource.setText(sourceText);
+        binding.heroSource.setVisibility(sourceText.isEmpty() ? View.GONE : View.VISIBLE);
         String time = PakistanTime.format(r.getRecordedAt(), PakistanTime.DATE_TIME, locale);
         binding.heroUpdated.setText(time == null ? "" : getString(R.string.home_air_updated, time));
         binding.heroAttribution.setVisibility(source.hasLive ? View.VISIBLE : View.GONE);
-        binding.heroCard.setContentDescription(getString(R.string.home_air_card_description,
-                ReadingFormat.oneDecimal(r.getPm25(), locale), category + ", " + sourceText));
+        binding.heroCard.setContentDescription(getString(R.string.ui_home_air_description, category,
+                ReadingFormat.oneDecimal(r.getPm25(), locale), sourceText));
     }
 
     private boolean profileFailed() {
@@ -326,10 +335,14 @@ public class MainActivity extends AppCompatActivity {
         WaterReadingDto r = station != null && waterShown != null && waterShown.getStation() != null
                 && waterShown.getStation().getId() == station.getId() ? waterShown : null;
 
+        boolean waiting = r == null && !(user != null && station == null) && !(user == null && profileFailed())
+                && !(state != null && state.getStatus() == UiState.Status.ERROR);
+        Motion.pulse(binding.waterSkeleton, waiting);
+        binding.waterLine.setVisibility(waiting ? View.GONE : View.VISIBLE);
         binding.waterChip.setVisibility(r == null ? View.GONE : View.VISIBLE);
         if (r != null) {
             binding.waterChip.setStatus(WaterLevelStyle.levelLabel(r.getStatus(),
-                            getResources().getStringArray(R.array.water_level_labels)),
+                            getResources().getStringArray(R.array.ui_water_level_labels)),
                     ContextCompat.getColor(this, WaterLevelStyle.color(r.getStatus())));
             // Water is always simulated, and says so.
             binding.waterLine.setText(getString(R.string.home_water_line,
@@ -378,38 +391,37 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    // ---------- planting ----------
+    // ---------- rain ----------
 
-    private void renderPlanting(@Nullable UiState<RecommendationsDto> state) {
-        UiState<List<RegionDto>> regions = planting.getRegions().getValue();
-        boolean failed = state != null && state.getStatus() == UiState.Status.ERROR
-                || regions != null && regions.getStatus() == UiState.Status.ERROR;
-        RecommendationsDto data = state == null ? null : state.getData();
-        if (data == null) {
-            binding.plantingTitle.setText(failed ? R.string.home_planting_failed : R.string.home_planting_loading);
-            binding.plantingHint.setVisibility(View.GONE);
-            return;
-        }
-        String season = getString("MONSOON".equals(data.getSeason())
-                ? R.string.home_planting_monsoon : R.string.home_planting_spring);
-        binding.plantingTitle.setText(getString(data.isPlantingSeasonNow()
-                ? R.string.home_planting_now : R.string.home_planting_next, season));
+    /**
+     * The Rain card. Its only data is the rain outlook of the plantation advice (P2) for the home station;
+     * without one it is an action card that opens the Rainwater calculator. Nothing is made up.
+     */
+    private void renderRain() {
+        UiState<RecommendationsDto> state = planting.getRecommendations().getValue();
+        StationDto station = user == null ? null : user.getHomeStation();
+        boolean waiting = station != null
+                ? station.getRegion() != null && (state == null || state.getStatus() == UiState.Status.LOADING)
+                : user == null && !profileFailed();
+        Motion.pulse(binding.rainSkeleton, waiting);
+        binding.rainTitle.setVisibility(waiting ? View.GONE : View.VISIBLE);
+        binding.rainLine.setVisibility(waiting ? View.GONE : View.VISIBLE);
+        if (waiting) return;
 
-        String region = data.getRegion();
-        if (regions != null && regions.getData() != null) {
-            for (RegionDto r : regions.getData()) {
-                if (r.getCode().equals(data.getRegion())) region = r.getLabel();
-            }
+        HomeRainCard card = HomeRainCard.of(station != null && state != null && state.getData() != null
+                ? state.getData().getRainOutlook() : null);
+        if (card.kind == HomeRainCard.Kind.OUTLOOK) {
+            String[] phrases = getResources().getStringArray(R.array.ui_rain_short);
+            binding.rainTitle.setText(phrases[Math.min(card.level, phrases.length - 1)]);
+            binding.rainLine.setText(getString(R.string.ui_rain_mm, ReadingFormat.wholeNumber(card.mm,
+                    Locale.getDefault())));
+            binding.rainCard.setContentDescription(getString(R.string.ui_rain_card_description,
+                    binding.rainTitle.getText(), binding.rainLine.getText()));
+        } else {
+            binding.rainTitle.setText(R.string.ui_rain_action);
+            binding.rainLine.setText(R.string.ui_rain_action_hint);
+            binding.rainCard.setContentDescription(getString(R.string.ui_rain_action_description));
         }
-        List<String> names = new ArrayList<>();
-        for (SpeciesDto s : data.getSpecies()) {
-            if (names.size() == 3) break;
-            names.add(s.getCommonName());
-        }
-        binding.plantingHint.setVisibility(View.VISIBLE);
-        binding.plantingHint.setText(names.isEmpty()
-                ? getString(R.string.home_planting_region_only, region)
-                : getString(R.string.home_planting_region, region, String.join(", ", names)));
     }
 
     /** Edge-to-edge: the ink header runs under the status bar, with a strip that stays when scrolled. */

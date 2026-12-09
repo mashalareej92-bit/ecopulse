@@ -20,16 +20,20 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.EcoPulse">
         <activity
-            android:name=".ui.home.MainActivity"
+            android:name=".ui.splash.SplashActivity"
             android:exported="true"
-            android:theme="@style/Theme.EcoPulse.Splash"
-            android:windowSoftInputMode="adjustResize">
+            android:theme="@style/Theme.EcoPulse.Splash">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".ui.home.MainActivity"
+            android:exported="false"
+            android:theme="@style/Theme.EcoPulse"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.onboarding.OnboardingActivity"
             android:exported="false" />

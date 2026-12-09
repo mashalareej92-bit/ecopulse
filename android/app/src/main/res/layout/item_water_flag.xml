@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One flags[] entry of W1: parameter, value, level and the backend's short note. -->
+<!-- One water reading, instrument style: name and plain meaning, big value, status chip, the station's note. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="12dp"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:paddingVertical="@dimen/ds_space_3">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -13,43 +13,49 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/parameter"
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textAppearance="?attr/textAppearanceLabelLarge"
-            android:textColor="@color/eco_on_surface_variant"
-            tools:text="pH" />
+            android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/value"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="12dp"
-            android:textAppearance="?attr/textAppearanceTitleMedium"
-            android:textColor="@color/eco_on_surface"
-            tools:text="7.4" />
+            <TextView
+                android:id="@+id/parameter"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.Ds.Overline"
+                tools:text="pH" />
 
-        <TextView
+            <TextView
+                android:id="@+id/value"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ds_space_1"
+                android:textAppearance="@style/TextAppearance.Ds.Headline"
+                tools:text="7.4" />
+        </LinearLayout>
+
+        <com.ecopulse.app.ui.common.StatusChip
             android:id="@+id/level"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_pill"
-            android:paddingHorizontal="10dp"
-            android:paddingVertical="2dp"
-            android:textAppearance="?attr/textAppearanceLabelMedium"
-            android:textStyle="bold"
-            tools:backgroundTint="@color/water_normal"
+            style="@style/Widget.Ds.StatusChip"
+            android:layout_marginStart="@dimen/ds_space_3"
             tools:text="Normal" />
     </LinearLayout>
+
+    <TextView
+        android:id="@+id/explain"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/ds_space_1"
+        android:textAppearance="@style/TextAppearance.Ds.Caption"
+        tools:text="How acidic or alkaline the water is." />
 
     <TextView
         android:id="@+id/note"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:textAppearance="?attr/textAppearanceBodySmall"
-        android:textColor="@color/eco_on_surface_variant"
-        tools:text="Within the recommended 6.5 – 8.5 range." />
+        android:layout_marginTop="@dimen/ds_space_1"
+        android:textAppearance="@style/TextAppearance.Ds.Body"
+        android:visibility="gone"
+        tools:text="Slightly high." />
 </LinearLayout>

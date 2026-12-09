@@ -141,7 +141,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:textColor="@color/eco_error"
+                            android:textColor="@color/ds_error"
                             android:visibility="gone" />
                     </LinearLayout>
 
@@ -170,7 +170,7 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/pickOnMap"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            style="@style/Widget.Ds.Button.Secondary"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginEnd="8dp"
@@ -178,7 +178,7 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/useLocation"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            style="@style/Widget.Ds.Button.Secondary"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/rainwater_use_my_location" />

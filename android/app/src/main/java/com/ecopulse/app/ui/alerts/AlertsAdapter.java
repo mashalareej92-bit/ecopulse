@@ -1,7 +1,6 @@
 package com.ecopulse.app.ui.alerts;
 
 import android.content.Context;
-import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -89,10 +88,8 @@ public class AlertsAdapter extends ListAdapter<AlertDto, AlertsAdapter.Holder> {
         AlertDto a = getItem(position);
         ItemAlertBinding b = holder.binding;
         Context context = b.getRoot().getContext();
-        b.severity.setText(AlertSeverityStyle.label(a.getSeverity(), severityLabels));
-        b.severity.setBackgroundTintList(ColorStateList.valueOf(
-                ContextCompat.getColor(context, AlertSeverityStyle.color(a.getSeverity()))));
-        b.severity.setTextColor(ContextCompat.getColor(context, AlertSeverityStyle.textColor(a.getSeverity())));
+        b.severity.setStatus(AlertSeverityStyle.label(a.getSeverity(), severityLabels),
+                ContextCompat.getColor(context, AlertSeverityStyle.color(a.getSeverity())));
         bindTime(b, a);
         b.title.setText(a.getTitle());
         b.message.setText(a.getMessage());

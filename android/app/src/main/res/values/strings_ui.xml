@@ -24,11 +24,11 @@
     <string name="home_afternoon">Good afternoon</string>
     <string name="home_evening">Good evening</string>
     <string name="home_greeting_with_name">%1$s, %2$s</string>
-    <string name="home_no_station">No home station yet</string>
+    <string name="home_no_station">Choose your area</string>
     <string name="home_station_label">Home station: %1$s</string>
     <string name="home_open_settings">Open My Area</string>
 
-    <string name="home_air_overline">Air at your station</string>
+    <string name="home_air_overline">Air quality now</string>
     <string name="home_pm25">PM2.5</string>
     <string name="home_unit">µg/m³</string>
     <string name="home_air_updated">Observed %1$s</string>
@@ -38,15 +38,15 @@
     <string name="home_air_empty_hint">The first one arrives shortly after the server starts.</string>
     <string name="home_attribution">Air quality data: Open-Meteo.com (CAMS), CC BY 4.0</string>
 
-    <string name="home_prompt_title">Choose your home station</string>
-    <string name="home_prompt_body">It sets the readings on this screen and which alerts you receive.</string>
-    <string name="home_prompt_action">Choose station</string>
+    <string name="home_prompt_title">Choose your area</string>
+    <string name="home_prompt_body">See air, water, rain and alerts for your area.</string>
+    <string name="home_prompt_action">Choose area</string>
 
     <string name="home_section_now">At a glance</string>
     <string name="home_water">Water</string>
     <string name="home_water_loading">Checking the latest reading…</string>
     <string name="home_water_none">No water reading yet</string>
-    <string name="home_water_no_station">Choose a home station to see water</string>
+    <string name="home_water_no_station">Choose your area to see water</string>
     <string name="home_water_failed">Water reading unavailable</string>
     <string name="home_water_simulated">Simulated</string>
     <string name="home_water_line">%1$s · %2$s</string>
@@ -54,11 +54,11 @@
     <string name="home_water_outside">Outside the usual limits: %1$s</string>
     <string name="home_alerts_unread">%1$s unread</string>
 
-    <string name="home_section_actions">Do something</string>
-    <string name="home_action_rainwater">Rainwater</string>
-    <string name="home_action_report">Report pollution</string>
-    <string name="home_action_map">Map</string>
-    <string name="home_action_plantation">Plantation</string>
+    <string name="home_section_actions">What would you like to do?</string>
+    <string name="home_action_rainwater">Save rainwater</string>
+    <string name="home_action_report">Report a problem</string>
+    <string name="home_action_map">See the map</string>
+    <string name="home_action_plantation">Plant a tree</string>
 
     <string name="home_section_planting">Planting</string>
     <string name="home_planting_loading">Checking the season…</string>
@@ -151,4 +151,69 @@
     <string name="ui_source_open_meteo">Open-Meteo: air and rain data (CC BY 4.0)</string>
     <string name="ui_source_osm">Maps: © OpenStreetMap contributors, CARTO</string>
     <string name="ui_source_osmdroid">Map library: osmdroid</string>
+
+    <!-- Air, Water, Plant a tree, Alerts: plain words for the labels people see first. -->
+    <string name="ui_air_title">Air quality</string>
+    <string name="ui_water_title">Water quality</string>
+    <string name="ui_plantation_title">Plant a tree</string>
+    <string name="ui_air_headline">Air quality now</string>
+    <string name="ui_water_headline">Water quality now</string>
+    <string name="ui_air_card_description">Air quality now: %1$s</string>
+    <string name="ui_water_card_description">Water quality now: %1$s</string>
+    <!-- Same order as AirCategoryStyle.CATEGORIES. -->
+    <string-array name="ui_air_category_labels">
+        <item>Good</item>
+        <item>Okay</item>
+        <item>Poor for sensitive people</item>
+        <item>Unhealthy</item>
+        <item>Very unhealthy</item>
+        <item>Dangerous</item>
+    </string-array>
+    <!-- Same order as WaterLevelStyle.LEVELS. -->
+    <string-array name="ui_water_level_labels">
+        <item>Normal</item>
+        <item>Check it</item>
+        <item>Get it tested</item>
+    </string-array>
+    <string name="ui_pm25_explain">Fine dust from smoke and traffic.</string>
+    <string name="ui_pm10_explain">Coarser dust and dirt.</string>
+    <string name="ui_air_source_live">Live data · Open-Meteo (CAMS), CC BY 4.0</string>
+    <string name="ui_air_source_simulated">Simulated reading</string>
+    <string name="ui_air_summary">PM2.5 low %1$s, high %2$s · PM10 low %3$s, high %4$s µg/m³</string>
+    <string name="ui_water_summary">Lowest %1$s · Highest %2$s</string>
+    <string name="ui_water_explain_ph">How acidic or alkaline the water is.</string>
+    <string name="ui_water_explain_tds">How much salt and minerals are dissolved.</string>
+    <string name="ui_water_explain_turbidity">How cloudy the water is.</string>
+    <!-- Same meaning and conditions as water_disclaimer, with the labels this screen shows. -->
+    <string name="ui_water_disclaimer">These values are simulated indicators, not a laboratory test. Do not use them to decide whether water is safe to drink. If the status is Check it or Get it tested, have the water tested by an accredited laboratory.</string>
+    <string name="ui_water_simulated_note">Water values are simulated indicators.</string>
+    <string name="ui_advice_title">What to do</string>
+    <string name="ui_season_title">Season</string>
+    <string name="ui_soil_title">Soil</string>
+    <string name="ui_rain_credit">Rain forecast: Open-Meteo.com (CC BY 4.0)</string>
+    <string name="ui_species_title">Plants that suit you</string>
+    <string name="ui_species_empty_hint">Try another season or region.</string>
+    <string name="ui_log_title">Log your planting</string>
+    <string name="ui_planting_saved_hint">Thank you for planting.</string>
+
+    <!-- Home v2 -->
+    <string name="ui_gauge_best">Good</string>
+    <string name="ui_gauge_worst">Dangerous</string>
+    <string name="ui_tag_live">Live</string>
+    <string name="ui_tag_simulated">Simulated</string>
+    <string name="ui_home_air_description">Air quality %1$s. PM2.5 %2$s micrograms per cubic metre. %3$s. Opens air quality.</string>
+    <string name="ui_area_open">Your area: %1$s. Opens My Area.</string>
+    <string name="ui_area_open_none">Choose your area. Opens My Area.</string>
+    <string name="ui_rain_title">Rain</string>
+    <string-array name="ui_rain_short">
+        <item>Rain expected this week</item>
+        <item>Some rain this week</item>
+        <item>Little rain this week</item>
+    </string-array>
+    <string name="ui_rain_mm">About %1$s mm in 7 days</string>
+    <string name="ui_rain_card_description">Rain. %1$s. %2$s. Opens the rainwater calculator.</string>
+    <string name="ui_rain_action">Check rain and save water</string>
+    <string name="ui_rain_action_hint">Open the calculator</string>
+    <string name="ui_rain_action_description">Check rain and save water. Opens the rainwater calculator.</string>
+    <string name="ui_home_footer">My Area and data sources</string>
 </resources>

@@ -6,7 +6,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/eco_background"
+    android:background="@color/ds_paper"
     tools:context=".ui.plantation.SpeciesActivity">
 
     <com.google.android.material.appbar.AppBarLayout
@@ -34,138 +34,212 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:padding="@dimen/ds_space_4">
 
-            <TextView
-                android:id="@+id/name"
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textAppearance="?attr/textAppearanceHeadlineSmall"
-                android:textColor="@color/eco_on_surface"
-                tools:text="Neem · نیم" />
+                android:layout_height="wrap_content">
 
-            <TextView
-                android:id="@+id/scientificName"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:textColor="@color/eco_on_surface_variant"
-                android:textStyle="italic"
-                tools:text="Azadirachta indica" />
-
-            <TextView
-                android:id="@+id/water"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:textAppearance="?attr/textAppearanceLabelLarge"
-                android:textColor="@color/eco_secondary"
-                tools:text="Water need: Low" />
-
-            <TextView
-                android:id="@+id/description"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:textAppearance="?attr/textAppearanceBodyLarge"
-                android:textColor="@color/eco_on_surface" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="@string/plantation_disclaimer"
-                android:textAppearance="?attr/textAppearanceBodySmall"
-                android:textColor="@color/eco_on_surface_variant" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="@string/plantation_log_title"
-                android:textAppearance="?attr/textAppearanceTitleMedium"
-                android:textColor="@color/eco_on_surface" />
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/treeCountLayout"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:hint="@string/plantation_tree_count">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/treeCount"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="number"
-                    android:saveEnabled="false" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:orientation="vertical"
+                    android:padding="@dimen/ds_space_5">
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/locationLayout"
+                    <TextView
+                        android:id="@+id/name"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.Ds.Headline"
+                        tools:text="Neem · نیم" />
+
+                    <TextView
+                        android:id="@+id/scientificName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.Ds.Caption"
+                        android:textStyle="italic"
+                        tools:text="Azadirachta indica" />
+
+                    <TextView
+                        android:id="@+id/water"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/ds_space_3"
+                        android:drawablePadding="@dimen/ds_space_2"
+                        android:gravity="center_vertical"
+                        android:textAppearance="@style/TextAppearance.Ds.Label"
+                        app:drawableStartCompat="@drawable/ic_ds_water"
+                        app:drawableTint="@color/ds_tide"
+                        tools:text="Water need: Low" />
+
+                    <TextView
+                        android:id="@+id/description"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/ds_space_3"
+                        android:textAppearance="@style/TextAppearance.Ds.BodyLarge" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/ds_space_3"
+                        android:text="@string/plantation_disclaimer"
+                        android:textAppearance="@style/TextAppearance.Ds.Caption" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Confirmation after saving. -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/savedCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:hint="@string/plantation_location">
+                android:layout_marginTop="@dimen/ds_space_3"
+                android:visibility="gone"
+                app:cardBackgroundColor="@color/ds_lichen"
+                app:strokeWidth="0dp"
+                tools:visibility="visible">
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/location"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="textCapSentences"
-                    android:saveEnabled="false" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="@dimen/ds_space_4">
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/plantedOnLayout"
+                    <ImageView
+                        style="@style/Widget.Ds.RowIcon"
+                        app:srcCompat="@drawable/ic_ds_check"
+                        app:tint="@color/ds_tide_deep" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/ds_space_3"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/savedTitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.Ds.Title"
+                            tools:text="1 plant saved" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/ui_planting_saved_hint"
+                            android:textAppearance="@style/TextAppearance.Ds.Caption" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                style="@style/Widget.Ds.SectionHeader"
+                android:text="@string/ui_log_title" />
+
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:hint="@string/plantation_planted_on"
-                app:endIconContentDescription="@string/plantation_pick_date"
-                app:endIconDrawable="@drawable/ic_ds_calendar"
-                app:endIconMode="custom">
+                android:layout_height="wrap_content">
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/plantedOn"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:cursorVisible="false"
-                    android:focusable="false"
-                    android:inputType="none"
-                    android:saveEnabled="false" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:orientation="vertical"
+                    android:padding="@dimen/ds_space_4">
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/notesLayout"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:hint="@string/plantation_notes">
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/treeCountLayout"
+                        style="@style/Widget.Ds.TextInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/plantation_tree_count">
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/notes"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="textCapSentences|textMultiLine"
-                    android:minLines="2"
-                    android:saveEnabled="false" />
-            </com.google.android.material.textfield.TextInputLayout>
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/treeCount"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="number"
+                            android:saveEnabled="false" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/locationLayout"
+                        style="@style/Widget.Ds.TextInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/ds_space_3"
+                        android:hint="@string/plantation_location">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/location"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="textCapSentences"
+                            android:saveEnabled="false" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/plantedOnLayout"
+                        style="@style/Widget.Ds.TextInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/ds_space_3"
+                        android:hint="@string/plantation_planted_on"
+                        app:endIconContentDescription="@string/plantation_pick_date"
+                        app:endIconDrawable="@drawable/ic_ds_calendar"
+                        app:endIconMode="custom">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/plantedOn"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:focusable="false"
+                            android:inputType="none"
+                            android:saveEnabled="false" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/notesLayout"
+                        style="@style/Widget.Ds.TextInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/ds_space_3"
+                        android:hint="@string/plantation_notes"
+                        app:counterEnabled="true"
+                        app:counterMaxLength="500">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/notes"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="top"
+                            android:inputType="textMultiLine|textCapSentences"
+                            android:minLines="2"
+                            android:saveEnabled="false" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/save"
+                style="@style/Widget.Ds.Button"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="@dimen/ds_space_4"
                 android:text="@string/plantation_save" />
 
             <com.google.android.material.progressindicator.LinearProgressIndicator
                 android:id="@+id/saveProgress"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ds_space_2"
                 android:contentDescription="@string/plantation_saving"
                 android:indeterminate="true"
-                android:visibility="gone" />
+                android:visibility="gone"
+                app:indicatorColor="@color/ds_tide"
+                app:trackColor="@color/ds_hairline" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

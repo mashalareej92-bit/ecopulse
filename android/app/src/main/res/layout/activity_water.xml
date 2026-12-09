@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Water quality (W1/W2): station picker, disclaimer (always shown), current reading with flags, 24 h chart. -->
+<!-- Air quality (Q1/Q2): station picker, current reading with category colour, health advice, 24 h chart. -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/eco_background"
+    android:background="@color/ds_paper"
     tools:context=".ui.water.WaterActivity">
 
     <com.google.android.material.appbar.AppBarLayout
@@ -20,7 +20,7 @@
             style="@style/Widget.Ds.Toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            app:title="@string/water_title" />
+            app:title="@string/ui_water_title" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView
@@ -34,14 +34,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:padding="@dimen/ds_space_4">
 
             <include
                 android:id="@+id/alertStrip"
                 layout="@layout/ds_alert_banner"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp" />
+                android:layout_marginBottom="@dimen/ds_space_3" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/stationLayout"
@@ -57,216 +57,233 @@
                     android:inputType="none" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- ===== Disclaimer: always visible (contract W1, docs/thresholds.md) ===== -->
+            <!-- Loading: a pulsing skeleton. -->
             <com.google.android.material.card.MaterialCardView
-                android:id="@+id/disclaimerCard"
+                android:id="@+id/progress"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                app:cardBackgroundColor="@color/eco_secondary_container"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp">
+                android:layout_marginTop="@dimen/ds_space_3"
+                android:visibility="gone">
 
-                <TextView
-                    android:id="@+id/disclaimer"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:padding="16dp"
-                    android:text="@string/water_disclaimer"
-                    android:textAppearance="?attr/textAppearanceBodyMedium"
-                    android:textColor="@color/eco_on_secondary_container" />
+                <include
+                    android:id="@+id/loadingState"
+                    layout="@layout/ds_state_loading" />
             </com.google.android.material.card.MaterialCardView>
 
-            <com.google.android.material.progressindicator.CircularProgressIndicator
-                android:id="@+id/progress"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="32dp"
-                android:indeterminate="true"
-                android:visibility="gone"
-                tools:visibility="visible" />
-
-            <!-- ===== Error / empty message ===== -->
+            <!-- No stations, no readings, or an error. -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/messageCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="@dimen/ds_space_3"
                 android:visibility="gone"
-                app:cardBackgroundColor="@color/eco_card"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/eco_outline_variant"
-                app:strokeWidth="1dp"
                 tools:visibility="visible">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="@dimen/ds_space_6">
+
+                    <ImageView
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:importantForAccessibility="no"
+                        app:srcCompat="@drawable/ic_ds_empty"
+                        app:tint="@color/ds_tide" />
 
                     <TextView
                         android:id="@+id/message"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textAppearance="?attr/textAppearanceBodyLarge"
-                        android:textColor="@color/eco_on_surface"
+                        android:layout_marginTop="@dimen/ds_space_3"
+                        android:gravity="center"
+                        android:textAppearance="@style/TextAppearance.Ds.BodyLarge"
                         tools:text="@string/reading_none_yet" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/retry"
-                        style="@style/Widget.Material3.Button.TextButton"
+                        style="@style/Widget.Ds.Button.Secondary"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_gravity="end"
+                        android:layout_marginTop="@dimen/ds_space_3"
                         android:text="@string/action_retry" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- ===== Current reading ===== -->
+            <!-- Headline first: the overall status, big. The three readings come second. -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/currentCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="@dimen/ds_space_3"
                 android:visibility="gone"
-                app:cardBackgroundColor="@color/eco_card"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/eco_outline_variant"
-                app:strokeWidth="1dp"
                 tools:visibility="visible">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
+                    android:orientation="vertical">
+
+                    <View
+                        android:id="@+id/statusStripe"
+                        android:layout_width="match_parent"
+                        android:layout_height="6dp"
+                        tools:background="@color/ds_sev_good" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:orientation="vertical"
+                        android:padding="@dimen/ds_space_5">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/ui_water_headline"
+                                android:textAppearance="@style/TextAppearance.Ds.Overline" />
+
+                            <TextView
+                                android:id="@+id/simulatedLabel"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/ds_bg_tag"
+                                android:paddingHorizontal="@dimen/ds_space_2"
+                                android:paddingVertical="2dp"
+                                android:text="@string/label_simulated"
+                                android:textAppearance="@style/TextAppearance.Ds.LabelSmall" />
+                        </LinearLayout>
+
+                        <com.ecopulse.app.ui.common.StatusChip
+                            android:id="@+id/status"
+                            style="@style/Widget.Ds.StatusChip"
+                            android:layout_marginTop="@dimen/ds_space_3"
+                            android:paddingHorizontal="@dimen/ds_space_4"
+                            android:paddingVertical="@dimen/ds_space_2"
+                            android:textAppearance="@style/TextAppearance.Ds.Headline"
+                            tools:text="Normal" />
 
                         <TextView
-                            android:layout_width="0dp"
+                            android:id="@+id/updated"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/water_current_title"
-                            android:textAppearance="?attr/textAppearanceTitleMedium"
-                            android:textColor="@color/eco_on_surface" />
+                            android:layout_marginTop="@dimen/ds_space_2"
+                            android:textAppearance="@style/TextAppearance.Ds.Caption"
+                            tools:text="Updated 9 Dec 2026, 1:00 PM" />
 
-                        <TextView
-                            android:id="@+id/simulatedLabel"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:background="@drawable/bg_pill"
-                            android:backgroundTint="@color/eco_secondary_container"
-                            android:paddingHorizontal="10dp"
-                            android:paddingVertical="2dp"
-                            android:text="@string/label_simulated"
-                            android:textAppearance="?attr/textAppearanceLabelSmall"
-                            android:textColor="@color/eco_on_secondary_container"
-                            android:textStyle="bold" />
+                        <View
+                            style="@style/Widget.Ds.Divider"
+                            android:layout_marginTop="@dimen/ds_space_3" />
+
+                        <include
+                            android:id="@+id/flagPh"
+                            layout="@layout/item_water_flag" />
+
+                        <View style="@style/Widget.Ds.Divider" />
+
+                        <include
+                            android:id="@+id/flagTds"
+                            layout="@layout/item_water_flag" />
+
+                        <View style="@style/Widget.Ds.Divider" />
+
+                        <include
+                            android:id="@+id/flagTurbidity"
+                            layout="@layout/item_water_flag" />
                     </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/updated"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:textAppearance="?attr/textAppearanceBodySmall"
-                        android:textColor="@color/eco_on_surface_variant"
-                        tools:text="Updated 8 Dec 2026, 1:32 PM" />
-
-                    <TextView
-                        android:id="@+id/status"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:background="@drawable/bg_pill"
-                        android:paddingHorizontal="16dp"
-                        android:paddingVertical="6dp"
-                        android:textAppearance="?attr/textAppearanceTitleMedium"
-                        android:textStyle="bold"
-                        tools:backgroundTint="@color/water_normal"
-                        tools:text="Normal" />
-
-                    <include
-                        android:id="@+id/flagPh"
-                        layout="@layout/item_water_flag" />
-
-                    <include
-                        android:id="@+id/flagTds"
-                        layout="@layout/item_water_flag" />
-
-                    <include
-                        android:id="@+id/flagTurbidity"
-                        layout="@layout/item_water_flag" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- ===== Plain-language advice (hidden when there is no reading) ===== -->
             <include
                 android:id="@+id/adviceCard"
                 layout="@layout/card_advice" />
 
-            <!-- ===== 24 h history ===== -->
+            <!-- Required: always visible, never behind a tap. -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ds_space_3"
+                app:strokeColor="@color/ds_amber"
+                app:strokeWidth="2dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:padding="@dimen/ds_space_4">
+
+                    <ImageView
+                        style="@style/Widget.Ds.RowIcon"
+                        app:srcCompat="@drawable/ic_ds_info"
+                        app:tint="@color/ds_ink" />
+
+                    <TextView
+                        android:id="@+id/disclaimer"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/ds_space_3"
+                        android:layout_weight="1"
+                        android:text="@string/ui_water_disclaimer"
+                        android:textAppearance="@style/TextAppearance.Ds.Body" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- The last 24 hours of one reading at a time. -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/historyCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="@dimen/ds_space_3"
                 android:visibility="gone"
-                app:cardBackgroundColor="@color/eco_card"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/eco_outline_variant"
-                app:strokeWidth="1dp"
                 tools:visibility="visible">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="@dimen/ds_space_4">
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:accessibilityHeading="true"
                         android:text="@string/history_title"
-                        android:textAppearance="?attr/textAppearanceTitleMedium"
-                        android:textColor="@color/eco_on_surface" />
+                        android:textAppearance="@style/TextAppearance.Ds.Title" />
 
                     <com.google.android.material.chip.ChipGroup
                         android:id="@+id/parameterGroup"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="@dimen/ds_space_2"
                         app:selectionRequired="true"
-                        app:singleLine="true"
+                        app:singleLine="false"
                         app:singleSelection="true">
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipPh"
-                            style="@style/Widget.Material3.Chip.Filter"
+                            style="@style/Widget.Ds.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/water_param_ph" />
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipTds"
-                            style="@style/Widget.Material3.Chip.Filter"
+                            style="@style/Widget.Ds.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/water_param_tds" />
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipTurbidity"
-                            style="@style/Widget.Material3.Chip.Filter"
+                            style="@style/Widget.Ds.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/water_param_turbidity" />
@@ -276,37 +293,56 @@
                         android:id="@+id/chart"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp" />
+                        android:layout_marginTop="@dimen/ds_space_2" />
 
-                    <com.google.android.material.progressindicator.LinearProgressIndicator
-                        android:id="@+id/historyProgress"
+                    <TextView
+                        android:id="@+id/historySummary"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:indeterminate="true"
+                        android:layout_marginTop="@dimen/ds_space_2"
+                        android:textAppearance="@style/TextAppearance.Ds.Caption"
+                        android:visibility="gone"
+                        tools:text="Lowest 6.9, highest 7.8" />
+
+                    <ProgressBar
+                        android:id="@+id/historyProgress"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginTop="@dimen/ds_space_3"
+                        android:contentDescription="@string/ui_loading"
+                        android:indeterminateTint="@color/ds_tide"
                         android:visibility="gone" />
 
                     <TextView
                         android:id="@+id/historyMessage"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textColor="@color/eco_on_surface_variant"
+                        android:layout_marginTop="@dimen/ds_space_3"
+                        android:gravity="center"
+                        android:textAppearance="@style/TextAppearance.Ds.BodyLarge"
                         android:visibility="gone"
                         tools:text="@string/history_empty" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/historyRetry"
-                        style="@style/Widget.Material3.Button.TextButton"
+                        style="@style/Widget.Ds.Button.Secondary"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_gravity="end"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginTop="@dimen/ds_space_2"
                         android:text="@string/action_retry"
                         android:visibility="gone" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/ds_space_4"
+                android:text="@string/ui_water_simulated_note"
+                android:textAppearance="@style/TextAppearance.Ds.LabelSmall"
+                android:textColor="@color/ds_ink_soft" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

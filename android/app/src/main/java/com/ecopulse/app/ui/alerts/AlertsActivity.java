@@ -52,7 +52,9 @@ public class AlertsActivity extends AppCompatActivity {
         });
 
         viewModel = new ViewModelProvider(this).get(AlertsViewModel.class);
-        binding.retry.setOnClickListener(v -> viewModel.load());
+        binding.errorState.stateRetry.setOnClickListener(v -> viewModel.load());
+        binding.emptyState.stateTitle.setText(R.string.alerts_empty);
+        binding.emptyState.stateHint.setText(R.string.alerts_empty_history);
         viewModel.getAlerts().observe(this, state -> {
             render(AlertsScreenState.of(state, viewModel.getLastPage()));
             showMarkAll();
@@ -84,9 +86,9 @@ public class AlertsActivity extends AppCompatActivity {
         binding.progress.setVisibility(state.view == AlertsScreenState.View.LOADING ? View.VISIBLE : View.GONE);
         binding.refreshing.setVisibility(state.refreshing ? View.VISIBLE : View.GONE);
         binding.content.setVisibility(state.view == AlertsScreenState.View.LIST ? View.VISIBLE : View.GONE);
-        binding.emptyView.setVisibility(state.view == AlertsScreenState.View.EMPTY ? View.VISIBLE : View.GONE);
-        binding.errorView.setVisibility(state.view == AlertsScreenState.View.ERROR ? View.VISIBLE : View.GONE);
-        if (state.errorText != null) binding.errorMessage.setText(state.errorText);
+        binding.emptyState.getRoot().setVisibility(state.view == AlertsScreenState.View.EMPTY ? View.VISIBLE : View.GONE);
+        binding.errorState.getRoot().setVisibility(state.view == AlertsScreenState.View.ERROR ? View.VISIBLE : View.GONE);
+        if (state.errorText != null) binding.errorState.stateMessage.setText(state.errorText);
 
         if (state.page != null) {
             adapter.submitList(state.page.getItems(), adapter::refreshTimes);
