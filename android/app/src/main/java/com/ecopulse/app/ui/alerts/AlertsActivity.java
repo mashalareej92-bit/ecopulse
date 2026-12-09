@@ -1,6 +1,7 @@
 package com.ecopulse.app.ui.alerts;
 
 import android.os.Bundle;
+import android.view.MenuItem;
 import android.view.View;
 
 import androidx.annotation.NonNull;
@@ -16,13 +17,14 @@ import com.ecopulse.app.R;
 import com.ecopulse.app.databinding.ActivityAlertsBinding;
 import com.google.android.material.snackbar.Snackbar;
 
-/** Alerts (L1), newest first. Reading them does not mark them as read (not part of v1). */
+/** Alerts (L1), newest first. Tapping one marks it as read (L3); the app bar can mark all (L4). */
 public class AlertsActivity extends AppCompatActivity {
 
     private ActivityAlertsBinding binding;
     private AlertsViewModel viewModel;
     private AlertsAdapter adapter;
     private Snackbar errorSnackbar;
+    private MenuItem markAll;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,14 +39,33 @@ public class AlertsActivity extends AppCompatActivity {
         applyInsets();
 
         adapter = new AlertsAdapter(getResources().getStringArray(R.array.alert_severity_labels),
-                getResources().getStringArray(RelativeTime.LABELS_ARRAY));
+                getResources().getStringArray(RelativeTime.LABELS_ARRAY), alert -> viewModel.markRead(alert));
         binding.list.setLayoutManager(new LinearLayoutManager(this));
         binding.list.setAdapter(adapter);
 
+        binding.toolbar.inflateMenu(R.menu.menu_alerts);
+        markAll = binding.toolbar.getMenu().findItem(R.id.action_mark_all_read);
+        binding.toolbar.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() != R.id.action_mark_all_read) return false;
+            viewModel.markAllRead();
+            return true;
+        });
+
         viewModel = new ViewModelProvider(this).get(AlertsViewModel.class);
         binding.retry.setOnClickListener(v -> viewModel.load());
-        viewModel.getAlerts().observe(this, state ->
-                render(AlertsScreenState.of(state, viewModel.getLastPage())));
+        viewModel.getAlerts().observe(this, state -> {
+            render(AlertsScreenState.of(state, viewModel.getLastPage()));
+            showMarkAll();
+        });
+        viewModel.getLocallyRead().observe(this, ids -> {
+            adapter.setLocallyRead(ids);
+            showMarkAll();
+        });
+        viewModel.getMessage().observe(this, text -> {
+            if (text == null) return;
+            Snackbar.make(binding.main, text, Snackbar.LENGTH_SHORT).show();
+            viewModel.consumeMessage();
+        });
     }
 
     @Override
@@ -52,6 +73,11 @@ public class AlertsActivity extends AppCompatActivity {
         super.onStart();
         // New alerts arrive while the app is in the background; the old list stays visible while reloading.
         viewModel.load();
+    }
+
+    /** "Mark all as read" is in the app bar only while an unread alert is listed. */
+    private void showMarkAll() {
+        if (markAll != null) markAll.setVisible(viewModel.getUnreadCount() > 0);
     }
 
     private void render(@NonNull AlertsScreenState state) {

@@ -82,4 +82,10 @@
         <item>%1$d h ago</item>
         <item>Yesterday</item>
     </string-array>
+
+    <!-- Marking alerts as read (L3, L4) -->
+    <string name="alerts_mark_all_read">Mark all as read</string>
+    <string name="alerts_mark_failed">Could not mark the alert as read</string>
+    <string name="alerts_mark_all_failed">Could not mark all alerts as read</string>
+    <string name="alerts_state_unread">Unread</string>
 </resources>

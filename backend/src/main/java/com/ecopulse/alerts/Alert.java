@@ -86,6 +86,11 @@ public class Alert {
         return new Alert(user, AlertType.WATER, severity, title, message, null, reading, reading.getRecordedAt());
     }
 
+    /** L3: already read stays read. */
+    public void markRead() {
+        this.read = true;
+    }
+
     public Long getId() { return id; }
     public AlertType getAlertType() { return alertType; }
     public AlertSeverity getSeverity() { return severity; }

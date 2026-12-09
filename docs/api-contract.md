@@ -150,12 +150,24 @@ Air quality data: Open-Meteo.com (CAMS), CC BY 4.0. This attribution must be sho
 |---|---|---|---|---|
 | L1 | `GET /alerts?unreadOnly=false&page=0&size=20` | — | 200 page of `{id, alertType, severity, title, message, read, createdAt}` | 400 device id |
 | L2 | `GET /alerts/unread-count` | — | 200 `{count}` | 400 device id |
-| L3 | `PATCH /alerts/{id}/read` **(not implemented in v1)** | — | 204 | 404 (not found or not yours) |
-| L4 | `PATCH /alerts/read-all` **(not implemented in v1)** | — | 204 | 400 device id |
+| L3 | `PATCH /alerts/{id}/read` | — | 204, no body | 400 device id, 400 `{id}` not a number, 404 (not found or not yours) |
+| L4 | `PATCH /alerts/read-all` | — | 204, no body | 400 device id |
 
 `alertType`: `AIR`, `WATER`. `severity`: `INFO`, `WARNING`, `CRITICAL`.
 
-**Note:** L3 (mark one as read) and L4 (mark all as read) are not implemented in v1, so every alert stays unread.
+**Marking as read (L3, L4):**
+
+- Both take no request body and answer `204 No Content` with an empty body. Both only ever touch the calling
+  device's own alerts.
+- Both are idempotent: marking an alert that is already read, or calling L4 when nothing is unread (or the device has
+  no alerts), is still `204` and changes nothing.
+- L3 for an id that does not exist **and** for an alert that belongs to another device returns the same
+  `404 NOT_FOUND` (`"Alert {id} not found"`), so the API never confirms that an id exists. The other device's alert
+  is left unread.
+- A `{id}` that is not a number is `400 VALIDATION_FAILED`, as for any bad path parameter.
+- A missing or invalid `X-Device-Id` is `400 MISSING_DEVICE_ID` / `400 INVALID_DEVICE_ID`, before anything else.
+- Effect on the other endpoints: L1 then shows `read: true` for those alerts (and `unreadOnly=true` leaves them
+  out), and L2's `count` drops accordingly. A new alert is always unread.
 
 ### Plantation advisor
 
