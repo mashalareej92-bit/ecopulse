@@ -13,6 +13,7 @@ import com.ecopulse.app.R;
 import com.ecopulse.app.databinding.ItemReportBinding;
 import com.ecopulse.app.network.dto.ReportDto;
 import com.ecopulse.app.ui.common.PakistanTime;
+import com.ecopulse.app.ui.common.ReportCategoryIcons;
 import com.ecopulse.app.ui.common.ReportCategoryLabels;
 
 import java.util.Locale;
@@ -46,6 +47,7 @@ public class ReportsAdapter extends ListAdapter<ReportDto, ReportsAdapter.Holder
         ReportDto r = getItem(position);
         ItemReportBinding b = holder.binding;
         b.category.setText(ReportCategoryLabels.label(r.getCategory(), categoryLabels));
+        b.categoryIcon.setImageResource(ReportCategoryIcons.of(r.getCategory()));
         b.description.setText(r.getDescription());
         String date = PakistanTime.format(r.getCreatedAt(), PakistanTime.DATE_TIME, Locale.getDefault());
         b.meta.setText(b.getRoot().getContext().getString(R.string.reports_item_meta,

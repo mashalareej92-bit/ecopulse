@@ -16,7 +16,6 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
-import android.widget.ArrayAdapter;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -40,6 +39,9 @@ import com.ecopulse.app.network.dto.ApiError;
 import com.ecopulse.app.network.dto.DailyRainfallDto;
 import com.ecopulse.app.network.dto.RainwaterResponse;
 import com.ecopulse.app.ui.common.BarChartView;
+import com.ecopulse.app.ui.common.ChoiceTile;
+import com.ecopulse.app.ui.common.Motion;
+import com.ecopulse.app.ui.common.TileGroup;
 import com.ecopulse.app.ui.common.UiState;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
@@ -82,6 +84,9 @@ public class RainwaterActivity extends AppCompatActivity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     @Nullable private CancellationTokenSource freshFix;
     private boolean locating;
+    private TileGroup roofTiles;
+    private TileGroup sourceTiles;
+    private double animatedLitres = Double.NaN;
 
     private final ActivityResultLauncher<Intent> mapPicker = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -120,6 +125,11 @@ public class RainwaterActivity extends AppCompatActivity {
         binding.calculate.setOnClickListener(v -> calculate());
         binding.retry.setOnClickListener(v -> calculate());
         binding.useLocation.setOnClickListener(v -> requestLocation());
+        binding.learnMore.setOnClickListener(v -> {
+            boolean open = binding.formulaBlock.getVisibility() != View.VISIBLE;
+            binding.formulaBlock.setVisibility(open ? View.VISIBLE : View.GONE);
+            binding.learnMore.setText(open ? R.string.ui_show_less : R.string.ui_learn_more);
+        });
         binding.pickOnMap.setOnClickListener(v -> {
             Place now = location.current();
             mapPicker.launch(LocationPickerActivity.intent(this, now.latitude, now.longitude));
@@ -145,20 +155,34 @@ public class RainwaterActivity extends AppCompatActivity {
         binding.storageDays.addTextChangedListener(new AfterTextChanged(viewModel::setStorageDays));
 
         roofTypeLabels = getResources().getStringArray(R.array.rainwater_roof_type_labels);
-        binding.roofType.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, roofTypeLabels));
-        // Restored from the ViewModel instead: a system-restored text would filter the list to one item.
-        binding.roofType.setSaveEnabled(false);
-        int selected = RainwaterInputValidator.ROOF_TYPES.indexOf(viewModel.getRoofType());
-        if (selected >= 0) binding.roofType.setText(roofTypeLabels[selected], false);
-        binding.roofType.setOnItemClickListener((parent, view, position, id) ->
-                viewModel.setRoofType(RainwaterInputValidator.ROOF_TYPES.get(position)));
-
-        binding.manualSwitch.setChecked(viewModel.isManual());
-        updateManualVisibility(viewModel.isManual());
-        binding.manualSwitch.setOnCheckedChangeListener((button, checked) -> {
-            viewModel.setManual(checked);
-            updateManualVisibility(checked);
+        int[] roofIcons = {R.drawable.ic_ds_roof_concrete, R.drawable.ic_ds_roof_metal, R.drawable.ic_ds_roof_tile,
+                R.drawable.ic_ds_more};
+        roofTiles = new TileGroup(binding.roofTiles, 2, index -> {
+            viewModel.setRoofType(RainwaterInputValidator.ROOF_TYPES.get(index));
+            showRoofError(null);
         });
+        for (int i = 0; i < roofTypeLabels.length; i++) {
+            roofTiles.add(new ChoiceTile(this, roofIcons[Math.min(i, roofIcons.length - 1)], roofTypeLabels[i], null));
+        }
+        roofTiles.select(RainwaterInputValidator.ROOF_TYPES.indexOf(viewModel.getRoofType()));
+
+        // Rain from the forecast, or a number the person knows: two clearly separate choices.
+        sourceTiles = new TileGroup(binding.sourceTiles, 2, index -> {
+            boolean manual = index == 1;
+            viewModel.setManual(manual);
+            updateManualVisibility(manual);
+        });
+        sourceTiles.add(new ChoiceTile(this, R.drawable.ic_ds_cloud, getString(R.string.ui_source_forecast),
+                getString(R.string.ui_source_forecast_hint)));
+        sourceTiles.add(new ChoiceTile(this, R.drawable.ic_ds_edit, getString(R.string.ui_source_manual),
+                getString(R.string.ui_source_manual_hint)));
+        sourceTiles.select(viewModel.isManual() ? 1 : 0);
+        updateManualVisibility(viewModel.isManual());
+    }
+
+    private void showRoofError(@Nullable String message) {
+        binding.roofTypeError.setVisibility(message == null ? View.GONE : View.VISIBLE);
+        binding.roofTypeError.setText(message);
     }
 
     private void updateManualVisibility(boolean manual) {
@@ -174,7 +198,7 @@ public class RainwaterActivity extends AppCompatActivity {
     private void showInputErrors(Map<String, RainwaterInputValidator.Problem> errors) {
         binding.roofAreaLayout.setError(problemText(errors.get(RainwaterInputValidator.FIELD_ROOF_AREA),
                 R.string.rainwater_error_roof_area_range));
-        binding.roofTypeLayout.setError(problemText(errors.get(RainwaterInputValidator.FIELD_ROOF_TYPE),
+        showRoofError(problemText(errors.get(RainwaterInputValidator.FIELD_ROOF_TYPE),
                 R.string.rainwater_error_roof_type));
         String latitudeProblem = problemText(errors.get(RainwaterInputValidator.FIELD_LATITUDE),
                 R.string.rainwater_error_latitude_range);
@@ -205,7 +229,6 @@ public class RainwaterActivity extends AppCompatActivity {
     private TextInputLayout layoutFor(String field) {
         switch (field) {
             case RainwaterInputValidator.FIELD_ROOF_AREA: return binding.roofAreaLayout;
-            case RainwaterInputValidator.FIELD_ROOF_TYPE: return binding.roofTypeLayout;
             case RainwaterInputValidator.FIELD_MANUAL_RAINFALL: return binding.manualRainfallLayout;
             case RainwaterInputValidator.FIELD_HOUSEHOLD_SIZE: return binding.householdSizeLayout;
             case RainwaterInputValidator.FIELD_STORAGE_DAYS: return binding.storageDaysLayout;
@@ -228,6 +251,7 @@ public class RainwaterActivity extends AppCompatActivity {
         boolean loading = state.getStatus() == UiState.Status.LOADING;
         binding.idleHint.setVisibility(View.GONE);
         binding.progress.setVisibility(loading ? View.VISIBLE : View.GONE);
+        Motion.pulse(binding.loadingState.getRoot(), loading);
         binding.calculate.setEnabled(!loading);
 
         RainwaterResponse data = state.getData();
@@ -257,6 +281,10 @@ public class RainwaterActivity extends AppCompatActivity {
                 showLocationError(fe.getMessage());
                 continue;
             }
+            if (RainwaterInputValidator.FIELD_ROOF_TYPE.equals(fe.getField())) {
+                showRoofError(fe.getMessage());
+                continue;
+            }
             TextInputLayout layout = fe.getField() == null ? null : layoutFor(fe.getField());
             if (layout != null) layout.setError(fe.getMessage());
         }
@@ -264,14 +292,18 @@ public class RainwaterActivity extends AppCompatActivity {
 
     private void showResult(@NonNull RainwaterResponse r) {
         binding.resultCard.setVisibility(View.VISIBLE);
-        binding.harvested.setText(getString(R.string.rainwater_litres, wholeNumber(r.getHarvestedLitres())));
+        if (Double.compare(animatedLitres, r.getHarvestedLitres()) != 0) {
+            animatedLitres = r.getHarvestedLitres();
+            Motion.countUp(binding.harvested, r.getHarvestedLitres(),
+                    v -> getString(R.string.rainwater_litres, wholeNumber(v)));
+        }
         binding.suggestedTank.setText(getString(R.string.rainwater_suggested_tank,
                 wholeNumber(r.getSuggestedTankLitres())));
         showSizing(r);
         binding.totalRainfall.setText(getString(R.string.rainwater_total_rainfall, oneDecimal(r.getRainfallMm())));
         binding.runoffFactor.setText(getString(R.string.rainwater_runoff_factor,
                 String.format(Locale.getDefault(), "%.2f", r.getRunoffFactor())));
-        binding.sourceChip.setText(sourceLabel(r.getRainfallSource()));
+        binding.sourceChip.setStatus(sourceLabel(r.getRainfallSource()), ContextCompat.getColor(this, R.color.ds_tide));
         binding.formula.setText(r.getFormula());
 
         String fetched = isForecast(r.getRainfallSource()) ? pakistanTime(r.getForecastFetchedAt()) : null;

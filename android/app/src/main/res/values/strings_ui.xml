@@ -26,7 +26,7 @@
     <string name="home_greeting_with_name">%1$s, %2$s</string>
     <string name="home_no_station">No home station yet</string>
     <string name="home_station_label">Home station: %1$s</string>
-    <string name="home_open_settings">Open settings</string>
+    <string name="home_open_settings">Open My Area</string>
 
     <string name="home_air_overline">Air at your station</string>
     <string name="home_pm25">PM2.5</string>
@@ -93,4 +93,62 @@
     <string name="picker_hint">Tap the map to place a pin</string>
     <string name="picker_coordinates">Pin at %1$s</string>
     <string name="picker_confirm">Confirm</string>
+
+    <!-- Map, Report a problem -->
+    <string name="ui_map_title">Problem map</string>
+    <string name="ui_photo_enlarge">Photo. Tap to enlarge.</string>
+    <string name="ui_reports_title">Report a problem</string>
+    <string name="ui_reports_empty_hint">Spotted smoke, rubbish or dirty water? Tell us.</string>
+    <string name="ui_report_new">Report a problem</string>
+    <string name="ui_report_new_title">Report a problem</string>
+    <string name="ui_step_what">What did you see?</string>
+    <string name="ui_step_describe">Tell us more</string>
+    <string name="ui_step_where">Where is it?</string>
+    <string name="ui_step_photo">Add a photo (optional)</string>
+    <string name="ui_photo_camera">Camera</string>
+    <string name="ui_photo_gallery">Gallery</string>
+    <string name="ui_photo_camera_unavailable">No camera app found. Use the gallery instead.</string>
+    <string name="ui_place_default">Islamabad (not set yet)</string>
+
+    <!-- Save rainwater -->
+    <string name="ui_rainwater_title">Save rainwater</string>
+    <string name="ui_unit_m2">m²</string>
+    <string name="ui_unit_mm">mm</string>
+    <string name="ui_rain_source_title">How much rain?</string>
+    <string name="ui_source_forecast">Forecast</string>
+    <string name="ui_source_forecast_hint">Next 7 days</string>
+    <string name="ui_source_manual">I know it</string>
+    <string name="ui_source_manual_hint">Type the rainfall</string>
+    <string name="ui_household_title">Your home (optional)</string>
+    <string name="ui_household_intro">Add these to see how long the water lasts.</string>
+    <string name="ui_sizing_title">For your home</string>
+    <string name="ui_formula_plain">Rain × roof size × how much runs into the tank.</string>
+    <string name="ui_learn_more">Learn more</string>
+    <string name="ui_show_less">Show less</string>
+    <string name="ui_open_meteo_credit">Rain forecast by Open-Meteo.com (CC BY 4.0)</string>
+
+    <!-- My Area -->
+    <string name="ui_my_area_title">My Area</string>
+    <string name="ui_profile_default_name">Your name</string>
+    <string name="ui_area_line">Your area: %1$s</string>
+    <string name="ui_area_none">Pick your area below</string>
+    <string name="ui_phone_id_title">My phone ID</string>
+    <string name="ui_phone_id_help">No account needed. This private ID keeps your settings and reports.</string>
+    <string name="ui_phone_id_description">Phone ID %1$s. Tap to copy.</string>
+    <string name="ui_phone_id_copied">Phone ID copied</string>
+    <string name="ui_my_station_title">My station</string>
+    <string name="ui_my_alerts_title">My alerts</string>
+    <string name="ui_preset_sensitive">Sensitive</string>
+    <string name="ui_preset_sensitive_hint">Asthma, children or elderly at home. Alerts start earlier.</string>
+    <string name="ui_preset_normal">Normal</string>
+    <string name="ui_preset_normal_hint">Alerts when air turns unhealthy.</string>
+    <string name="ui_preset_custom">Custom</string>
+    <string name="ui_preset_custom_hint">Choose your own levels.</string>
+    <string name="ui_notifications_switch">Alert notifications</string>
+    <string name="ui_about_title">About EcoPulse</string>
+    <string name="ui_about_body">Air, water and rain information for Pakistan. EcoPulse is not an official government app.</string>
+    <string name="ui_sources_title">Data sources</string>
+    <string name="ui_source_open_meteo">Open-Meteo: air and rain data (CC BY 4.0)</string>
+    <string name="ui_source_osm">Maps: © OpenStreetMap contributors, CARTO</string>
+    <string name="ui_source_osmdroid">Map library: osmdroid</string>
 </resources>

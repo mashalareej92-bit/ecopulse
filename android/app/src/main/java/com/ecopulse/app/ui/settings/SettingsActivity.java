@@ -1,6 +1,8 @@
 package com.ecopulse.app.ui.settings;
 
 import android.Manifest;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -29,11 +31,14 @@ import androidx.lifecycle.ViewModelProvider;
 import com.ecopulse.app.R;
 import com.ecopulse.app.databinding.ActivitySettingsBinding;
 import com.ecopulse.app.network.dto.StationDto;
+import com.ecopulse.app.core.DeviceIdStore;
 import com.ecopulse.app.notify.AlertWork;
 import com.ecopulse.app.notify.NotificationPrefs;
 import com.ecopulse.app.notify.NotificationRules;
 import com.ecopulse.app.network.dto.UserDto;
+import com.ecopulse.app.ui.common.ChoiceTile;
 import com.ecopulse.app.ui.common.StationPicker;
+import com.ecopulse.app.ui.common.TileGroup;
 import com.ecopulse.app.ui.common.UiState;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputLayout;
@@ -52,6 +57,9 @@ public class SettingsActivity extends AppCompatActivity {
     /** The inputs of this activity instance have been filled from the ViewModel. */
     private boolean bound;
     private NotificationPrefs notificationPrefs;
+    private TileGroup presetTiles;
+    private AlertPreset[] presets;
+    private List<StationDto> stationList = java.util.Collections.emptyList();
 
     private final ActivityResultLauncher<String> notificationPermission = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), granted -> showNotificationsHint());
@@ -75,7 +83,10 @@ public class SettingsActivity extends AppCompatActivity {
             SettingsForm form = viewModel.getForm();
             if (form != null) form.stationId = id;
             binding.stationLayout.setError(null);
+            showArea(id);
         });
+        setUpDeviceId();
+        setUpPresets();
         binding.retry.setOnClickListener(v -> viewModel.load());
         binding.save.setOnClickListener(v -> save());
 
@@ -153,11 +164,18 @@ public class SettingsActivity extends AppCompatActivity {
         bound = true;
         picker.show(stations, form.stationId);
         binding.displayName.setText(form.displayName);
+        stationList = stations;
         binding.pm25.setText(form.pm25);
         binding.pm10.setText(form.pm10);
+        showProfile(form.displayName);
+        showArea(form.stationId);
+        selectPreset(AlertPreset.of(form.pm25, form.pm10));
         binding.waterAlerts.setChecked(form.waterAlerts);
 
-        binding.displayName.addTextChangedListener(watch(binding.displayNameLayout, v -> form.displayName = v));
+        binding.displayName.addTextChangedListener(watch(binding.displayNameLayout, v -> {
+            form.displayName = v;
+            showProfile(v);
+        }));
         binding.pm25.addTextChangedListener(watch(binding.pm25Layout, v -> form.pm25 = v));
         binding.pm10.addTextChangedListener(watch(binding.pm10Layout, v -> form.pm10 = v));
         binding.waterAlerts.setOnCheckedChangeListener((button, checked) -> form.waterAlerts = checked);
@@ -202,6 +220,69 @@ public class SettingsActivity extends AppCompatActivity {
                 R.string.settings_error_station);
         showError(binding.pm25Layout, SettingsInputValidator.FIELD_PM25, problems, R.string.settings_error_range);
         showError(binding.pm10Layout, SettingsInputValidator.FIELD_PM10, problems, R.string.settings_error_range);
+        // A level that cannot be saved is never hidden behind a preset.
+        if (binding.pm25Layout.getError() != null || binding.pm10Layout.getError() != null) {
+            selectPreset(AlertPreset.CUSTOM);
+        }
+    }
+
+    // ---------- My Area ----------
+
+    /** Avatar (initials, or a leaf without a name) and the name line. */
+    private void showProfile(@Nullable String displayName) {
+        String initials = ProfileText.initials(displayName);
+        binding.avatarInitials.setText(initials);
+        binding.avatarInitials.setVisibility(initials == null ? View.GONE : View.VISIBLE);
+        binding.avatarLeaf.setVisibility(initials == null ? View.VISIBLE : View.GONE);
+        String name = displayName == null ? "" : displayName.trim();
+        binding.profileName.setText(name.isEmpty() ? getString(R.string.ui_profile_default_name) : name);
+    }
+
+    private void showArea(long stationId) {
+        String name = null;
+        for (StationDto station : stationList) {
+            if (station.getId() == stationId) name = station.getName();
+        }
+        binding.areaLine.setText(name == null ? getString(R.string.ui_area_none)
+                : getString(R.string.ui_area_line, name));
+    }
+
+    /** The short phone ID; a tap copies the whole one. */
+    private void setUpDeviceId() {
+        String full = new DeviceIdStore(this).getDeviceId();
+        binding.deviceId.setText(ProfileText.shortDeviceId(full));
+        binding.deviceIdCard.setContentDescription(getString(R.string.ui_phone_id_description,
+                ProfileText.shortDeviceId(full)));
+        binding.deviceIdCard.setOnClickListener(v -> {
+            ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            if (clipboard == null) return;
+            clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.ui_phone_id_title), full));
+            Snackbar.make(binding.main, R.string.ui_phone_id_copied, Snackbar.LENGTH_SHORT).show();
+        });
+    }
+
+    /** Sensitive and Normal only fill the two levels; Custom shows the fields. */
+    private void setUpPresets() {
+        presets = new AlertPreset[]{AlertPreset.SENSITIVE, AlertPreset.NORMAL, AlertPreset.CUSTOM};
+        presetTiles = new TileGroup(binding.presetTiles, 1, index -> {
+            AlertPreset preset = presets[index];
+            if (preset.pm25() != null) {
+                binding.pm25.setText(preset.pm25());
+                binding.pm10.setText(preset.pm10());
+            }
+            binding.customBlock.setVisibility(preset == AlertPreset.CUSTOM ? View.VISIBLE : View.GONE);
+        });
+        presetTiles.add(new ChoiceTile(this, R.drawable.ic_ds_alerts, getString(R.string.ui_preset_sensitive),
+                getString(R.string.ui_preset_sensitive_hint)));
+        presetTiles.add(new ChoiceTile(this, R.drawable.ic_ds_alerts, getString(R.string.ui_preset_normal),
+                getString(R.string.ui_preset_normal_hint)));
+        presetTiles.add(new ChoiceTile(this, R.drawable.ic_ds_edit, getString(R.string.ui_preset_custom),
+                getString(R.string.ui_preset_custom_hint)));
+    }
+
+    private void selectPreset(@NonNull AlertPreset preset) {
+        presetTiles.select(java.util.Arrays.asList(presets).indexOf(preset));
+        binding.customBlock.setVisibility(preset == AlertPreset.CUSTOM ? View.VISIBLE : View.GONE);
     }
 
     private void showError(@NonNull TextInputLayout layout, @NonNull String field,

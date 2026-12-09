@@ -99,8 +99,9 @@ public class ReportDetailActivity extends AppCompatActivity {
 
     private void showReport(ReportDto r) {
         binding.content.setVisibility(View.VISIBLE);
-        binding.category.setText(ReportCategoryLabels.label(r.getCategory(),
-                getResources().getStringArray(R.array.report_category_labels)));
+        binding.category.setStatus(ReportCategoryLabels.label(r.getCategory(),
+                getResources().getStringArray(R.array.report_category_labels)),
+                androidx.core.content.ContextCompat.getColor(this, R.color.ds_tide));
         String date = PakistanTime.format(r.getCreatedAt(), PakistanTime.DATE_TIME, Locale.getDefault());
         binding.date.setText(date == null ? "" : date);
         binding.reporter.setText(getString(R.string.report_detail_reporter, r.getReporterName()));
@@ -120,6 +121,8 @@ public class ReportDetailActivity extends AppCompatActivity {
         binding.photo.setVisibility(bitmap != null ? View.VISIBLE : View.GONE);
         binding.photo.setImageBitmap(bitmap);
         binding.photoUnavailable.setVisibility(failed ? View.VISIBLE : View.GONE);
+        binding.photo.setOnClickListener(bitmap == null ? null : v -> com.ecopulse.app.ui.common.PhotoViewer.show(
+                this, bitmap, getString(R.string.report_detail_photo)));
     }
 
     /** Edge-to-edge, as on Home. */

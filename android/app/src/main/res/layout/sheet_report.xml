@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bottom sheet of a tapped map marker: category, description, time, place, photo. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="@dimen/ds_space_5">
+
+    <com.ecopulse.app.ui.common.StatusChip
+        android:id="@+id/sheetCategory"
+        style="@style/Widget.Ds.StatusChip"
+        tools:text="Waste burning" />
+
+    <TextView
+        android:id="@+id/sheetDescription"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/ds_space_3"
+        android:ellipsize="end"
+        android:maxLines="4"
+        android:textAppearance="@style/TextAppearance.Ds.BodyLarge"
+        tools:text="Thick black smoke from burning waste near the market." />
+
+    <TextView
+        android:id="@+id/sheetTime"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/ds_space_3"
+        android:drawablePadding="@dimen/ds_space_2"
+        android:gravity="center_vertical"
+        android:textAppearance="@style/TextAppearance.Ds.Caption"
+        app:drawableStartCompat="@drawable/ic_ds_calendar"
+        app:drawableTint="@color/ds_ink_soft"
+        tools:text="8 Dec 2026, 1:32 PM" />
+
+    <TextView
+        android:id="@+id/sheetPlace"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/ds_space_1"
+        android:drawablePadding="@dimen/ds_space_2"
+        android:gravity="center_vertical"
+        android:textAppearance="@style/TextAppearance.Ds.Caption"
+        app:drawableStartCompat="@drawable/ic_ds_location"
+        app:drawableTint="@color/ds_ink_soft"
+        tools:text="33.68440, 73.04790" />
+
+    <!-- Photo preview: loading, the picture (tap to enlarge) or "unavailable". -->
+    <FrameLayout
+        android:id="@+id/sheetPhotoBox"
+        android:layout_width="match_parent"
+        android:layout_height="160dp"
+        android:layout_marginTop="@dimen/ds_space_4"
+        android:background="@color/ds_surface_sunken"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <ImageView
+            android:id="@+id/sheetPhoto"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/ui_photo_enlarge"
+            android:scaleType="centerCrop"
+            android:visibility="gone" />
+
+        <ProgressBar
+            android:id="@+id/sheetPhotoProgress"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_gravity="center"
+            android:contentDescription="@string/ui_loading"
+            android:indeterminateTint="@color/ds_tide"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/sheetPhotoUnavailable"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:padding="@dimen/ds_space_4"
+            android:text="@string/report_detail_photo_unavailable"
+            android:textAppearance="@style/TextAppearance.Ds.Caption"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/sheetDetails"
+        style="@style/Widget.Ds.Button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/ds_space_4"
+        android:text="@string/map_view_details" />
+</LinearLayout>
