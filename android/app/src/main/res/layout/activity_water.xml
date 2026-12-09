@@ -231,7 +231,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/ds_space_3"
                         android:layout_weight="1"
-                        android:text="@string/ui_water_disclaimer"
+                        android:text="@string/water_disclaimer"
                         android:textAppearance="@style/TextAppearance.Ds.Body" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

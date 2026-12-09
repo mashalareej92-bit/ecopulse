@@ -67,7 +67,7 @@ public class WaterActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
         binding.toolbar.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         applyInsets();
-        levelLabels = getResources().getStringArray(R.array.ui_water_level_labels);
+        levelLabels = getResources().getStringArray(R.array.water_level_labels);
         parameterLabels = getResources().getStringArray(R.array.water_parameter_labels);
         adviceText = AdviceCard.load(getResources(), WaterLevelStyle.ADVICE_ARRAYS);
 

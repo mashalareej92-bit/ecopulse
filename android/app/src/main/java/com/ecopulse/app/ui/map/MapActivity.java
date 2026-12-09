@@ -448,6 +448,13 @@ public class MapActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        // An open sheet would leak its window; drop it without the selection bookkeeping.
+        if (sheet != null) {
+            BottomSheetDialog open = sheet;
+            sheet = null;
+            sheetViews = null;
+            open.dismiss();
+        }
         // Frees tile threads and caches of this MapView.
         if (mapView != null) mapView.onDetach();
         super.onDestroy();

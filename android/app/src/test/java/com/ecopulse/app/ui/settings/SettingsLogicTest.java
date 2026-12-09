@@ -12,7 +12,6 @@ import com.ecopulse.app.network.dto.UpdateSettingsRequest;
 import com.ecopulse.app.network.dto.UserDto;
 import com.ecopulse.app.ui.common.StationSelection;
 import com.ecopulse.app.ui.common.UiState;
-import com.ecopulse.app.ui.home.HomeStationHint;
 import com.google.gson.Gson;
 
 import java.util.Collections;
@@ -20,7 +19,7 @@ import java.util.List;
 
 import org.junit.Test;
 
-/** Plain JVM tests: Settings validation, form, screen state, save errors and the Home hint. */
+/** Plain JVM tests: Settings validation, form, screen state, save errors. */
 public class SettingsLogicTest {
 
     private static final StationDto STATION =
@@ -182,13 +181,4 @@ public class SettingsLogicTest {
 
     // ---------- Home hint ----------
 
-    @Test
-    public void hint_showsOnlyForAKnownProfileWithoutAStation() {
-        assertEquals(Boolean.TRUE, HomeStationHint.visibility(UiState.success(user(""))));
-        assertEquals(Boolean.FALSE,
-                HomeStationHint.visibility(UiState.success(user(",\"homeStation\":{\"id\":3}"))));
-        assertNull(HomeStationHint.visibility(null));
-        assertNull(HomeStationHint.visibility(UiState.loading()));
-        assertNull(HomeStationHint.visibility(UiState.error(NETWORK)));
-    }
 }

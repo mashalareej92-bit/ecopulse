@@ -12,10 +12,10 @@
     <string name="onboarding_page_position">Page %1$d of %2$d</string>
     <string name="onboarding_monitor_overline">Monitor</string>
     <string name="onboarding_monitor_title">Know your air and water</string>
-    <string name="onboarding_monitor_body">See PM2.5 and PM10 for your station, and water indicators for pH, dissolved solids and cloudiness. Each reading says whether it is live or simulated.</string>
+    <string name="onboarding_monitor_body">See how clean your air and water are. Each reading says if it is live or simulated.</string>
     <string name="onboarding_act_overline">Act</string>
     <string name="onboarding_act_title">Do something useful</string>
-    <string name="onboarding_act_body">Get alerts for your home station, work out how much rainwater your roof can collect, and see what to plant this season.</string>
+    <string name="onboarding_act_body">Get alerts for your home station, save rainwater, and find out what to plant.</string>
     <string name="onboarding_report_overline">Report</string>
     <string name="onboarding_report_title">Put it on the map</string>
     <string name="onboarding_report_body">Report smoke, dumping or dirty water with a photo, and see what others have reported near you.</string>
@@ -24,34 +24,28 @@
     <string name="home_afternoon">Good afternoon</string>
     <string name="home_evening">Good evening</string>
     <string name="home_greeting_with_name">%1$s, %2$s</string>
-    <string name="home_no_station">Choose your area</string>
-    <string name="home_station_label">Home station: %1$s</string>
-    <string name="home_open_settings">Open My Area</string>
+    <string name="home_no_station">Choose your home station</string>
 
     <string name="home_air_overline">Air quality now</string>
     <string name="home_pm25">PM2.5</string>
     <string name="home_unit">µg/m³</string>
     <string name="home_air_updated">Observed %1$s</string>
-    <string name="home_air_trend">See the 24-hour trend</string>
-    <string name="home_air_card_description">PM2.5 %1$s micrograms per cubic metre, %2$s. Opens air quality.</string>
     <string name="home_air_empty_title">No air reading yet</string>
     <string name="home_air_empty_hint">The first one arrives shortly after the server starts.</string>
     <string name="home_attribution">Air quality data: Open-Meteo.com (CAMS), CC BY 4.0</string>
 
-    <string name="home_prompt_title">Choose your area</string>
+    <string name="home_prompt_title">Choose your home station</string>
     <string name="home_prompt_body">See air, water, rain and alerts for your area.</string>
-    <string name="home_prompt_action">Choose area</string>
+    <string name="home_prompt_action">Choose station</string>
 
-    <string name="home_section_now">At a glance</string>
-    <string name="home_water">Water</string>
     <string name="home_water_loading">Checking the latest reading…</string>
     <string name="home_water_none">No water reading yet</string>
-    <string name="home_water_no_station">Choose your area to see water</string>
+    <string name="home_water_no_station">Choose a home station to see water</string>
     <string name="home_water_failed">Water reading unavailable</string>
     <string name="home_water_simulated">Simulated</string>
     <string name="home_water_line">%1$s · %2$s</string>
-    <string name="home_water_all_normal">pH, TDS and turbidity within limits</string>
-    <string name="home_water_outside">Outside the usual limits: %1$s</string>
+    <string name="home_water_all_normal">All readings are normal.</string>
+    <string name="home_water_outside">Check: %1$s</string>
     <string name="home_alerts_unread">%1$s unread</string>
 
     <string name="home_section_actions">What would you like to do?</string>
@@ -60,15 +54,6 @@
     <string name="home_action_map">See the map</string>
     <string name="home_action_plantation">Plant a tree</string>
 
-    <string name="home_section_planting">Planting</string>
-    <string name="home_planting_loading">Checking the season…</string>
-    <string name="home_planting_failed">Planting advice unavailable. Open to try again.</string>
-    <string name="home_planting_now">%1$s planting is on now</string>
-    <string name="home_planting_next">Next planting: %1$s</string>
-    <string name="home_planting_spring">Spring</string>
-    <string name="home_planting_monsoon">Monsoon</string>
-    <string name="home_planting_region">%1$s: %2$s</string>
-    <string name="home_planting_region_only">%1$s</string>
 
     <!-- Alert banner, strip and bell -->
     <string name="ui_alert_banner_meta">%1$s · %2$s</string>
@@ -130,13 +115,13 @@
     <!-- My Area -->
     <string name="ui_my_area_title">My Area</string>
     <string name="ui_profile_default_name">Your name</string>
-    <string name="ui_area_line">Your area: %1$s</string>
-    <string name="ui_area_none">Pick your area below</string>
+    <string name="ui_area_line">Home station: %1$s</string>
+    <string name="ui_area_none">Choose your home station below</string>
     <string name="ui_phone_id_title">My phone ID</string>
     <string name="ui_phone_id_help">No account needed. This private ID keeps your settings and reports.</string>
     <string name="ui_phone_id_description">Phone ID %1$s. Tap to copy.</string>
     <string name="ui_phone_id_copied">Phone ID copied</string>
-    <string name="ui_my_station_title">My station</string>
+    <string name="ui_my_station_title">Home station</string>
     <string name="ui_my_alerts_title">My alerts</string>
     <string name="ui_preset_sensitive">Sensitive</string>
     <string name="ui_preset_sensitive_hint">Asthma, children or elderly at home. Alerts start earlier.</string>
@@ -169,12 +154,6 @@
         <item>Very unhealthy</item>
         <item>Dangerous</item>
     </string-array>
-    <!-- Same order as WaterLevelStyle.LEVELS. -->
-    <string-array name="ui_water_level_labels">
-        <item>Normal</item>
-        <item>Check it</item>
-        <item>Get it tested</item>
-    </string-array>
     <string name="ui_pm25_explain">Fine dust from smoke and traffic.</string>
     <string name="ui_pm10_explain">Coarser dust and dirt.</string>
     <string name="ui_air_source_live">Live data · Open-Meteo (CAMS), CC BY 4.0</string>
@@ -184,8 +163,6 @@
     <string name="ui_water_explain_ph">How acidic or alkaline the water is.</string>
     <string name="ui_water_explain_tds">How much salt and minerals are dissolved.</string>
     <string name="ui_water_explain_turbidity">How cloudy the water is.</string>
-    <!-- Same meaning and conditions as water_disclaimer, with the labels this screen shows. -->
-    <string name="ui_water_disclaimer">These values are simulated indicators, not a laboratory test. Do not use them to decide whether water is safe to drink. If the status is Check it or Get it tested, have the water tested by an accredited laboratory.</string>
     <string name="ui_water_simulated_note">Water values are simulated indicators.</string>
     <string name="ui_advice_title">What to do</string>
     <string name="ui_season_title">Season</string>
@@ -202,8 +179,8 @@
     <string name="ui_tag_live">Live</string>
     <string name="ui_tag_simulated">Simulated</string>
     <string name="ui_home_air_description">Air quality %1$s. PM2.5 %2$s micrograms per cubic metre. %3$s. Opens air quality.</string>
-    <string name="ui_area_open">Your area: %1$s. Opens My Area.</string>
-    <string name="ui_area_open_none">Choose your area. Opens My Area.</string>
+    <string name="ui_area_open">Home station: %1$s. Opens My Area.</string>
+    <string name="ui_area_open_none">Choose your home station. Opens My Area.</string>
     <string name="ui_rain_title">Rain</string>
     <string-array name="ui_rain_short">
         <item>Rain expected this week</item>
@@ -216,4 +193,10 @@
     <string name="ui_rain_action_hint">Open the calculator</string>
     <string name="ui_rain_action_description">Check rain and save water. Opens the rainwater calculator.</string>
     <string name="ui_home_footer">My Area and data sources</string>
+    <!-- Water measurements in plain words, for the short Home line; same order as WaterLevelStyle.PARAMETERS. -->
+    <string-array name="ui_water_param_plain">
+        <item>pH</item>
+        <item>salts (TDS)</item>
+        <item>cloudiness</item>
+    </string-array>
 </resources>

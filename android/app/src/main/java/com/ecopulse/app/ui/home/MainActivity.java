@@ -342,7 +342,7 @@ public class MainActivity extends AppCompatActivity {
         binding.waterChip.setVisibility(r == null ? View.GONE : View.VISIBLE);
         if (r != null) {
             binding.waterChip.setStatus(WaterLevelStyle.levelLabel(r.getStatus(),
-                            getResources().getStringArray(R.array.ui_water_level_labels)),
+                            getResources().getStringArray(R.array.water_level_labels)),
                     ContextCompat.getColor(this, WaterLevelStyle.color(r.getStatus())));
             // Water is always simulated, and says so.
             binding.waterLine.setText(getString(R.string.home_water_line,
@@ -362,7 +362,7 @@ public class MainActivity extends AppCompatActivity {
 
     /** Which measurements are outside their limits, from the reading's own flags. */
     private String waterSummary(@NonNull WaterReadingDto r) {
-        String[] labels = getResources().getStringArray(R.array.water_parameter_labels);
+        String[] labels = getResources().getStringArray(R.array.ui_water_param_plain);
         List<String> outside = new ArrayList<>();
         for (WaterReadingDto.Flag flag : r.getFlags()) {
             if (WaterLevelStyle.levelIndex(flag.getLevel()) > 0) {
@@ -376,7 +376,11 @@ public class MainActivity extends AppCompatActivity {
 
     // ---------- alerts ----------
 
-    /** The banner and the bell badge; both hide on loading-without-data, errors and nothing unread. */
+    /**
+     * The banner and the bell badge; both hide on loading-without-data, errors and nothing unread.
+     * The banner shows the MOST SEVERE unread alert (the newest among equals), not simply the newest one;
+     * see {@link AlertBanner#of}.
+     */
     private void renderAlerts(@Nullable UiState<AlertPageDto> state) {
         AlertBanner banner = AlertBanner.of(state, alerts.getLastPage(), alerts.getLocallyRead().getValue() == null
                 ? Collections.<Long>emptySet() : alerts.getLocallyRead().getValue(), null, null);
