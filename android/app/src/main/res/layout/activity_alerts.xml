@@ -116,7 +116,7 @@
             android:layout_gravity="center"
             android:gravity="center"
             android:padding="32dp"
-            android:text="@string/alerts_empty"
+            android:text="@string/alerts_empty_history"
             android:textAppearance="?attr/textAppearanceBodyLarge"
             android:textColor="@color/eco_on_surface_variant"
             android:visibility="gone" />

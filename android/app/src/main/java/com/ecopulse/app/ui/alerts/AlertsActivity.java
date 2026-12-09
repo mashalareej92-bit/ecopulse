@@ -36,7 +36,8 @@ public class AlertsActivity extends AppCompatActivity {
         binding.toolbar.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         applyInsets();
 
-        adapter = new AlertsAdapter(getResources().getStringArray(R.array.alert_severity_labels));
+        adapter = new AlertsAdapter(getResources().getStringArray(R.array.alert_severity_labels),
+                getResources().getStringArray(RelativeTime.LABELS_ARRAY));
         binding.list.setLayoutManager(new LinearLayoutManager(this));
         binding.list.setAdapter(adapter);
 
@@ -62,7 +63,7 @@ public class AlertsActivity extends AppCompatActivity {
         if (state.errorText != null) binding.errorMessage.setText(state.errorText);
 
         if (state.page != null) {
-            adapter.submitList(state.page.getItems());
+            adapter.submitList(state.page.getItems(), adapter::refreshTimes);
             binding.disclaimer.setVisibility(state.hasWaterAlert() ? View.VISIBLE : View.GONE);
             // Water is always simulated; each air alert's message says whether it was live or simulated.
             binding.simulatedLabel.setVisibility(state.hasWaterAlert() ? View.VISIBLE : View.GONE);

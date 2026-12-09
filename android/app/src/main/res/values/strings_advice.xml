@@ -6,6 +6,8 @@
     WaterLevelStyle list them in API order, and AdviceTextTest checks both the names and the content.
     Calm, non-alarmist wording. No apostrophes, so nothing needs escaping.
     advice_rain_outlook is different: one tip per rain level for the Plantation screen (RainTip).
+    The Alerts entries at the end are list text, not advice: alerts_empty_history (its apostrophe is escaped)
+    and alert_relative_time (RelativeTime).
 -->
 <resources>
     <string name="advice_disclaimer">General guidance only, not medical advice.</string>
@@ -69,5 +71,15 @@
         <item>Rain is expected this week: a good time to plant, the soil will stay moist.</item>
         <item>Some rain is expected this week: water new saplings if the soil dries out.</item>
         <item>Little rain is expected this week: water new saplings regularly.</item>
+    </string-array>
+
+    <!-- ===== Alerts screen ===== -->
+    <string name="alerts_empty_history">No alerts yet. You\'ll see them here when air or water conditions change.</string>
+    <!-- An alert's age, RelativeTime order: just now, minutes, hours, yesterday. Older ones show a date. -->
+    <string-array name="alert_relative_time">
+        <item>Just now</item>
+        <item>%1$d min ago</item>
+        <item>%1$d h ago</item>
+        <item>Yesterday</item>
     </string-array>
 </resources>

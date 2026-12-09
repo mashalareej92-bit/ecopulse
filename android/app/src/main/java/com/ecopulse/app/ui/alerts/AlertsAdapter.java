@@ -15,17 +15,41 @@ import com.ecopulse.app.databinding.ItemAlertBinding;
 import com.ecopulse.app.network.dto.AlertDto;
 import com.ecopulse.app.ui.common.PakistanTime;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
-/** Rows of the alerts list: severity chip, PKT time, title (which names the station) and message. */
+/**
+ * Rows of the alerts list: severity chip (label and colour), how long ago (exact PKT time for screen readers),
+ * title (which names the station) and message.
+ */
 public class AlertsAdapter extends ListAdapter<AlertDto, AlertsAdapter.Holder> {
 
-    private final String[] severityLabels;
+    /** Rebinds only the time of a row. */
+    private static final Object PAYLOAD_TIME = new Object();
 
-    public AlertsAdapter(@NonNull String[] severityLabels) {
+    private final String[] severityLabels;
+    private final String[] timeLabels;
+
+    public AlertsAdapter(@NonNull String[] severityLabels, @NonNull String[] timeLabels) {
         super(DIFF);
         this.severityLabels = severityLabels;
+        this.timeLabels = timeLabels;
+    }
+
+    /** "5 min ago" goes stale; DiffUtil skips unchanged rows, so their times are refreshed here. */
+    public void refreshTimes() {
+        notifyItemRangeChanged(0, getItemCount(), PAYLOAD_TIME);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull Holder holder, int position, @NonNull List<Object> payloads) {
+        if (!payloads.isEmpty() && payloads.stream().allMatch(p -> p == PAYLOAD_TIME)) {
+            bindTime(holder.binding, getItem(position));
+        } else {
+            super.onBindViewHolder(holder, position, payloads);
+        }
     }
 
     @NonNull
@@ -43,10 +67,16 @@ public class AlertsAdapter extends ListAdapter<AlertDto, AlertsAdapter.Holder> {
         b.severity.setBackgroundTintList(ColorStateList.valueOf(
                 ContextCompat.getColor(context, AlertSeverityStyle.color(a.getSeverity()))));
         b.severity.setTextColor(ContextCompat.getColor(context, AlertSeverityStyle.textColor(a.getSeverity())));
-        String time = PakistanTime.format(a.getCreatedAt(), PakistanTime.DATE_TIME, Locale.getDefault());
-        b.time.setText(time == null ? "" : time);
+        bindTime(b, a);
         b.title.setText(a.getTitle());
         b.message.setText(a.getMessage());
+    }
+
+    private void bindTime(@NonNull ItemAlertBinding b, @NonNull AlertDto a) {
+        Locale locale = Locale.getDefault();
+        String ago = RelativeTime.format(a.getCreatedAt(), Instant.now(), timeLabels, locale);
+        b.time.setText(ago == null ? "" : ago);
+        b.time.setContentDescription(PakistanTime.format(a.getCreatedAt(), PakistanTime.DATE_TIME, locale));
     }
 
     static final class Holder extends RecyclerView.ViewHolder {
