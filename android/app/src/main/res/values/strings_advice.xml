@@ -88,4 +88,23 @@
     <string name="alerts_mark_failed">Could not mark the alert as read</string>
     <string name="alerts_mark_all_failed">Could not mark all alerts as read</string>
     <string name="alerts_state_unread">Unread</string>
+
+    <!-- Notifications about alerts (notify package) -->
+    <string name="notif_channel_alerts">EcoPulse alerts</string>
+    <string name="notif_channel_alerts_description">Information about air and water near your home station</string>
+    <string name="notif_channel_urgent">EcoPulse urgent alerts</string>
+    <string name="notif_channel_urgent_description">Warnings and critical alerts about air and water</string>
+    <plurals name="notif_group_title">
+        <item quantity="one">%d new environmental alert</item>
+        <item quantity="other">%d new environmental alerts</item>
+    </plurals>
+    <string name="notif_permission_title">Get alert notifications?</string>
+    <string name="notif_permission_message">EcoPulse can notify you when an air or water alert arrives for your home station.</string>
+    <string name="notif_permission_allow">Allow</string>
+    <string name="notif_permission_later">Not now</string>
+    <string name="notif_permission_denied">Notifications stay off. You can turn them on in Settings.</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_notifications_help">Checks for new alerts about every 15 minutes, and when you open the app. It is not instant.</string>
+    <string name="settings_notifications_blocked">Notifications are blocked for EcoPulse in your phone settings, so no alerts will appear.</string>
+    <string name="settings_notifications_open_system">Open system settings</string>
 </resources>

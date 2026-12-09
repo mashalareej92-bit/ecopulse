@@ -1,16 +1,22 @@
 package com.ecopulse.app.ui.home;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -24,6 +30,9 @@ import com.ecopulse.app.network.AppError;
 import com.ecopulse.app.network.ErrorParser;
 import com.ecopulse.app.network.dto.UnreadCountDto;
 import com.ecopulse.app.network.dto.UserDto;
+import com.ecopulse.app.notify.AlertWork;
+import com.ecopulse.app.notify.NotificationPrefs;
+import com.ecopulse.app.notify.NotificationRules;
 import com.ecopulse.app.ui.air.AirActivity;
 import com.ecopulse.app.ui.alerts.AlertBadge;
 import com.ecopulse.app.ui.alerts.AlertsActivity;
@@ -33,6 +42,7 @@ import com.ecopulse.app.ui.rainwater.RainwaterActivity;
 import com.ecopulse.app.ui.reports.ReportsActivity;
 import com.ecopulse.app.ui.settings.SettingsActivity;
 import com.ecopulse.app.ui.water.WaterActivity;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
 /** Home screen: greeting from GET /users/me and the feature cards; the Alerts card shows the unread count. */
@@ -41,6 +51,16 @@ public class MainActivity extends AppCompatActivity {
     private ActivityMainBinding binding;
     private HomeViewModel viewModel;
     private Snackbar errorSnackbar;
+    private NotificationPrefs notificationPrefs;
+    private boolean askingNotifications;
+
+    private final ActivityResultLauncher<String> notificationPermission = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), granted -> {
+                askingNotifications = false;
+                if (!granted) {
+                    Snackbar.make(binding.main, R.string.notif_permission_denied, Snackbar.LENGTH_LONG).show();
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -81,6 +101,7 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(new Intent(this, AlertsActivity.class)));
 
         binding.stationHint.setOnClickListener(v -> openSettings());
+        notificationPrefs = new NotificationPrefs(this);
 
         viewModel = new ViewModelProvider(this).get(HomeViewModel.class);
         viewModel.getUser().observe(this, this::render);
@@ -93,6 +114,42 @@ public class MainActivity extends AppCompatActivity {
         // Refreshed every time Home comes back: alerts arrive while it is not visible, and Settings may
         // have changed the profile.
         viewModel.onHomeShown();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // So a new alert shows up without waiting for the 15-minute job; at most once a minute.
+        AlertWork.checkNowIfDue(this);
+    }
+
+    /**
+     * Android 13+: once the user has a home station (alerts only exist for one), one line of why, then the
+     * system question. Asked once; a refusal is not repeated, Settings explains how to change it.
+     */
+    private void maybeAskForNotifications(UserDto user) {
+        boolean granted = Build.VERSION.SDK_INT < NotificationRules.RUNTIME_PERMISSION_SDK
+                || ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                == PackageManager.PERMISSION_GRANTED;
+        if (askingNotifications || user == null || !NotificationRules.shouldAskPermission(Build.VERSION.SDK_INT,
+                granted, notificationPrefs.wasPermissionAsked(), notificationPrefs.isEnabled(),
+                user.getHomeStation() != null)) {
+            return;
+        }
+        askingNotifications = true;
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.notif_permission_title)
+                .setMessage(R.string.notif_permission_message)
+                .setCancelable(false)
+                .setPositiveButton(R.string.notif_permission_allow, (dialog, which) -> {
+                    notificationPrefs.setPermissionAsked();
+                    notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
+                })
+                .setNegativeButton(R.string.notif_permission_later, (dialog, which) -> {
+                    notificationPrefs.setPermissionAsked();
+                    askingNotifications = false;
+                })
+                .show();
     }
 
     @Override
@@ -138,6 +195,7 @@ public class MainActivity extends AppCompatActivity {
                 dismissError();
                 showGreeting(state.getData());
                 showStationHint(state);
+                maybeAskForNotifications(state.getData());
                 break;
             case ERROR:
                 showError(state.getError());

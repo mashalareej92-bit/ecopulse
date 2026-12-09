@@ -123,6 +123,25 @@ Windows Firewall is dropping the emulator's traffic. Workaround that needs no fi
 2. In android/local.properties set: `api.baseUrl=http://localhost:8080/api/v1/`
 3. Rebuild and run the app.
 
+### Alert notifications (polling, not push)
+
+The app can show a notification when a new air or water alert arrives for your home station. This is **local
+polling**, not instant push: there is no Firebase and no server-side sending.
+
+- A background job (Android WorkManager) asks the API for unread alerts about **every 15 minutes**, when the phone
+  has a network connection. Android decides the exact time and may delay it, especially in battery saver.
+- The app also checks once when you **open it** (at most once a minute), so a demo does not need a 15-minute wait.
+- Which alerts count as new is decided by alert id, against the last one notified. The first check after
+  installing only records where things stand, so old alerts are not announced.
+- More than three new alerts at once become one "N new environmental alerts" notification.
+- Android 13 and later ask for permission: once, after you set a home station. If you say no, Settings explains how
+  to change it. The Notifications switch in Settings turns the checks off completely. It is stored on the phone only.
+- Warning and critical alerts use the high-importance channel "EcoPulse urgent alerts"; information alerts use
+  "EcoPulse alerts". Both can be tuned in the phone's notification settings.
+
+Because air alerts follow the hourly Open-Meteo data (see "Air data"), a live air alert can reach the phone more than
+an hour after it started, plus up to 15 minutes of polling.
+
 ## Repository layout
 
 ```
