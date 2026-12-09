@@ -32,6 +32,7 @@ public class PlantationActivity extends AppCompatActivity {
     private ActivityPlantationBinding binding;
     private PlantationViewModel viewModel;
     private SpeciesAdapter adapter;
+    private String[] rainTips;
     private List<RegionDto> regions = Collections.emptyList();
 
     @Override
@@ -50,6 +51,7 @@ public class PlantationActivity extends AppCompatActivity {
                 species -> startActivity(SpeciesActivity.intent(this, species)));
         binding.list.setLayoutManager(new LinearLayoutManager(this));
         binding.list.setAdapter(adapter);
+        rainTips = getResources().getStringArray(RainTip.TIPS_ARRAY);
 
         viewModel = new ViewModelProvider(this).get(PlantationViewModel.class);
         binding.retry.setOnClickListener(v -> viewModel.retry());
@@ -84,6 +86,11 @@ public class PlantationActivity extends AppCompatActivity {
         boolean list = state.view == PlantationScreenState.View.LIST;
         boolean empty = state.view == PlantationScreenState.View.EMPTY;
         binding.advice.setVisibility(list || empty ? View.VISIBLE : View.GONE);
+        // Only with the advice, and only when P2 sent a rain outlook.
+        String rainTip = (list || empty) && state.data != null
+                ? RainTip.of(state.data.getRainOutlook(), rainTips) : null;
+        binding.rainTipCard.setVisibility(rainTip == null ? View.GONE : View.VISIBLE);
+        binding.rainTip.setText(rainTip);
         binding.emptyView.setVisibility(empty ? View.VISIBLE : View.GONE);
         binding.list.setVisibility(list ? View.VISIBLE : View.GONE);
 

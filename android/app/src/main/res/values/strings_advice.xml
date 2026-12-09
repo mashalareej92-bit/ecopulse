@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Plain-language advice shown in the advice card on the Air and Water screens (AirAdvice, WaterAdvice).
+    Each array is: item 1 = headline, the remaining items = short tips (2 or 3).
+    Array names are "advice_air_" / "advice_water_" + the API value in lower case; AirCategoryStyle and
+    WaterLevelStyle list them in API order, and AdviceTextTest checks both the names and the content.
+    Calm, non-alarmist wording. No apostrophes, so nothing needs escaping.
+    advice_rain_outlook is different: one tip per rain level for the Plantation screen (RainTip).
+    The Alerts entries at the end are list text, not advice: alerts_empty_history (its apostrophe is escaped)
+    and alert_relative_time (RelativeTime).
+-->
+<resources>
+    <string name="advice_disclaimer">General guidance only, not medical advice.</string>
+
+    <!-- ===== Air: one array per category, AirCategoryStyle.CATEGORIES order ===== -->
+    <string-array name="advice_air_good">
+        <item>Air quality is good.</item>
+        <item>Enjoy outdoor activities as usual.</item>
+        <item>A good time to open windows and let fresh air in.</item>
+    </string-array>
+    <string-array name="advice_air_moderate">
+        <item>Air quality is acceptable for most people.</item>
+        <item>Most people can carry on outdoors as usual.</item>
+        <item>If you are unusually sensitive to air pollution, limit long or heavy outdoor exertion.</item>
+    </string-array>
+    <string-array name="advice_air_unhealthy_sensitive">
+        <item>Sensitive groups should take it easy outdoors.</item>
+        <item>Children, older adults and people with asthma or heart conditions should reduce outdoor activity.</item>
+        <item>Choose lighter activities and take breaks if you are outside.</item>
+        <item>Most other people can carry on as usual.</item>
+    </string-array>
+    <string-array name="advice_air_unhealthy">
+        <item>Everyone should cut down on long outdoor exertion.</item>
+        <item>Limit prolonged or heavy activity outdoors.</item>
+        <item>Consider wearing a mask when you are outdoors.</item>
+        <item>Sensitive groups should stay indoors where possible.</item>
+    </string-array>
+    <string-array name="advice_air_very_unhealthy">
+        <item>Stay indoors where you can.</item>
+        <item>Keep windows and doors closed.</item>
+        <item>Avoid outdoor exercise.</item>
+        <item>If you must go out, wear a well-fitted mask such as an N95.</item>
+    </string-array>
+    <string-array name="advice_air_hazardous">
+        <item>Stay indoors with windows closed.</item>
+        <item>Avoid all outdoor exercise and activity.</item>
+        <item>Keep windows and doors closed until the air improves.</item>
+        <item>If you must go out, wear a well-fitted mask such as an N95 and keep the trip short.</item>
+    </string-array>
+
+    <!-- ===== Water: one array per status, WaterLevelStyle.LEVELS order ===== -->
+    <string-array name="advice_water_normal">
+        <item>The measured values are within the normal range.</item>
+        <item>No extra treatment is suggested based on these values.</item>
+        <item>Keep storage tanks and containers clean and covered.</item>
+        <item>Check again if the water looks, smells or tastes different.</item>
+    </string-array>
+    <string-array name="advice_water_caution">
+        <item>Some values are outside the usual range.</item>
+        <item>Consider boiling or filtering the water before drinking.</item>
+        <item>Check the reading again later.</item>
+    </string-array>
+    <string-array name="advice_water_needs_further_testing">
+        <item>Do not drink this water untreated.</item>
+        <item>Use boiled, filtered or bottled water for drinking and cooking.</item>
+        <item>Have the water tested by an accredited laboratory.</item>
+    </string-array>
+
+    <!-- ===== Plantation rain tip: one item per rainOutlook.level, RainTip.LEVELS order (WET, MODERATE, DRY) ===== -->
+    <string-array name="advice_rain_outlook">
+        <item>Rain is expected this week: a good time to plant, the soil will stay moist.</item>
+        <item>Some rain is expected this week: water new saplings if the soil dries out.</item>
+        <item>Little rain is expected this week: water new saplings regularly.</item>
+    </string-array>
+
+    <!-- ===== Alerts screen ===== -->
+    <string name="alerts_empty_history">No alerts yet. You\'ll see them here when air or water conditions change.</string>
+    <!-- An alert's age, RelativeTime order: just now, minutes, hours, yesterday. Older ones show a date. -->
+    <string-array name="alert_relative_time">
+        <item>Just now</item>
+        <item>%1$d min ago</item>
+        <item>%1$d h ago</item>
+        <item>Yesterday</item>
+    </string-array>
+</resources>

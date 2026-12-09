@@ -20,6 +20,7 @@ import com.ecopulse.app.databinding.ActivityWaterBinding;
 import com.ecopulse.app.databinding.ItemWaterFlagBinding;
 import com.ecopulse.app.network.dto.StationDto;
 import com.ecopulse.app.network.dto.WaterReadingDto;
+import com.ecopulse.app.ui.common.AdviceCard;
 import com.ecopulse.app.ui.common.LineChartView;
 import com.ecopulse.app.ui.common.PakistanTime;
 import com.ecopulse.app.ui.common.ReadingFormat;
@@ -45,6 +46,7 @@ public class WaterActivity extends AppCompatActivity {
     private StationPicker picker;
     private String[] levelLabels;
     private String[] parameterLabels;
+    private String[][] adviceText;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -59,6 +61,7 @@ public class WaterActivity extends AppCompatActivity {
         applyInsets();
         levelLabels = getResources().getStringArray(R.array.water_level_labels);
         parameterLabels = getResources().getStringArray(R.array.water_parameter_labels);
+        adviceText = AdviceCard.load(getResources(), WaterLevelStyle.ADVICE_ARRAYS);
 
         viewModel = new ViewModelProvider(this).get(WaterViewModel.class);
         picker = new StationPicker(binding.station, id -> viewModel.selectStation(id));
@@ -97,6 +100,9 @@ public class WaterActivity extends AppCompatActivity {
         if (state.main == ReadingsScreenState.Main.READING && latest != null && latest.getData() != null) {
             showLatest(latest.getData());
         }
+        // No card without a reading, or for a status the app does not know.
+        WaterReadingDto shown = state.main == ReadingsScreenState.Main.READING && latest != null ? latest.getData() : null;
+        AdviceCard.show(binding.adviceCard, shown == null ? null : WaterAdvice.of(shown.getStatus(), adviceText));
 
         binding.historyCard.setVisibility(state.history == ReadingsScreenState.History.HIDDEN ? View.GONE : View.VISIBLE);
         binding.historyProgress.setVisibility(

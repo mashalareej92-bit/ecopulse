@@ -202,6 +202,11 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- ===== Plain-language advice (hidden when there is no reading) ===== -->
+            <include
+                android:id="@+id/adviceCard"
+                layout="@layout/card_advice" />
+
             <!-- ===== 24 h history ===== -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/historyCard"

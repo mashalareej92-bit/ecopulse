@@ -27,6 +27,11 @@ public final class AirCategoryStyle {
     private static final int[] TEXT_COLORS = {
             R.color.black, R.color.black, R.color.black, R.color.white, R.color.white, R.color.white};
 
+    /** Advice text per category (res/values/strings_advice.xml), CATEGORIES order. Used with AirAdvice. */
+    public static final int[] ADVICE_ARRAYS = {
+            R.array.advice_air_good, R.array.advice_air_moderate, R.array.advice_air_unhealthy_sensitive,
+            R.array.advice_air_unhealthy, R.array.advice_air_very_unhealthy, R.array.advice_air_hazardous};
+
     private AirCategoryStyle() { }
 
     /** Position in CATEGORIES, or -1 for null or an unknown value. */

@@ -27,6 +27,10 @@ public final class WaterLevelStyle {
     private static final int[] COLORS = {R.color.water_normal, R.color.water_caution, R.color.water_needs_testing};
     private static final int[] TEXT_COLORS = {R.color.white, R.color.black, R.color.white};
 
+    /** Advice text per status (res/values/strings_advice.xml), LEVELS order. Used with WaterAdvice. */
+    public static final int[] ADVICE_ARRAYS = {
+            R.array.advice_water_normal, R.array.advice_water_caution, R.array.advice_water_needs_further_testing};
+
     private WaterLevelStyle() { }
 
     public static int levelIndex(@Nullable String level) {
