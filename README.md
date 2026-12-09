@@ -11,10 +11,11 @@ for both apps.
 
 | Tool | Version |
 |---|---|
-| JDK | 21 or newer, up to 25 |
+| JDK | 21 or newer, up to 25 (the backend is built for Java 21) |
 | Maven | 3.9+ (or use the one bundled with your IDE) |
 | MySQL | 8.4 |
-| Android Studio | Recent stable release (includes the Android SDK and Gradle) |
+| Android Studio | Recent stable release (includes the Android SDK, Gradle and its own JDK, the "jbr") |
+| Internet | Needed for live air data, the rain forecast, and map tiles. Everything else works offline |
 
 ## Backend setup
 
@@ -32,15 +33,24 @@ FLUSH PRIVILEGES;
 You don't need to create any tables. Flyway creates and seeds them from
 `backend/src/main/resources/db/migration` the first time the app starts.
 
-### 2. Add your local password
+### 2. Add your local settings (`application-local.yml`)
 
 Copy `backend/src/main/resources/application-local.yml.example` to `application-local.yml` in the
-same folder. Its only setting is the database password:
+same folder. It must contain the database password you chose in step 1:
 
 ```yaml
 spring:
   datasource:
     password: choose-a-password
+```
+
+Optionally, say where pollution-report photos are kept. The default is `uploads/photos` inside `backend/`
+(created on start-up, git-ignored). To put them elsewhere, add to the same file:
+
+```yaml
+ecopulse:
+  photos:
+    dir: C:/ecopulse-photos
 ```
 
 `application-local.yml` is git-ignored. Never commit it.
@@ -50,12 +60,15 @@ spring:
 Run `com.ecopulse.EcoPulseApplication` from your IDE, or from `backend/`:
 
 ```bash
-mvn spring-boot:run
+mvn spring-boot:run "-Dspring-boot.run.profiles=local"
 ```
 
-The API listens on `http://localhost:8080/api/v1`, and Swagger UI is at
-`http://localhost:8080/swagger-ui.html`. Run the tests with `mvn test`. They use an in-memory
-H2 database, so MySQL is not needed for them.
+The `local` profile is what loads `application-local.yml`. It is already the default in `application.yml`, so
+plain `mvn spring-boot:run` does the same; the flag only makes it explicit. (The quotes matter in PowerShell.)
+
+The API listens on port 8080 on all network interfaces: `http://localhost:8080/api/v1`. Swagger UI is at
+`http://localhost:8080/swagger-ui.html`. On the first start Flyway creates the tables and seeds the five stations and the
+tree species, and the backend writes 24 hours of simulated water history so the charts have data.
 
 ### Air data: live or simulated
 
@@ -75,27 +88,63 @@ Settings (in `application.yml`):
 | `ecopulse.air.poll-interval` | `30m` | live mode; shorter values are raised to 30 minutes |
 | `ecopulse.air.base-url` | `https://air-quality-api.open-meteo.com` | API address |
 
-To run offline or for a demo with frequent readings, without editing any file:
+To run offline or for a demo with frequent readings (a new simulated reading every 2 minutes), without editing any file:
 
 ```bash
-mvn spring-boot:run -Dspring-boot.run.arguments=--ecopulse.air.source=simulated
+mvn spring-boot:run "-Dspring-boot.run.arguments=--ecopulse.air.source=simulated"
 ```
+
+Or set it once in `application-local.yml`:
+
+```yaml
+ecopulse:
+  air:
+    source: simulated
+```
+
+Any other value than `live` or `simulated` stops the backend at start-up with a clear message. To switch off all
+background readings (air and water), set `ecopulse.simulator.enabled` to `false`; this is what the tests do.
 
 ## Android setup
 
-1. Open the `android/` folder in Android Studio.
-2. Set the backend address in `android/local.properties` (git-ignored, created by Android Studio):
+1. Open the `android/` folder in Android Studio. It creates `android/local.properties` (git-ignored) with `sdk.dir`,
+   the path of your Android SDK. If you build from the command line without Android Studio, add it yourself:
 
    ```properties
-   # Emulator: 10.0.2.2 is the emulator's alias for your laptop's localhost
+   # Windows: backslashes are doubled and the colon is escaped
+   sdk.dir=C\:\\Users\\you\\AppData\\Local\\Android\\Sdk
+   ```
+2. Set the backend address in the same file. Which value depends on how the app reaches your laptop:
+
+   ```properties
+   # Emulator: 10.0.2.2 is the emulator's alias for your laptop's localhost (this is the default)
    api.baseUrl=http://10.0.2.2:8080/api/v1/
 
-   # Real phone on the same Wi-Fi: use your laptop's IP address instead
+   # Real phone on USB: forward the port first (see "Emulator cannot reach the backend" below),
+   # then use the phone's own localhost
+   # api.baseUrl=http://127.0.0.1:8080/api/v1/
+
+   # Real phone on the same Wi-Fi: your laptop's IP address (allow port 8080 in Windows Firewall)
    # api.baseUrl=http://192.168.1.20:8080/api/v1/
    ```
 
    If you leave it out, the emulator address is used. The trailing `/` is required by Retrofit.
+   Rebuild after changing it.
 3. Run the `app` configuration. Plain `http` is allowed only in debug builds.
+
+### Gradle needs the right Java on Windows (JAVA_HOME)
+
+Android Studio uses its own JDK, so builds from the IDE just work. From a terminal, Gradle uses whatever `JAVA_HOME`
+points at, and a wrong or old JDK (for example Java 8) fails with a confusing "unsupported class file" or "Java version"
+error. Point `JAVA_HOME` at Android Studio's bundled JDK for that terminal:
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"     # use your own install folder
+```
+
+(In Git Bash: `export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"`.) To make it permanent for Gradle only,
+add `org.gradle.java.home=C:/Program Files/Android/Android Studio/jbr` to `%USERPROFILE%\.gradle\gradle.properties`,
+not to the project's `gradle.properties`.
 
 ### Map tiles (CARTO key, optional)
 
@@ -109,18 +158,19 @@ CARTO requires a free API key:
    carto.apiKey=your-key-here
    ```
 
-Without a key the app still builds and works: the map falls back to plain OpenStreetMap tiles, which label
-many places in Urdu and look softer. `local.properties` is git-ignored; never put the key in a committed file.
+Without a key (`carto.apiKey` empty or missing) the app still builds and works: the map falls back to plain
+OpenStreetMap tiles, which label many places in Urdu and look softer. `local.properties` is git-ignored; never put the key in a committed file.
 The CARTO usage terms are in [docs/api-contract.md](docs/api-contract.md), under "Map tiles".
 
-### Emulator cannot reach the backend (timeout)
+### Emulator cannot reach the backend (timeout), and using a phone over USB
 
 If the app shows "Cannot reach the server" and Logcat shows a 10 s SocketTimeoutException to 10.0.2.2,
-Windows Firewall is dropping the emulator's traffic. Workaround that needs no firewall change:
+Windows Firewall is dropping the emulator's traffic. Workaround that needs no firewall change. It is also the way to
+use a real phone over a USB cable:
 
-1. Start the backend, then run once per emulator start:
+1. Start the backend, then run once per emulator start or cable connection:
    `adb reverse tcp:8080 tcp:8080`   (adb is in <Android SDK>\platform-tools)
-2. In android/local.properties set: `api.baseUrl=http://localhost:8080/api/v1/`
+2. In android/local.properties set: `api.baseUrl=http://127.0.0.1:8080/api/v1/` (`localhost` works too)
 3. Rebuild and run the app.
 
 ### Alert notifications (polling, not push)
@@ -141,6 +191,39 @@ polling**, not instant push: there is no Firebase and no server-side sending.
 
 Because air alerts follow the hourly Open-Meteo data (see "Air data"), a live air alert can reach the phone more than
 an hour after it started, plus up to 15 minutes of polling.
+
+## Running the tests
+
+Backend (from `backend/`; uses an in-memory H2 database, so MySQL is not needed):
+
+```bash
+mvn test
+```
+
+Android (from `android/`, with `JAVA_HOME` set as above; these are plain JVM unit tests, no emulator needed):
+
+```powershell
+.\gradlew.bat testDebugUnitTest
+```
+
+The Android build and tests do not need the backend to be running. Reports are written to
+`backend/target/surefire-reports` and `android/app/build/reports/tests`. The migrations are not applied by the
+normal backend tests (they build the schema from the entities); a dedicated test runs the real migration files on H2.
+The first real MySQL start is where a new migration is applied to your database.
+
+## Data sources
+
+| Data | Where it comes from |
+|---|---|
+| Air quality | **Live** by default: [Open-Meteo](https://open-meteo.com/en/docs/air-quality-api) CAMS model, CC BY 4.0. These are modelled values for the area around each station, not readings from a sensor at the station. If Open-Meteo fails, or `ecopulse.air.source=simulated`, readings are simulated and say `SIMULATED` |
+| Water quality | **Simulated by design.** There is no public real-time source for drinking-water quality, so values are generated by a simulator, with an occasional Caution event so alerts can be shown. The app always labels them simulated and shows a "not a lab test" disclaimer |
+| Rain forecast | Open-Meteo forecast, used by the rainwater calculator and the planting advice |
+| Pollution reports | **User-generated.** Written (with an optional photo) by people using the app; the 30 demo reports in migration V4 are made-up demo data |
+| Map | CARTO Voyager tiles with a key, otherwise OpenStreetMap tiles; both © OpenStreetMap contributors |
+
+Licence and attribution details are in [docs/api-contract.md](docs/api-contract.md), under "Data sources, attribution and
+licences". The classification rules, simulator behaviour and the assumptions behind the tank size and planting advice are
+in [docs/thresholds.md](docs/thresholds.md).
 
 ## How planting advice is calculated
 
@@ -169,8 +252,9 @@ What this is and is not:
 EcoPulse/
 ├── android/     Android app (Java, Retrofit, osmdroid)
 ├── backend/     Spring Boot REST API (Java, JPA, Flyway, MySQL)
-├── docs/        API contract, ERD, UML, test documentation
-└── postman/     Postman collection and environment
+├── docs/        API contract (api-contract.md), thresholds and assumptions (thresholds.md); erd/ and tests/ are empty so far
+└── postman/     Postman collection and environment (its Login and Register requests are left over from an earlier
+                 plan; there is no login, so they do not work)
 ```
 
 ## Branch rules
