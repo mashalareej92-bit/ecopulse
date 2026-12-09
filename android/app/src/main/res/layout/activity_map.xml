@@ -12,20 +12,16 @@
 
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/appBar"
+        style="@style/Widget.Ds.AppBar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/eco_primary">
+        android:layout_height="wrap_content">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
+            style="@style/Widget.Ds.Toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="@color/eco_primary"
-            app:navigationContentDescription="@string/action_back"
-            app:navigationIcon="@drawable/ic_arrow_back"
-            app:navigationIconTint="@color/eco_on_primary"
-            app:title="@string/map_title"
-            app:titleTextColor="@color/eco_on_primary" />
+            app:title="@string/map_title" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <FrameLayout
@@ -264,7 +260,7 @@
             android:layout_marginBottom="28dp"
             android:contentDescription="@string/map_my_location"
             app:fabSize="mini"
-            app:srcCompat="@drawable/ic_my_location" />
+            app:srcCompat="@drawable/ic_ds_location" />
 
         <!-- Required by the tile licences; MapActivity sets the text to match the tile source. -->
         <TextView

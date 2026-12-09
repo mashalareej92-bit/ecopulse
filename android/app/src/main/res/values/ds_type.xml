@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Type scale: one family, hierarchy by weight. Display 56 / Headline 24 / Title 18 / Subtitle 15 /
+     Body 15 and 14 / Caption 12.5 / Overline 11. -->
+<resources>
+    <!-- Not a Material3 parent: those fix a line height, which crushed two-line headlines and large figures. -->
+    <style name="TextAppearance.Ds" parent="TextAppearance.AppCompat">
+        <item name="fontFamily">@font/ds_sans</item>
+        <item name="android:fontFamily">@font/ds_sans</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <!-- Big readings: tabular figures so a counting number does not jitter. -->
+    <style name="TextAppearance.Ds.Display">
+        <item name="fontFamily">@font/jakarta_extrabold</item>
+        <item name="android:fontFamily">@font/jakarta_extrabold</item>
+        <item name="android:textSize">56sp</item>
+        <item name="android:textColor">@color/ds_ink</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="TextAppearance.Ds.Headline">
+        <item name="fontFamily">@font/jakarta_extrabold</item>
+        <item name="android:fontFamily">@font/jakarta_extrabold</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:textColor">@color/ds_ink</item>
+    </style>
+
+    <style name="TextAppearance.Ds.Title">
+        <item name="fontFamily">@font/jakarta_bold</item>
+        <item name="android:fontFamily">@font/jakarta_bold</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textColor">@color/ds_ink</item>
+    </style>
+
+    <style name="TextAppearance.Ds.Subtitle">
+        <item name="fontFamily">@font/jakarta_medium</item>
+        <item name="android:fontFamily">@font/jakarta_medium</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/ds_ink</item>
+    </style>
+
+    <style name="TextAppearance.Ds.BodyLarge">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/ds_ink</item>
+        <item name="android:lineSpacingMultiplier">1.15</item>
+    </style>
+
+    <style name="TextAppearance.Ds.Body">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/ds_ink</item>
+        <item name="android:lineSpacingMultiplier">1.15</item>
+    </style>
+
+    <style name="TextAppearance.Ds.Caption">
+        <item name="android:textSize">12.5sp</item>
+        <item name="android:textColor">@color/ds_ink_soft</item>
+    </style>
+
+    <style name="TextAppearance.Ds.Overline">
+        <item name="fontFamily">@font/jakarta_bold</item>
+        <item name="android:fontFamily">@font/jakarta_bold</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.12</item>
+        <item name="android:textColor">@color/ds_ink_soft</item>
+    </style>
+
+    <style name="TextAppearance.Ds.Label">
+        <item name="fontFamily">@font/jakarta_medium</item>
+        <item name="android:fontFamily">@font/jakarta_medium</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/ds_ink</item>
+    </style>
+
+    <style name="TextAppearance.Ds.LabelSmall" parent="TextAppearance.Ds.Label">
+        <item name="android:textSize">11sp</item>
+    </style>
+
+    <style name="TextAppearance.Ds.Button">
+        <item name="fontFamily">@font/jakarta_bold</item>
+        <item name="android:fontFamily">@font/jakarta_bold</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+</resources>

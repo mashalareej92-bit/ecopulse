@@ -31,6 +31,9 @@ import java.util.Locale;
 /** Air quality (Q1/Q2): pick a station, see its latest PM2.5/PM10 with category and advice, and 24 h chart. */
 public class AirActivity extends AppCompatActivity {
 
+    /** Optional: the station to open on (Home passes the home station). */
+    public static final String EXTRA_STATION_ID = "com.ecopulse.app.extra.STATION_ID";
+
     private ActivityAirBinding binding;
     private AirViewModel viewModel;
     private StationPicker picker;
@@ -56,6 +59,8 @@ public class AirActivity extends AppCompatActivity {
         viewModel.getStations().observe(this, s -> render());
         viewModel.getLatest().observe(this, s -> render());
         viewModel.getHistory().observe(this, s -> render());
+        long station = getIntent().getLongExtra(EXTRA_STATION_ID, -1);
+        if (savedInstanceState == null && station >= 0) viewModel.selectStation(station);
         viewModel.start();
     }
 

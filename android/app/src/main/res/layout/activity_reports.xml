@@ -11,20 +11,16 @@
 
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/appBar"
+        style="@style/Widget.Ds.AppBar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/eco_primary">
+        android:layout_height="wrap_content">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
+            style="@style/Widget.Ds.Toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="@color/eco_primary"
-            app:navigationContentDescription="@string/action_back"
-            app:navigationIcon="@drawable/ic_arrow_back"
-            app:navigationIconTint="@color/eco_on_primary"
-            app:title="@string/reports_title"
-            app:titleTextColor="@color/eco_on_primary" />
+            app:title="@string/reports_title" />
 
         <!-- Thin bar while an existing list is being refreshed. -->
         <com.google.android.material.progressindicator.LinearProgressIndicator
@@ -35,7 +31,7 @@
             android:indeterminate="true"
             android:visibility="gone"
             app:indicatorColor="@color/eco_primary_container"
-            app:trackColor="@color/eco_primary" />
+            app:trackColor="@color/ds_ink" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <FrameLayout

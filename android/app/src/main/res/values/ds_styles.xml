@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- ===== App theme: light only, so a system dark mode cannot break contrast. ===== -->
+    <style name="Theme.Ds" parent="Theme.Material3.Light.NoActionBar">
+        <item name="android:forceDarkAllowed" tools:targetApi="29">false</item>
+        <item name="colorPrimary">@color/ds_tide</item>
+        <item name="colorOnPrimary">@color/ds_surface</item>
+        <item name="colorPrimaryContainer">@color/ds_lichen</item>
+        <item name="colorOnPrimaryContainer">@color/ds_ink</item>
+        <item name="colorSecondary">@color/ds_tide_deep</item>
+        <item name="colorOnSecondary">@color/ds_surface</item>
+        <item name="colorSecondaryContainer">@color/ds_lichen</item>
+        <item name="colorOnSecondaryContainer">@color/ds_ink</item>
+        <item name="colorTertiary">@color/ds_tide</item>
+        <item name="colorOnTertiary">@color/ds_surface</item>
+        <item name="android:colorBackground">@color/ds_paper</item>
+        <item name="colorOnBackground">@color/ds_ink</item>
+        <item name="colorSurface">@color/ds_surface</item>
+        <item name="colorOnSurface">@color/ds_ink</item>
+        <item name="colorSurfaceVariant">@color/ds_surface_sunken</item>
+        <item name="colorOnSurfaceVariant">@color/ds_ink_soft</item>
+        <item name="colorSurfaceContainer">@color/ds_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/ds_surface</item>
+        <item name="colorSurfaceContainerHighest">@color/ds_surface_sunken</item>
+        <item name="colorOutline">@color/ds_outline</item>
+        <item name="colorOutlineVariant">@color/ds_hairline</item>
+        <item name="colorError">@color/ds_error</item>
+        <item name="colorOnError">@color/ds_surface</item>
+        <item name="elevationOverlayEnabled">false</item>
+
+        <item name="android:windowBackground">@color/ds_paper</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@style/Animation.Ds.Activity</item>
+
+        <!-- No theme-wide fontFamily: it would override the weight set by every text style below. -->
+        <item name="android:textAppearanceListItemSmall">@style/TextAppearance.Ds.BodyLarge</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.Ds.Headline</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.Ds.Title</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.Ds.Title</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.Ds.Subtitle</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.Ds.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.Ds.Body</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.Ds.Caption</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.Ds.Label</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.Ds.Label</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.Ds.LabelSmall</item>
+
+        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.Ds.Surface</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.Ds.Surface</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.Ds.Surface</item>
+
+        <item name="materialButtonStyle">@style/Widget.Ds.Button</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.Ds.Button.Secondary</item>
+        <item name="borderlessButtonStyle">@style/Widget.Ds.Button.Text</item>
+        <item name="textInputStyle">@style/Widget.Ds.TextInput</item>
+        <item name="materialCardViewStyle">@style/Widget.Ds.Card</item>
+    </style>
+
+    <style name="ShapeAppearance.Ds.Surface" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/ds_radius</item>
+    </style>
+
+    <style name="ShapeAppearance.Ds.Pill" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <!-- ===== Top app bar: ink, back arrow, title, no shadow. ===== -->
+    <style name="Widget.Ds.AppBar" parent="Widget.Material3.AppBarLayout">
+        <item name="android:background">@color/ds_ink</item>
+        <item name="elevation">0dp</item>
+        <item name="liftOnScroll">false</item>
+    </style>
+
+    <style name="Widget.Ds.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="android:background">@color/ds_ink</item>
+        <item name="titleTextAppearance">@style/TextAppearance.Ds.Title</item>
+        <item name="titleTextColor">@color/ds_surface</item>
+        <item name="navigationIcon">@drawable/ic_ds_back</item>
+        <item name="navigationIconTint">@color/ds_surface</item>
+        <item name="navigationContentDescription">@string/action_back</item>
+    </style>
+
+    <!-- ===== Buttons: pill; primary filled, secondary outlined, text. ===== -->
+    <style name="Widget.Ds.Button" parent="Widget.Material3.Button">
+        <item name="android:textAppearance">@style/TextAppearance.Ds.Button</item>
+        <item name="android:minHeight">@dimen/ds_touch</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Ds.Pill</item>
+    </style>
+
+    <style name="Widget.Ds.Button.Secondary" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:textAppearance">@style/TextAppearance.Ds.Button</item>
+        <item name="android:minHeight">@dimen/ds_touch</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Ds.Pill</item>
+        <item name="strokeColor">@color/ds_outline</item>
+    </style>
+
+    <style name="Widget.Ds.Button.Text" parent="Widget.Material3.Button.TextButton">
+        <item name="android:textAppearance">@style/TextAppearance.Ds.Button</item>
+        <item name="android:minHeight">@dimen/ds_touch</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Ds.Pill</item>
+    </style>
+
+    <!-- ===== Inputs: outlined, 12dp, error colour from the theme. ===== -->
+    <style name="Widget.Ds.TextInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="shapeAppearance">@style/ShapeAppearance.Ds.Surface</item>
+        <item name="errorIconDrawable">@null</item>
+        <item name="suffixTextAppearance">@style/TextAppearance.Ds.Caption</item>
+    </style>
+
+    <!-- The station and region pickers, with the same corners as other inputs. -->
+    <style name="Widget.Ds.TextInput.Dropdown" parent="Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
+        <item name="shapeAppearance">@style/ShapeAppearance.Ds.Surface</item>
+    </style>
+
+    <!-- ===== Surfaces ===== -->
+    <style name="Widget.Ds.Card" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardBackgroundColor">@color/ds_surface</item>
+        <item name="cardCornerRadius">@dimen/ds_radius</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeColor">@color/ds_hairline</item>
+        <item name="strokeWidth">@dimen/ds_hairline_width</item>
+    </style>
+
+    <style name="Widget.Ds.SectionHeader" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">@dimen/ds_space_7</item>
+        <item name="android:layout_marginBottom">@dimen/ds_space_2</item>
+        <item name="android:textAppearance">@style/TextAppearance.Ds.Overline</item>
+        <item name="android:accessibilityHeading" tools:targetApi="28">true</item>
+    </style>
+
+    <style name="Widget.Ds.Divider" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/ds_hairline_width</item>
+        <item name="android:background">@color/ds_hairline</item>
+    </style>
+
+    <!-- A StatusChip: colour comes from code, the label is always text. -->
+    <style name="Widget.Ds.StatusChip" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAppearance">@style/TextAppearance.Ds.Label</item>
+        <item name="android:paddingStart">@dimen/ds_space_3</item>
+        <item name="android:paddingEnd">@dimen/ds_space_3</item>
+        <item name="android:paddingTop">@dimen/ds_space_1</item>
+        <item name="android:paddingBottom">@dimen/ds_space_1</item>
+        <item name="android:gravity">center_vertical</item>
+    </style>
+
+    <!-- A tappable list row: icon, text, chevron. -->
+    <style name="Widget.Ds.Row" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">72dp</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:padding">@dimen/ds_space_4</item>
+    </style>
+
+    <style name="Widget.Ds.RowIcon" parent="">
+        <item name="android:layout_width">@dimen/ds_icon</item>
+        <item name="android:layout_height">@dimen/ds_icon</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+
+    <style name="Widget.Ds.RowText" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">@dimen/ds_space_4</item>
+        <item name="android:layout_marginEnd">@dimen/ds_space_4</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <!-- One of the quick actions on Home: icon above its label, in a hairline tile. -->
+    <style name="Widget.Ds.ActionTile" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:minHeight">96dp</item>
+        <item name="android:background">@drawable/ds_bg_surface</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:padding">@dimen/ds_space_4</item>
+        <item name="android:gravity">center</item>
+        <item name="android:drawablePadding">@dimen/ds_space_3</item>
+        <item name="drawableTint">@color/ds_tide</item>
+        <item name="android:textAppearance">@style/TextAppearance.Ds.Subtitle</item>
+    </style>
+
+    <!-- ===== Subtle fade-through between screens (the system's animation scale applies). ===== -->
+    <style name="Animation.Ds.Activity" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/ds_fade_through_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/ds_fade_exit</item>
+        <item name="android:activityCloseEnterAnimation">@anim/ds_fade_through_enter</item>
+        <item name="android:activityCloseExitAnimation">@anim/ds_fade_exit</item>
+    </style>
+
+    <!-- Launch window of MainActivity before it draws (Android 12+ uses values-v31). -->
+    <style name="Theme.EcoPulse.Splash" parent="Theme.Ds">
+        <item name="android:windowBackground">@drawable/ds_splash_background</item>
+    </style>
+</resources>

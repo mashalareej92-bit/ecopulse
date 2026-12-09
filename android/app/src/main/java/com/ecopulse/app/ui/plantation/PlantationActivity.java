@@ -26,6 +26,9 @@ import java.util.List;
 /** Plantation advisor (P1, P2): pick a region and season, see what to plant; tap a species for details. */
 public class PlantationActivity extends AppCompatActivity {
 
+    /** Optional: the region to open on (Home passes the home station's). */
+    public static final String EXTRA_REGION = "com.ecopulse.app.extra.REGION";
+
     private ActivityPlantationBinding binding;
     private PlantationViewModel viewModel;
     private SpeciesAdapter adapter;
@@ -59,6 +62,8 @@ public class PlantationActivity extends AppCompatActivity {
         binding.chipSpring.setOnClickListener(v -> viewModel.selectSeason("SPRING"));
         binding.chipMonsoon.setOnClickListener(v -> viewModel.selectSeason("MONSOON"));
 
+        String homeRegion = getIntent().getStringExtra(EXTRA_REGION);
+        if (savedInstanceState == null && homeRegion != null) viewModel.selectRegion(homeRegion);
         viewModel.getRegions().observe(this, s -> render());
         viewModel.getRecommendations().observe(this, s -> render());
     }

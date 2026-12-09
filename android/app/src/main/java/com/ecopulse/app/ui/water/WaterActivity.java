@@ -37,6 +37,9 @@ import java.util.Locale;
  */
 public class WaterActivity extends AppCompatActivity {
 
+    /** Optional: the station to open on (Home passes the home station). */
+    public static final String EXTRA_STATION_ID = "com.ecopulse.app.extra.STATION_ID";
+
     private ActivityWaterBinding binding;
     private WaterViewModel viewModel;
     private StationPicker picker;
@@ -73,6 +76,8 @@ public class WaterActivity extends AppCompatActivity {
         viewModel.getStations().observe(this, s -> render());
         viewModel.getLatest().observe(this, s -> render());
         viewModel.getHistory().observe(this, s -> render());
+        long station = getIntent().getLongExtra(EXTRA_STATION_ID, -1);
+        if (savedInstanceState == null && station >= 0) viewModel.selectStation(station);
         viewModel.start();
     }
 

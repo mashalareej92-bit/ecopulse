@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings of the redesign (splash, onboarding, Home). Kept apart from strings.xml. -->
+<resources>
+    <string name="ui_loading">Loading</string>
+    <string name="ui_brand">EcoPulse</string>
+    <string name="ui_tagline">A field station in your pocket</string>
+    <string name="ui_brand_description">EcoPulse logo</string>
+
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_start">Get started</string>
+    <string name="onboarding_page_position">Page %1$d of %2$d</string>
+    <string name="onboarding_monitor_overline">Monitor</string>
+    <string name="onboarding_monitor_title">Know your air and water</string>
+    <string name="onboarding_monitor_body">See PM2.5 and PM10 for your station, and water indicators for pH, dissolved solids and cloudiness. Each reading says whether it is live or simulated.</string>
+    <string name="onboarding_act_overline">Act</string>
+    <string name="onboarding_act_title">Do something useful</string>
+    <string name="onboarding_act_body">Get alerts for your home station, work out how much rainwater your roof can collect, and see what to plant this season.</string>
+    <string name="onboarding_report_overline">Report</string>
+    <string name="onboarding_report_title">Put it on the map</string>
+    <string name="onboarding_report_body">Report smoke, dumping or dirty water with a photo, and see what others have reported near you.</string>
+
+    <string name="home_morning">Good morning</string>
+    <string name="home_afternoon">Good afternoon</string>
+    <string name="home_evening">Good evening</string>
+    <string name="home_greeting_with_name">%1$s, %2$s</string>
+    <string name="home_no_station">No home station yet</string>
+    <string name="home_station_label">Home station: %1$s</string>
+    <string name="home_open_settings">Open settings</string>
+
+    <string name="home_air_overline">Air at your station</string>
+    <string name="home_pm25">PM2.5</string>
+    <string name="home_unit">µg/m³</string>
+    <string name="home_air_updated">Observed %1$s</string>
+    <string name="home_air_trend">See the 24-hour trend</string>
+    <string name="home_air_card_description">PM2.5 %1$s micrograms per cubic metre, %2$s. Opens air quality.</string>
+    <string name="home_air_empty_title">No air reading yet</string>
+    <string name="home_air_empty_hint">The first one arrives shortly after the server starts.</string>
+    <string name="home_attribution">Air quality data: Open-Meteo.com (CAMS), CC BY 4.0</string>
+
+    <string name="home_prompt_title">Choose your home station</string>
+    <string name="home_prompt_body">It sets the readings on this screen and which alerts you receive.</string>
+    <string name="home_prompt_action">Choose station</string>
+
+    <string name="home_section_now">At a glance</string>
+    <string name="home_water">Water</string>
+    <string name="home_water_loading">Checking the latest reading…</string>
+    <string name="home_water_none">No water reading yet</string>
+    <string name="home_water_no_station">Choose a home station to see water</string>
+    <string name="home_water_failed">Water reading unavailable</string>
+    <string name="home_water_simulated">Simulated</string>
+    <string name="home_water_line">%1$s · %2$s</string>
+    <string name="home_water_all_normal">pH, TDS and turbidity within limits</string>
+    <string name="home_water_outside">Outside the usual limits: %1$s</string>
+    <string name="home_alerts">Alerts</string>
+    <string name="home_alerts_loading">Checking for alerts…</string>
+    <string name="home_alerts_none">No alerts right now</string>
+    <string name="home_alerts_failed">Alerts unavailable</string>
+    <string name="home_alerts_unread">%1$s unread</string>
+
+    <string name="home_section_actions">Do something</string>
+    <string name="home_action_rainwater">Rainwater</string>
+    <string name="home_action_report">Report pollution</string>
+    <string name="home_action_map">Map</string>
+    <string name="home_action_plantation">Plantation</string>
+
+    <string name="home_section_planting">Planting</string>
+    <string name="home_planting_loading">Checking the season…</string>
+    <string name="home_planting_failed">Planting advice unavailable. Open to try again.</string>
+    <string name="home_planting_now">%1$s planting is on now</string>
+    <string name="home_planting_next">Next planting: %1$s</string>
+    <string name="home_planting_spring">Spring</string>
+    <string name="home_planting_monsoon">Monsoon</string>
+    <string name="home_planting_region">%1$s: %2$s</string>
+    <string name="home_planting_region_only">%1$s</string>
+</resources>

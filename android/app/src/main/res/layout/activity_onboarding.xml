@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First-launch introduction: pages, dots, Skip and Next / Get started; a brand overlay at first. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ds_paper"
+    tools:context=".ui.onboarding.OnboardingActivity">
+
+    <LinearLayout
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/skip"
+            style="@style/Widget.Ds.Button.Text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="@dimen/ds_space_2"
+            android:layout_marginEnd="@dimen/ds_space_2"
+            android:text="@string/onboarding_skip" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/pages"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:overScrollMode="never"
+            tools:listitem="@layout/item_onboarding" />
+
+        <LinearLayout
+            android:id="@+id/dots"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="@dimen/ds_space_3"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View
+                android:layout_width="@dimen/ds_space_2"
+                android:layout_height="@dimen/ds_space_2"
+                android:layout_marginHorizontal="@dimen/ds_space_1"
+                android:background="@drawable/ds_dot"
+                android:importantForAccessibility="no" />
+
+            <View
+                android:layout_width="@dimen/ds_space_2"
+                android:layout_height="@dimen/ds_space_2"
+                android:layout_marginHorizontal="@dimen/ds_space_1"
+                android:background="@drawable/ds_dot"
+                android:importantForAccessibility="no" />
+
+            <View
+                android:layout_width="@dimen/ds_space_2"
+                android:layout_height="@dimen/ds_space_2"
+                android:layout_marginHorizontal="@dimen/ds_space_1"
+                android:background="@drawable/ds_dot"
+                android:importantForAccessibility="no" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/next"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="@dimen/ds_space_5"
+            android:text="@string/onboarding_next" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/intro"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/ds_paper"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="@dimen/ds_space_6">
+
+        <ImageView
+            android:layout_width="144dp"
+            android:layout_height="144dp"
+            android:contentDescription="@string/ui_brand_description"
+            app:srcCompat="@drawable/ds_brand_mark" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ds_space_4"
+            android:text="@string/ui_brand"
+            android:textAppearance="@style/TextAppearance.Ds.Headline" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ds_space_1"
+            android:gravity="center"
+            android:text="@string/ui_tagline"
+            android:textAppearance="@style/TextAppearance.Ds.Caption" />
+    </LinearLayout>
+</FrameLayout>
