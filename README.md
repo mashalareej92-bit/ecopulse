@@ -142,6 +142,27 @@ polling**, not instant push: there is no Firebase and no server-side sending.
 Because air alerts follow the hourly Open-Meteo data (see "Air data"), a live air alert can reach the phone more than
 an hour after it started, plus up to 15 minutes of polling.
 
+## How planting advice is calculated
+
+The Plantation screen ranks tree species for your **home station** and says why. Each species starts at 60 points
+and gains or loses points for four things:
+
+- **Season and region**: planting season now (+10) or not yet (-10).
+- **Air**: if the home station's latest reading (no older than 6 hours) is unhealthy for sensitive groups or worse,
+  species that tolerate pollution gain and sensitive ones lose.
+- **Soil**: only if you pick Sandy, Loamy or Clay. "Not sure" means soil is ignored.
+- **Rain**: the 7-day forecast for the home station. In a dry week thirsty species lose points.
+
+The score becomes Good fit, Possible or Not recommended now, with up to three reasons and a "best planted in" line.
+
+What this is and is not:
+
+- Soil is **your choice**; the app does not detect it. Air and rain are real data, but only if you have set a home
+  station. Without one, those two are skipped and the screen says so. A weather or air outage never breaks the page.
+- Each species' pollution tolerance, soil suitability and planting places are **indicative values** written into
+  migration V6. They are not agronomic advice; check with your forest department or a local nursery before planting.
+- The existing disclaimer on the screen stays.
+
 ## Repository layout
 
 ```

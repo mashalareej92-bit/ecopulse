@@ -74,6 +74,68 @@
                 android:text="@string/plantation_season_monsoon" />
         </com.google.android.material.chip.ChipGroup>
 
+        <!-- Soil: the user's own choice; "Not sure" sends nothing. Air and rain come from the home station. -->
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/soilGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            app:selectionRequired="true"
+            app:singleLine="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipSoilAny"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="@string/plantation_soil_not_sure" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipSoilSandy"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/plantation_soil_sandy" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipSoilLoamy"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/plantation_soil_loamy" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipSoilClay"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/plantation_soil_clay" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginBottom="8dp"
+            android:text="@string/plantation_honesty"
+            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:textColor="@color/eco_on_surface_variant" />
+
+        <!-- The overall answer for the area (P2 feasibility). -->
+        <TextView
+            android:id="@+id/feasibility"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginBottom="8dp"
+            android:textAppearance="?attr/textAppearanceTitleSmall"
+            android:textColor="@color/eco_on_surface"
+            android:visibility="gone"
+            tools:text="Good time to plant: spring season, rain expected this week."
+            tools:visibility="visible" />
+
         <!-- Season status, advice and the disclaimer, all from the server. -->
         <TextView
             android:id="@+id/advice"

@@ -120,4 +120,31 @@
     <string name="rainwater_recommended_tank">Recommended tank: %1$s L</string>
     <string name="rainwater_calculated_need">Calculated need: %1$s L, rounded up to a common tank size</string>
     <string name="rainwater_assumption">Assumes %1$d litres per person per day for non-drinking use.</string>
+
+    <!-- Plantation: area-aware advice (fit, reasons, where to plant, soil) -->
+    <string name="plantation_soil_not_sure">Soil: not sure</string>
+    <string name="plantation_soil_sandy">Sandy</string>
+    <string name="plantation_soil_loamy">Loamy</string>
+    <string name="plantation_soil_clay">Clay</string>
+    <string name="plantation_honesty">Soil is your own choice. Air quality is the latest reading at your home station and rain is its 7-day forecast; without a home station they are left out. Plant details are general knowledge, not agronomic advice.</string>
+    <string name="plantation_fit_good">Good fit</string>
+    <string name="plantation_fit_possible">Possible</string>
+    <string name="plantation_fit_not_now">Not recommended now</string>
+    <string name="plantation_best_in">Best planted in: %1$s</string>
+    <!-- Same order as FitText.CONTEXTS. -->
+    <string-array name="plantation_context_labels">
+        <item>Roadside</item>
+        <item>Home garden</item>
+        <item>Park</item>
+        <item>Waterside</item>
+    </string-array>
+    <string name="plantation_reason_season_now">It is planting season</string>
+    <string name="plantation_reason_plan_ahead">Not planting season yet</string>
+    <string name="plantation_reason_tolerates_pollution">Copes well with polluted air like at your station</string>
+    <string name="plantation_reason_sensitive_pollution">Sensitive to polluted air like at your station</string>
+    <string name="plantation_reason_suits_soil">Suits the soil you chose</string>
+    <string name="plantation_reason_poor_soil">Not a good match for the soil you chose</string>
+    <string name="plantation_reason_needs_water_dry">Needs a lot of water and the week ahead is dry</string>
+    <string name="plantation_reason_drought_hardy">Needs little water, good for a dry week</string>
+    <string name="plantation_reason_rain_expected">Rain is expected this week</string>
 </resources>

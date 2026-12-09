@@ -113,7 +113,8 @@ public interface ApiService {
     /** P2: species for a region; a null season is left out, and the server picks the current or next one. */
     @GET("plantation/recommendations")
     Call<RecommendationsDto> getRecommendations(@Query("region") String region,
-                                                @Nullable @Query("season") String season);
+                                                @Nullable @Query("season") String season,
+                                                @Nullable @Query("soil") String soil);
 
     /** P3: record a planting. */
     @POST("plantation/logs")

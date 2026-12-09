@@ -18,6 +18,8 @@ public class RecommendationsDto {
     @Nullable private List<SpeciesDto> species;
     /** Null without a home station or when the weather is unavailable. */
     @Nullable private RainOutlookDto rainOutlook;
+    /** The overall answer for the area; null from an older server. */
+    @Nullable private FeasibilityDto feasibility;
 
     public String getRegion() { return region; }
     public String getSeason() { return season; }
@@ -25,4 +27,5 @@ public class RecommendationsDto {
     public String getAdvice() { return advice; }
     @NonNull public List<SpeciesDto> getSpecies() { return species == null ? Collections.emptyList() : species; }
     @Nullable public RainOutlookDto getRainOutlook() { return rainOutlook; }
+    @Nullable public FeasibilityDto getFeasibility() { return feasibility; }
 }

@@ -174,7 +174,7 @@ Air quality data: Open-Meteo.com (CAMS), CC BY 4.0. This attribution must be sho
 | ID | Method + path | Request | Success | Errors |
 |---|---|---|---|---|
 | P1 | `GET /plantation/regions` | — | 200 `[{code, label}]` | 400 device id |
-| P2 | `GET /plantation/recommendations?region=&season=` (season optional; default = current or next planting season) | — | 200 `{region, season, isPlantingSeasonNow, advice, species: [{id, commonName, urduName, scientificName, description, waterNeed}], rainOutlook?}` | 400 bad region/season |
+| P2 | `GET /plantation/recommendations?region=&season=&soil=` (`season` optional; default = current or next planting season; `soil` optional) | — | 200 `{region, season, isPlantingSeasonNow, advice, species: [{id, commonName, urduName, scientificName, description, waterNeed, fit, fitReasons, plantingContext}], rainOutlook?, feasibility}` | 400 bad region/season/soil |
 | P3 | `POST /plantation/logs` | `{speciesId, treeCount, locationName, latitude?, longitude?, plantedOn, notes?}` | 201 `PlantationLogDto` | 400, 404 species |
 | P4 | `GET /plantation/logs?page=0&size=20` | — | 200 page of `PlantationLogDto` + `totalTrees` | 400 device id |
 
@@ -189,6 +189,27 @@ is down). `level`: `WET` (total ≥ 10 mm), `MODERATE` (2 mm ≤ total < 10 mm),
 It is `null` when the user has no home station, or when the forecast is unavailable and nothing is cached.
 P2 never fails because of the weather: it still answers 200 (the server logs a warning).
 The `region` parameter does not change the outlook; it always describes the home station.
+
+**P2 area-aware fit** (additive; old clients simply ignore the new fields).
+
+- `soil` (optional): `SANDY`, `LOAMY` or `CLAY`, exactly as written. Missing or empty = "not sure": soil has no
+  effect on the result. Any other value is a 400 `VALIDATION_FAILED`.
+- Per species: `fit` is `GOOD_FIT`, `POSSIBLE` or `NOT_RECOMMENDED_NOW`; `fitReasons` is 1-3 codes, most important
+  first (`SEASON_NOW`, `PLAN_AHEAD`, `TOLERATES_POLLUTION`, `SENSITIVE_TO_POLLUTION`, `SUITS_SOIL`, `POOR_SOIL_MATCH`,
+  `NEEDS_WATER_DRY_WEEK`, `DROUGHT_HARDY`, `RAIN_EXPECTED`); `plantingContext` is a list (possibly empty) drawn from
+  `ROADSIDE`, `HOME_GARDEN`, `PARK`, `WATERSIDE`, always in that order. `species` is sorted best fit first, then by
+  `commonName`.
+- Score = 60, +10 in season / -10 not yet; polluted air (latest reading category UNHEALTHY_SENSITIVE or worse):
+  high-tolerance +15, low-tolerance -35; chosen soil: suits +15, does not suit -20; DRY week: high water need -25,
+  low +5; WET week: medium/high +5. Verdict: >= 65 `GOOD_FIT`, >= 40 `POSSIBLE`, otherwise `NOT_RECOMMENDED_NOW`;
+  out of season a species is never better than `POSSIBLE`.
+- Inputs that are missing are skipped, never an error. Air comes from the **home station's** latest reading and is
+  ignored if older than 6 hours; rain is `rainOutlook`. With no home station both are skipped.
+- `feasibility`: `{level, summary, homeStationUsed, airQualityUsed, rainOutlookUsed, soilUsed}`. `level` is
+  `GOOD_TIME`, `CAUTION` or `PLAN_AHEAD`; `summary` is one plain sentence; the four booleans say which inputs
+  actually shaped the answer.
+- Pollution tolerance, soil suitability and planting context are indicative attributes of the seeded species
+  (migration V6), to be checked with a forest department or nursery. They are guidance, not agronomic advice.
 
 ### Rainwater calculator
 
