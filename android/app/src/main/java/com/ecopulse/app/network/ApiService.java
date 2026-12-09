@@ -27,6 +27,7 @@ import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.GET;
 import retrofit2.http.Multipart;
+import retrofit2.http.PATCH;
 import retrofit2.http.POST;
 import retrofit2.http.PUT;
 import retrofit2.http.Part;
@@ -97,6 +98,14 @@ public interface ApiService {
     @GET("alerts/unread-count")
     Call<UnreadCountDto> getUnreadAlertCount();
 
+    /** L3: mark one alert as read (204). 404 if it does not exist or is not this device's. */
+    @PATCH("alerts/{id}/read")
+    Call<Void> markAlertRead(@Path("id") long id);
+
+    /** L4: mark all of this device's alerts as read (204). */
+    @PATCH("alerts/read-all")
+    Call<Void> markAllAlertsRead();
+
     /** P1: the planting regions. */
     @GET("plantation/regions")
     Call<List<RegionDto>> getPlantationRegions();
@@ -104,7 +113,8 @@ public interface ApiService {
     /** P2: species for a region; a null season is left out, and the server picks the current or next one. */
     @GET("plantation/recommendations")
     Call<RecommendationsDto> getRecommendations(@Query("region") String region,
-                                                @Nullable @Query("season") String season);
+                                                @Nullable @Query("season") String season,
+                                                @Nullable @Query("soil") String soil);
 
     /** P3: record a planting. */
     @POST("plantation/logs")

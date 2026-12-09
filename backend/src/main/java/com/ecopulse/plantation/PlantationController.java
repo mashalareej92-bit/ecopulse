@@ -31,15 +31,15 @@ public class PlantationController {
         return plantationService.getRegions();
     }
 
-    // P2. An unknown or missing region, or an unknown season, becomes 400 VALIDATION_FAILED.
-    // The rain outlook is added outside the species query's transaction, so a slow forecast
-    // never holds a database connection.
+    // P2. An unknown or missing region, or an unknown season or soil, becomes 400 VALIDATION_FAILED. "Not sure"
+    // about the soil is simply no soil parameter. The service does not hold a database transaction while it waits
+    // for the weather forecast.
     @GetMapping("/recommendations")
     public RecommendationsDto getRecommendations(@CurrentUser User user,
                                                  @RequestParam Region region,
-                                                 @RequestParam(required = false) Season season) {
-        return plantationService.getRecommendations(region, season)
-                .withRainOutlook(plantationService.rainOutlook(user));
+                                                 @RequestParam(required = false) Season season,
+                                                 @RequestParam(required = false) Soil soil) {
+        return plantationService.getRecommendations(user, region, season, soil);
     }
 
     // P3

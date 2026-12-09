@@ -16,6 +16,7 @@ import com.ecopulse.app.ui.common.RetrofitCallback;
 import com.ecopulse.app.ui.common.UiState;
 
 import java.util.List;
+import java.util.Objects;
 
 import retrofit2.Call;
 import retrofit2.Response;
@@ -29,6 +30,8 @@ public class PlantationViewModel extends AndroidViewModel {
     @Nullable private String region;
     /** Null until the user picks one: the server then chooses the current or next season. */
     @Nullable private String season;
+    /** SANDY, LOAMY or CLAY; null is "not sure" and is not sent. */
+    @Nullable private String soil;
     private Call<List<RegionDto>> regionsCall;
     private Call<RecommendationsDto> recommendationsCall;
 
@@ -42,6 +45,7 @@ public class PlantationViewModel extends AndroidViewModel {
     @NonNull public LiveData<UiState<RecommendationsDto>> getRecommendations() { return recommendations; }
     @Nullable public String getRegion() { return region; }
     @Nullable public String getSeason() { return season; }
+    @Nullable public String getSoil() { return soil; }
 
     private void loadRegions() {
         if (regionsCall != null) regionsCall.cancel();
@@ -65,6 +69,13 @@ public class PlantationViewModel extends AndroidViewModel {
         loadRecommendations();
     }
 
+    /** null means "not sure". */
+    public void selectSoil(@Nullable String value) {
+        if (Objects.equals(value, soil)) return;
+        soil = value;
+        loadRecommendations();
+    }
+
     public void selectSeason(@NonNull String value) {
         if (value.equals(season)) return;
         season = value;
@@ -82,7 +93,7 @@ public class PlantationViewModel extends AndroidViewModel {
         if (region == null) return;
         if (recommendationsCall != null) recommendationsCall.cancel();
         recommendations.setValue(UiState.loading());
-        recommendationsCall = RetrofitCallback.enqueue(api.getRecommendations(region, season), recommendations);
+        recommendationsCall = RetrofitCallback.enqueue(api.getRecommendations(region, season, soil), recommendations);
     }
 
     @Override

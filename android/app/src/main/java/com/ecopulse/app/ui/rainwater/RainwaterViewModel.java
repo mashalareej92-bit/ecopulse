@@ -41,6 +41,8 @@ public class RainwaterViewModel extends AndroidViewModel {
     private String longitude = DEFAULT_LONGITUDE;
     private boolean manual;
     private String manualRainfall = "";
+    private String householdSize = "";
+    private String storageDays = "";
 
     public RainwaterViewModel(@NonNull Application application) {
         super(application);
@@ -55,7 +57,7 @@ public class RainwaterViewModel extends AndroidViewModel {
     /** Validates the form; only if it is valid, calls R1. Also used by Retry. */
     public void calculate() {
         RainwaterInputValidator.Result check = RainwaterInputValidator.validate(
-                roofArea, roofType, latitude, longitude, manual, manualRainfall);
+                roofArea, roofType, latitude, longitude, manual, manualRainfall, householdSize, storageDays);
         inputErrors.setValue(check.getErrors());
         if (!check.isValid()) return;
 
@@ -73,6 +75,10 @@ public class RainwaterViewModel extends AndroidViewModel {
     public void setLongitude(String value) { longitude = value; }
     public boolean isManual() { return manual; }
     public void setManual(boolean value) { manual = value; }
+    public String getHouseholdSize() { return householdSize; }
+    public void setHouseholdSize(String value) { householdSize = value; }
+    public String getStorageDays() { return storageDays; }
+    public void setStorageDays(String value) { storageDays = value; }
     public String getManualRainfall() { return manualRainfall; }
     public void setManualRainfall(String value) { manualRainfall = value; }
 

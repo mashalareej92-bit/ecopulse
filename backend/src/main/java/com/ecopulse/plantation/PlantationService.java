@@ -1,5 +1,8 @@
 package com.ecopulse.plantation;
 
+import com.ecopulse.air.AirQualityCategory;
+import com.ecopulse.air.AirReading;
+import com.ecopulse.air.AirReadingRepository;
 import com.ecopulse.common.NotFoundException;
 import com.ecopulse.common.ValidationFailedException;
 import com.ecopulse.rainwater.ForecastCache;
@@ -13,11 +16,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.TextStyle;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
@@ -32,17 +37,20 @@ public class PlantationService {
             + "check with a local nursery or forest department before planting.";
 
     private static final Logger log = LoggerFactory.getLogger(PlantationService.class);
+    private static final Duration AIR_MAX_AGE = Duration.ofHours(6);
 
     private final SpeciesRepository speciesRepository;
     private final PlantationLogRepository logRepository;
     private final ForecastCache forecastCache;
+    private final AirReadingRepository airReadingRepository;
     private final RainwaterCalculator calculator = new RainwaterCalculator();
 
     public PlantationService(SpeciesRepository speciesRepository, PlantationLogRepository logRepository,
-                             ForecastCache forecastCache) {
+                             ForecastCache forecastCache, AirReadingRepository airReadingRepository) {
         this.speciesRepository = speciesRepository;
         this.logRepository = logRepository;
         this.forecastCache = forecastCache;
+        this.airReadingRepository = airReadingRepository;
     }
 
     /** P1: every region, in the contract's order. */
@@ -50,16 +58,60 @@ public class PlantationService {
         return Arrays.stream(Region.values()).map(r -> new RegionDto(r, r.label())).toList();
     }
 
-    /** P2: species for the region in the given season, or the current or next season when none is given. */
-    @Transactional(readOnly = true)
+    /** P2 without a user: no home station, no soil. */
     public RecommendationsDto getRecommendations(Region region, Season requested) {
+        return getRecommendations(null, region, requested, null);
+    }
+
+    /**
+     * P2: species for the region in the given season (default: the current or next one), ranked by how well they
+     * fit the home station's air, the rain outlook and the soil the user chose. Whatever is not known is left out
+     * of the scoring and the response says so; air or weather trouble never fails the request.
+     */
+    public RecommendationsDto getRecommendations(User user, Region region, Season requested, Soil soil) {
         LocalDate today = LocalDate.now(PAKISTAN);
         Season season = requested != null ? requested : SeasonResolver.resolve(today).season();
         boolean now = SeasonResolver.isPlantingTime(season, today);
-        List<SpeciesDto> species = speciesRepository.findSuitable(region, season).stream()
-                .map(SpeciesDto::from)
+        List<Species> found = speciesRepository.findSuitable(region, season);
+
+        Station station = user == null ? null : user.getHomeStation();
+        RainOutlook rain = rainOutlook(user);
+        AirQualityCategory airCategory = airCategory(station);
+        FitScorer.Conditions conditions = new FitScorer.Conditions(now, FitScorer.Air.of(airCategory), soil,
+                rain == null ? null : rain.level());
+
+        record Scored(Species species, FitScorer.Result fit) {
+        }
+        List<SpeciesDto> species = found.stream()
+                .map(s -> new Scored(s, FitScorer.score(s.getWaterNeed(), s.getPollutionTolerance(),
+                        s.getSoilSuitability(), conditions)))
+                .sorted(Comparator.comparingInt((Scored s) -> s.fit().score()).reversed()
+                        .thenComparing(s -> s.species().getCommonName()))
+                .map(s -> SpeciesDto.from(s.species(), s.fit()))
                 .toList();
-        return new RecommendationsDto(region, season, now, advice(season, now, species.isEmpty()), species, null);
+        Feasibility feasibility = Feasibility.of(season, now, station != null, airCategory,
+                rain == null ? null : rain.level(), soil);
+        return new RecommendationsDto(region, season, now, advice(season, now, species.isEmpty()), species, rain,
+                feasibility);
+    }
+
+    /**
+     * The home station's latest air category, or null if there is no station, no reading, only an old reading
+     * (live data is hourly, so up to 6 hours counts as current), or any trouble reading it.
+     */
+    AirQualityCategory airCategory(Station station) {
+        if (station == null) {
+            return null;
+        }
+        try {
+            return airReadingRepository.findFirstByStationIdOrderByRecordedAtDescIdDesc(station.getId())
+                    .filter(r -> r.getRecordedAt().isAfter(Instant.now().minus(AIR_MAX_AGE)))
+                    .map(AirReading::getCategory)
+                    .orElse(null);
+        } catch (RuntimeException ex) {
+            log.warn("No air reading for station {}: {}", station.getId(), ex.toString());
+            return null;
+        }
     }
 
     /**

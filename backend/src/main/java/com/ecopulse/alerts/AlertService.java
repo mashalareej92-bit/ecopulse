@@ -2,6 +2,7 @@ package com.ecopulse.alerts;
 
 import com.ecopulse.air.AirReading;
 import com.ecopulse.air.AirReadingRepository;
+import com.ecopulse.common.NotFoundException;
 import com.ecopulse.common.PageResponse;
 import com.ecopulse.user.User;
 import com.ecopulse.user.UserRepository;
@@ -103,6 +104,20 @@ public class AlertService {
                 ? alertRepository.findByUserIdAndReadFalseOrderByCreatedAtDescIdDesc(user.getId(), request)
                 : alertRepository.findByUserIdOrderByCreatedAtDescIdDesc(user.getId(), request);
         return PageResponse.from(alerts, AlertDto::from);
+    }
+
+    /** L3. The alert must be this user's; otherwise it is reported as not found. Repeating it changes nothing. */
+    @Transactional
+    public void markRead(User user, Long alertId) {
+        Alert alert = alertRepository.findByIdAndUserId(alertId, user.getId())
+                .orElseThrow(() -> new NotFoundException("Alert " + alertId + " not found"));
+        alert.markRead();
+    }
+
+    /** L4. */
+    @Transactional
+    public void markAllRead(User user) {
+        alertRepository.markAllRead(user.getId());
     }
 
     /** L2. */

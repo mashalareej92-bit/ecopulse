@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Alert notifications; a runtime permission from Android 13 (asked in Home, see NotificationRules). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Rainwater "Use my location": coarse is enough; fine is asked for too (Android 12+ lets the user pick). -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />

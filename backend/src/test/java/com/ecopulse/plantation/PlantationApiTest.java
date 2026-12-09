@@ -101,11 +101,12 @@ class PlantationApiTest {
                 .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
 
         JsonNode body = objectMapper.readTree(json);
-        assertEquals(Set.of("region", "season", "isPlantingSeasonNow", "advice", "species", "rainOutlook"),
-                fields(body));
+        // Additive: feasibility joined the response after the first version of this contract.
+        assertEquals(Set.of("region", "season", "isPlantingSeasonNow", "advice", "species", "rainOutlook",
+                "feasibility"), fields(body));
         assertEquals(true, body.get("rainOutlook").isNull()); // this device has no home station
-        assertEquals(Set.of("id", "commonName", "urduName", "scientificName", "description", "waterNeed"),
-                fields(body.get("species").get(0)));
+        assertEquals(Set.of("id", "commonName", "urduName", "scientificName", "description", "waterNeed",
+                "fit", "fitReasons", "plantingContext"), fields(body.get("species").get(0)));
         assertEquals(PlantationService.advice(Season.SPRING,
                 SeasonResolver.isPlantingTime(Season.SPRING, today), false), body.get("advice").asText());
     }

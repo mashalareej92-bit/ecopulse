@@ -1,10 +1,15 @@
 package com.ecopulse.app.ui.home;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -27,6 +32,9 @@ import com.ecopulse.app.network.dto.StationDto;
 import com.ecopulse.app.network.dto.UnreadCountDto;
 import com.ecopulse.app.network.dto.UserDto;
 import com.ecopulse.app.network.dto.WaterReadingDto;
+import com.ecopulse.app.notify.AlertWork;
+import com.ecopulse.app.notify.NotificationPrefs;
+import com.ecopulse.app.notify.NotificationRules;
 import com.ecopulse.app.ui.air.AirActivity;
 import com.ecopulse.app.ui.air.AirCategoryStyle;
 import com.ecopulse.app.ui.air.AirSourceInfo;
@@ -49,6 +57,8 @@ import com.ecopulse.app.ui.settings.SettingsActivity;
 import com.ecopulse.app.ui.water.WaterActivity;
 import com.ecopulse.app.ui.water.WaterLevelStyle;
 import com.ecopulse.app.ui.water.WaterViewModel;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.snackbar.Snackbar;
 
 import java.time.LocalTime;
 import java.util.ArrayList;
@@ -73,6 +83,16 @@ public class MainActivity extends AppCompatActivity {
     @Nullable private AirReadingDto airShown;
     @Nullable private WaterReadingDto waterShown;
     private long animatedReading = -1;
+    private NotificationPrefs notificationPrefs;
+    private boolean askingNotifications;
+
+    private final ActivityResultLauncher<String> notificationPermission = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), granted -> {
+                askingNotifications = false;
+                if (!granted) {
+                    Snackbar.make(binding.main, R.string.notif_permission_denied, Snackbar.LENGTH_LONG).show();
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -108,6 +128,8 @@ public class MainActivity extends AppCompatActivity {
         alerts.getAlerts().observe(this, this::renderAlerts);
         planting.getRecommendations().observe(this, this::renderPlanting);
         planting.getRegions().observe(this, state -> renderPlanting(planting.getRecommendations().getValue()));
+
+        notificationPrefs = new NotificationPrefs(this);
 
         if (savedInstanceState == null) {
             Motion.enter(binding.heroContainer, 0);
@@ -148,6 +170,42 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // So a new alert shows up without waiting for the 15-minute job; at most once a minute.
+        AlertWork.checkNowIfDue(this);
+    }
+
+    /**
+     * Android 13+: once the user has a home station (alerts only exist for one), one line of why, then the
+     * system question. Asked once; a refusal is not repeated, Settings explains how to change it.
+     */
+    private void maybeAskForNotifications(UserDto user) {
+        boolean granted = Build.VERSION.SDK_INT < NotificationRules.RUNTIME_PERMISSION_SDK
+                || ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                == PackageManager.PERMISSION_GRANTED;
+        if (askingNotifications || user == null || !NotificationRules.shouldAskPermission(Build.VERSION.SDK_INT,
+                granted, notificationPrefs.wasPermissionAsked(), notificationPrefs.isEnabled(),
+                user.getHomeStation() != null)) {
+            return;
+        }
+        askingNotifications = true;
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.notif_permission_title)
+                .setMessage(R.string.notif_permission_message)
+                .setCancelable(false)
+                .setPositiveButton(R.string.notif_permission_allow, (dialog, which) -> {
+                    notificationPrefs.setPermissionAsked();
+                    notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
+                })
+                .setNegativeButton(R.string.notif_permission_later, (dialog, which) -> {
+                    notificationPrefs.setPermissionAsked();
+                    askingNotifications = false;
+                })
+                .show();
+    }
+
     private void open(Class<?> screen) {
         startActivity(new Intent(this, screen));
     }
@@ -172,6 +230,7 @@ public class MainActivity extends AppCompatActivity {
     private void onUser(@Nullable UiState<UserDto> state) {
         if (state != null && state.getStatus() == UiState.Status.SUCCESS && state.getData() != null) {
             user = state.getData();
+            maybeAskForNotifications(user);
             StationDto station = user.getHomeStation();
             if (station != null) {
                 air.selectStation(station.getId());

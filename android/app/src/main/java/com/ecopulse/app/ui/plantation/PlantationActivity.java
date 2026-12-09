@@ -48,6 +48,7 @@ public class PlantationActivity extends AppCompatActivity {
         applyInsets();
 
         adapter = new SpeciesAdapter(getResources().getStringArray(R.array.plantation_water_need_labels),
+                getResources().getStringArray(R.array.plantation_context_labels),
                 species -> startActivity(SpeciesActivity.intent(this, species)));
         binding.list.setLayoutManager(new LinearLayoutManager(this));
         binding.list.setAdapter(adapter);
@@ -63,6 +64,11 @@ public class PlantationActivity extends AppCompatActivity {
         // A click, not a checked-change listener: showing the server's season must not count as a choice.
         binding.chipSpring.setOnClickListener(v -> viewModel.selectSeason("SPRING"));
         binding.chipMonsoon.setOnClickListener(v -> viewModel.selectSeason("MONSOON"));
+        binding.chipSoilAny.setOnClickListener(v -> viewModel.selectSoil(null));
+        binding.chipSoilSandy.setOnClickListener(v -> viewModel.selectSoil("SANDY"));
+        binding.chipSoilLoamy.setOnClickListener(v -> viewModel.selectSoil("LOAMY"));
+        binding.chipSoilClay.setOnClickListener(v -> viewModel.selectSoil("CLAY"));
+        binding.soilGroup.check(soilChip(viewModel.getSoil()));
 
         String homeRegion = getIntent().getStringExtra(EXTRA_REGION);
         if (savedInstanceState == null && homeRegion != null) viewModel.selectRegion(homeRegion);
@@ -79,6 +85,9 @@ public class PlantationActivity extends AppCompatActivity {
         binding.regionLayout.setEnabled(state.filtersEnabled);
         binding.chipSpring.setEnabled(state.filtersEnabled);
         binding.chipMonsoon.setEnabled(state.filtersEnabled);
+        for (int i = 0; i < binding.soilGroup.getChildCount(); i++) {
+            binding.soilGroup.getChildAt(i).setEnabled(state.filtersEnabled);
+        }
 
         binding.progress.setVisibility(state.view == PlantationScreenState.View.LOADING ? View.VISIBLE : View.GONE);
         binding.errorView.setVisibility(state.view == PlantationScreenState.View.ERROR ? View.VISIBLE : View.GONE);
@@ -97,6 +106,9 @@ public class PlantationActivity extends AppCompatActivity {
         showSeason(state.data);
         if (state.data != null) {
             binding.advice.setText(state.data.getAdvice());
+            String summary = state.data.getFeasibility() == null ? null : state.data.getFeasibility().getSummary();
+            binding.feasibility.setVisibility(summary == null || summary.isEmpty() ? View.GONE : View.VISIBLE);
+            binding.feasibility.setText(summary);
             adapter.submitList(state.data.getSpecies());
         }
     }
@@ -111,6 +123,13 @@ public class PlantationActivity extends AppCompatActivity {
         for (RegionDto r : regions) {
             if (r.getCode().equals(viewModel.getRegion())) binding.region.setText(r.getLabel(), false);
         }
+    }
+
+    private int soilChip(String soil) {
+        if ("SANDY".equals(soil)) return R.id.chipSoilSandy;
+        if ("LOAMY".equals(soil)) return R.id.chipSoilLoamy;
+        if ("CLAY".equals(soil)) return R.id.chipSoilClay;
+        return R.id.chipSoilAny;
     }
 
     /** The chosen season, or the one the server picked. */

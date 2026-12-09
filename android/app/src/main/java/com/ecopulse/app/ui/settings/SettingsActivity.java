@@ -1,16 +1,25 @@
 package com.ecopulse.app.ui.settings;
 
+import android.Manifest;
 import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.NotificationManagerCompat;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -20,6 +29,9 @@ import androidx.lifecycle.ViewModelProvider;
 import com.ecopulse.app.R;
 import com.ecopulse.app.databinding.ActivitySettingsBinding;
 import com.ecopulse.app.network.dto.StationDto;
+import com.ecopulse.app.notify.AlertWork;
+import com.ecopulse.app.notify.NotificationPrefs;
+import com.ecopulse.app.notify.NotificationRules;
 import com.ecopulse.app.network.dto.UserDto;
 import com.ecopulse.app.ui.common.StationPicker;
 import com.ecopulse.app.ui.common.UiState;
@@ -39,6 +51,10 @@ public class SettingsActivity extends AppCompatActivity {
     private StationPicker picker;
     /** The inputs of this activity instance have been filled from the ViewModel. */
     private boolean bound;
+    private NotificationPrefs notificationPrefs;
+
+    private final ActivityResultLauncher<String> notificationPermission = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), granted -> showNotificationsHint());
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,6 +67,8 @@ public class SettingsActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
         binding.toolbar.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         applyInsets();
+
+        setUpNotifications();
 
         viewModel = new ViewModelProvider(this).get(SettingsViewModel.class);
         picker = new StationPicker(binding.station, id -> {
@@ -66,6 +84,42 @@ public class SettingsActivity extends AppCompatActivity {
         // Client errors first, so server messages from the last save are applied on top of them.
         viewModel.getInputErrors().observe(this, this::showErrors);
         viewModel.getSave().observe(this, this::renderSave);
+    }
+
+    // ---------- notifications (local only; not part of the form or U2) ----------
+
+    private void setUpNotifications() {
+        notificationPrefs = new NotificationPrefs(this);
+        binding.notificationsSwitch.setChecked(notificationPrefs.isEnabled());
+        binding.notificationsSwitch.setOnCheckedChangeListener((button, checked) -> {
+            notificationPrefs.setEnabled(checked);
+            AlertWork.apply(this);
+            // Asking again is fine here: the user has just chosen to turn notifications on.
+            if (checked && Build.VERSION.SDK_INT >= NotificationRules.RUNTIME_PERMISSION_SDK
+                    && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED) {
+                notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
+            }
+            showNotificationsHint();
+        });
+        binding.notificationsOpenSystem.setOnClickListener(v -> startActivity(
+                new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())));
+    }
+
+    /** The hint and button show only while the switch is on and the phone blocks notifications. */
+    private void showNotificationsHint() {
+        boolean allowed = NotificationManagerCompat.from(this).areNotificationsEnabled();
+        binding.notificationsBlocked.setVisibility(
+                NotificationRules.shouldShowBlockedHint(notificationPrefs.isEnabled(), allowed)
+                        ? View.VISIBLE : View.GONE);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Coming back from the system settings: the answer may have changed.
+        showNotificationsHint();
     }
 
     private void render() {

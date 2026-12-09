@@ -82,4 +82,69 @@
         <item>%1$d h ago</item>
         <item>Yesterday</item>
     </string-array>
+
+    <!-- Marking alerts as read (L3, L4) -->
+    <string name="alerts_mark_all_read">Mark all as read</string>
+    <string name="alerts_mark_failed">Could not mark the alert as read</string>
+    <string name="alerts_mark_all_failed">Could not mark all alerts as read</string>
+    <string name="alerts_state_unread">Unread</string>
+
+    <!-- Notifications about alerts (notify package) -->
+    <string name="notif_channel_alerts">EcoPulse alerts</string>
+    <string name="notif_channel_alerts_description">Information about air and water near your home station</string>
+    <string name="notif_channel_urgent">EcoPulse urgent alerts</string>
+    <string name="notif_channel_urgent_description">Warnings and critical alerts about air and water</string>
+    <plurals name="notif_group_title">
+        <item quantity="one">%d new environmental alert</item>
+        <item quantity="other">%d new environmental alerts</item>
+    </plurals>
+    <string name="notif_permission_title">Get alert notifications?</string>
+    <string name="notif_permission_message">EcoPulse can notify you when an air or water alert arrives for your home station.</string>
+    <string name="notif_permission_allow">Allow</string>
+    <string name="notif_permission_later">Not now</string>
+    <string name="notif_permission_denied">Notifications stay off. You can turn them on in Settings.</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_notifications_help">Checks for new alerts about every 15 minutes, and when you open the app. It is not instant.</string>
+    <string name="settings_notifications_blocked">Notifications are blocked for EcoPulse in your phone settings, so no alerts will appear.</string>
+    <string name="settings_notifications_open_system">Open system settings</string>
+
+    <!-- Rainwater: tank size for a household -->
+    <string name="rainwater_household_hint">People in your household (optional)</string>
+    <string name="rainwater_household_help">Adds a tank size for your home</string>
+    <string name="rainwater_storage_days_hint">Days to cover</string>
+    <string name="rainwater_storage_days_help">Empty means 14 days</string>
+    <string name="rainwater_error_household_range">Enter a whole number from 1 to 50</string>
+    <string name="rainwater_error_storage_range">Enter a whole number from 1 to 60</string>
+    <string name="rainwater_error_whole_number">Enter a whole number, without decimals</string>
+    <string name="rainwater_covers_days">Covers about %1$s days of household use</string>
+    <string name="rainwater_recommended_tank">Recommended tank: %1$s L</string>
+    <string name="rainwater_calculated_need">Calculated need: %1$s L, rounded up to a common tank size</string>
+    <string name="rainwater_assumption">Assumes %1$d litres per person per day for non-drinking use.</string>
+
+    <!-- Plantation: area-aware advice (fit, reasons, where to plant, soil) -->
+    <string name="plantation_soil_not_sure">Soil: not sure</string>
+    <string name="plantation_soil_sandy">Sandy</string>
+    <string name="plantation_soil_loamy">Loamy</string>
+    <string name="plantation_soil_clay">Clay</string>
+    <string name="plantation_honesty">Soil is your own choice. Air quality is the latest reading at your home station and rain is its 7-day forecast; without a home station they are left out. Plant details are general knowledge, not agronomic advice.</string>
+    <string name="plantation_fit_good">Good fit</string>
+    <string name="plantation_fit_possible">Possible</string>
+    <string name="plantation_fit_not_now">Not recommended now</string>
+    <string name="plantation_best_in">Best planted in: %1$s</string>
+    <!-- Same order as FitText.CONTEXTS. -->
+    <string-array name="plantation_context_labels">
+        <item>Roadside</item>
+        <item>Home garden</item>
+        <item>Park</item>
+        <item>Waterside</item>
+    </string-array>
+    <string name="plantation_reason_season_now">It is planting season</string>
+    <string name="plantation_reason_plan_ahead">Not planting season yet</string>
+    <string name="plantation_reason_tolerates_pollution">Copes well with polluted air like at your station</string>
+    <string name="plantation_reason_sensitive_pollution">Sensitive to polluted air like at your station</string>
+    <string name="plantation_reason_suits_soil">Suits the soil you chose</string>
+    <string name="plantation_reason_poor_soil">Not a good match for the soil you chose</string>
+    <string name="plantation_reason_needs_water_dry">Needs a lot of water and the week ahead is dry</string>
+    <string name="plantation_reason_drought_hardy">Needs little water, good for a dry week</string>
+    <string name="plantation_reason_rain_expected">Rain is expected this week</string>
 </resources>

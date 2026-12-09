@@ -5,12 +5,16 @@ import com.ecopulse.user.CurrentUser;
 import com.ecopulse.user.User;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** L1 and L2. Marking alerts as read (L3, L4) is not part of v1. */
+/** L1 to L4. */
 @RestController
 @RequestMapping("/api/v1/alerts")
 public class AlertController {
@@ -37,5 +41,19 @@ public class AlertController {
     @GetMapping("/unread-count")
     public UnreadCountDto getUnreadCount(@CurrentUser User user) {
         return alertService.getUnreadCount(user);
+    }
+
+    // L3. PATCH, not PUT: it changes one field. A non-numeric id is a 400 from GlobalExceptionHandler.
+    @PatchMapping("/{id}/read")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void markRead(@CurrentUser User user, @PathVariable Long id) {
+        alertService.markRead(user, id);
+    }
+
+    // L4
+    @PatchMapping("/read-all")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void markAllRead(@CurrentUser User user) {
+        alertService.markAllRead(user);
     }
 }
