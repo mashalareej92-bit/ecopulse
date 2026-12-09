@@ -24,6 +24,15 @@ public class RainwaterResponse {
     /** ISO-8601 UTC; null for MANUAL. */
     @Nullable private String forecastFetchedAt;
     private String formula;
+    // Household sizing: all null unless the request had householdSize.
+    @Nullable private Integer demandLitresPerDay;
+    @Nullable private Double daysCovered;
+    @Nullable private Integer recommendedTankLitres;
+    /** The calculated need before rounding up to a common tank size. */
+    @Nullable private Double exactTankLitres;
+    /** The assumption behind demandLitresPerDay (litres per person per day, non-drinking use). */
+    @Nullable private Integer litresPerPersonPerDay;
+    @Nullable private String sizingNote;
 
     public long getId() { return id; }
     public double getRainfallMm() { return rainfallMm; }
@@ -40,4 +49,16 @@ public class RainwaterResponse {
     public String getRainfallSource() { return rainfallSource; }
     @Nullable public String getForecastFetchedAt() { return forecastFetchedAt; }
     public String getFormula() { return formula; }
+
+    /** True when the request had a household, so the sizing fields are there. */
+    public boolean hasHouseholdSizing() {
+        return recommendedTankLitres != null && daysCovered != null && exactTankLitres != null;
+    }
+
+    @Nullable public Integer getDemandLitresPerDay() { return demandLitresPerDay; }
+    @Nullable public Double getDaysCovered() { return daysCovered; }
+    @Nullable public Integer getRecommendedTankLitres() { return recommendedTankLitres; }
+    @Nullable public Double getExactTankLitres() { return exactTankLitres; }
+    @Nullable public Integer getLitresPerPersonPerDay() { return litresPerPersonPerDay; }
+    @Nullable public String getSizingNote() { return sizingNote; }
 }

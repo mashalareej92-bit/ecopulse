@@ -58,6 +58,11 @@ public class RainwaterService {
 
         RainwaterCalculation saved = repository.save(new RainwaterCalculation(user, roofArea, roofType,
                 latitude, longitude, forecastDays, rainfallMm, source, harvested, tank));
-        return RainwaterResponse.from(saved, daily, fetchedAt);
+        // The household part is answered from the request; it is not saved (no column for it).
+        HouseholdSizing sizing = request.hasHousehold()
+                ? calculator.sizeForHousehold(harvested, request.householdSize().intValueExact(),
+                        request.storageDaysOrDefault())
+                : null;
+        return RainwaterResponse.from(saved, daily, fetchedAt, sizing);
     }
 }

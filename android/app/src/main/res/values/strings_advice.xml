@@ -107,4 +107,17 @@
     <string name="settings_notifications_help">Checks for new alerts about every 15 minutes, and when you open the app. It is not instant.</string>
     <string name="settings_notifications_blocked">Notifications are blocked for EcoPulse in your phone settings, so no alerts will appear.</string>
     <string name="settings_notifications_open_system">Open system settings</string>
+
+    <!-- Rainwater: tank size for a household -->
+    <string name="rainwater_household_hint">People in your household (optional)</string>
+    <string name="rainwater_household_help">Adds a tank size for your home</string>
+    <string name="rainwater_storage_days_hint">Days to cover</string>
+    <string name="rainwater_storage_days_help">Empty means 14 days</string>
+    <string name="rainwater_error_household_range">Enter a whole number from 1 to 50</string>
+    <string name="rainwater_error_storage_range">Enter a whole number from 1 to 60</string>
+    <string name="rainwater_error_whole_number">Enter a whole number, without decimals</string>
+    <string name="rainwater_covers_days">Covers about %1$s days of household use</string>
+    <string name="rainwater_recommended_tank">Recommended tank: %1$s L</string>
+    <string name="rainwater_calculated_need">Calculated need: %1$s L, rounded up to a common tank size</string>
+    <string name="rainwater_assumption">Assumes %1$d litres per person per day for non-drinking use.</string>
 </resources>

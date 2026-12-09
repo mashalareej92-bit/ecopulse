@@ -100,11 +100,15 @@ public class RainwaterActivity extends AppCompatActivity {
         binding.latitude.setText(viewModel.getLatitude());
         binding.longitude.setText(viewModel.getLongitude());
         binding.manualRainfall.setText(viewModel.getManualRainfall());
+        binding.householdSize.setText(viewModel.getHouseholdSize());
+        binding.storageDays.setText(viewModel.getStorageDays());
 
         binding.roofArea.addTextChangedListener(new AfterTextChanged(viewModel::setRoofArea));
         binding.latitude.addTextChangedListener(new AfterTextChanged(viewModel::setLatitude));
         binding.longitude.addTextChangedListener(new AfterTextChanged(viewModel::setLongitude));
         binding.manualRainfall.addTextChangedListener(new AfterTextChanged(viewModel::setManualRainfall));
+        binding.householdSize.addTextChangedListener(new AfterTextChanged(viewModel::setHouseholdSize));
+        binding.storageDays.addTextChangedListener(new AfterTextChanged(viewModel::setStorageDays));
 
         roofTypeLabels = getResources().getStringArray(R.array.rainwater_roof_type_labels);
         binding.roofType.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, roofTypeLabels));
@@ -144,6 +148,10 @@ public class RainwaterActivity extends AppCompatActivity {
                 R.string.rainwater_error_longitude_range));
         binding.manualRainfallLayout.setError(problemText(errors.get(RainwaterInputValidator.FIELD_MANUAL_RAINFALL),
                 R.string.rainwater_error_rainfall_range));
+        binding.householdSizeLayout.setError(problemText(errors.get(RainwaterInputValidator.FIELD_HOUSEHOLD_SIZE),
+                R.string.rainwater_error_household_range));
+        binding.storageDaysLayout.setError(problemText(errors.get(RainwaterInputValidator.FIELD_STORAGE_DAYS),
+                R.string.rainwater_error_storage_range));
     }
 
     @Nullable
@@ -152,6 +160,7 @@ public class RainwaterActivity extends AppCompatActivity {
         switch (problem) {
             case REQUIRED: return getString(R.string.rainwater_error_required);
             case NOT_A_NUMBER: return getString(R.string.rainwater_error_not_a_number);
+            case NOT_A_WHOLE_NUMBER: return getString(R.string.rainwater_error_whole_number);
             default: return getString(rangeMessage);
         }
     }
@@ -165,6 +174,8 @@ public class RainwaterActivity extends AppCompatActivity {
             case RainwaterInputValidator.FIELD_LATITUDE: return binding.latitudeLayout;
             case RainwaterInputValidator.FIELD_LONGITUDE: return binding.longitudeLayout;
             case RainwaterInputValidator.FIELD_MANUAL_RAINFALL: return binding.manualRainfallLayout;
+            case RainwaterInputValidator.FIELD_HOUSEHOLD_SIZE: return binding.householdSizeLayout;
+            case RainwaterInputValidator.FIELD_STORAGE_DAYS: return binding.storageDaysLayout;
             default: return null;
         }
     }
@@ -218,6 +229,7 @@ public class RainwaterActivity extends AppCompatActivity {
         binding.harvested.setText(getString(R.string.rainwater_litres, wholeNumber(r.getHarvestedLitres())));
         binding.suggestedTank.setText(getString(R.string.rainwater_suggested_tank,
                 wholeNumber(r.getSuggestedTankLitres())));
+        showSizing(r);
         binding.totalRainfall.setText(getString(R.string.rainwater_total_rainfall, oneDecimal(r.getRainfallMm())));
         binding.runoffFactor.setText(getString(R.string.rainwater_runoff_factor,
                 String.format(Locale.getDefault(), "%.2f", r.getRunoffFactor())));
@@ -241,6 +253,22 @@ public class RainwaterActivity extends AppCompatActivity {
             binding.chart.setContentDescription(getString(R.string.rainwater_chart_description,
                     days.size(), oneDecimal(r.getRainfallMm())));
         }
+    }
+
+    /** The tank-for-your-home lines; hidden when the request had no household. */
+    private void showSizing(@NonNull RainwaterResponse r) {
+        binding.sizingBlock.setVisibility(r.hasHouseholdSizing() ? View.VISIBLE : View.GONE);
+        if (!r.hasHouseholdSizing()) return;
+        binding.sizingCovers.setText(getString(R.string.rainwater_covers_days, oneDecimal(r.getDaysCovered())));
+        binding.sizingTank.setText(getString(R.string.rainwater_recommended_tank,
+                wholeNumber(r.getRecommendedTankLitres())));
+        binding.sizingExact.setText(getString(R.string.rainwater_calculated_need, wholeNumber(r.getExactTankLitres())));
+        Integer litres = r.getLitresPerPersonPerDay();
+        binding.sizingAssumption.setVisibility(litres == null ? View.GONE : View.VISIBLE);
+        if (litres != null) binding.sizingAssumption.setText(getString(R.string.rainwater_assumption, litres));
+        String note = r.getSizingNote();
+        binding.sizingNote.setVisibility(note == null || note.isEmpty() ? View.GONE : View.VISIBLE);
+        binding.sizingNote.setText(note);
     }
 
     private String sourceLabel(@Nullable String source) {

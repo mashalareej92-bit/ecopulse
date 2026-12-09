@@ -194,13 +194,37 @@ The `region` parameter does not change the outlook; it always describes the home
 
 | ID | Method + path | Request | Success | Errors |
 |---|---|---|---|---|
-| R1 | `POST /rainwater/calculate` | `{roofAreaM2, roofType, latitude, longitude, forecastDays?, manualRainfallMm?}` | 200 `{id, rainfallMm, dailyRainfall: [{date, mm}], runoffFactor, harvestedLitres, suggestedTankLitres, rainfallSource, forecastFetchedAt, formula}` (also saves the calculation) | 400, 503 `WEATHER_UNAVAILABLE` |
+| R1 | `POST /rainwater/calculate` | `{roofAreaM2, roofType, latitude, longitude, forecastDays?, manualRainfallMm?, householdSize?, storageDays?}` | 200 `{id, rainfallMm, dailyRainfall: [{date, mm}], runoffFactor, harvestedLitres, suggestedTankLitres, rainfallSource, forecastFetchedAt, formula, demandLitresPerDay?, daysCovered?, recommendedTankLitres?, exactTankLitres?, litresPerPersonPerDay?, sizingNote?}` (also saves the calculation) | 400, 503 `WEATHER_UNAVAILABLE` |
 | R2 | `GET /rainwater/history?page=0&size=20` | — | 200 page of the R1 response shape + `roofAreaM2`, `roofType`, `createdAt` | 400 device id |
 
 `roofType`: `CONCRETE`, `METAL`, `TILE`, `OTHER`. `rainfallSource`: `FORECAST`, `CACHED`, `MANUAL`.
 `forecastDays` defaults to 7. When `manualRainfallMm` is sent, Open-Meteo is not called,
 `dailyRainfall` is `[]` and `rainfallSource` is `MANUAL`.
 Formula: Harvested water (L) = Rainfall (mm) × Roof area (m²) × Runoff factor.
+
+**Tank size for a household (optional, added to R1; older clients are unaffected):**
+
+- `householdSize` (whole number of people, 1–50) switches it on. `storageDays` (whole number, 1–60; default 14) is the
+  number of days of household use the tank should cover; without `householdSize` it is ignored. Anything outside the
+  ranges, or not a whole number, is `400 VALIDATION_FAILED` with a `fieldErrors` entry named after the field.
+- Without `householdSize` the request and response are exactly as before and all six new response fields are `null`.
+  `suggestedTankLitres` is never changed: it stays "harvested × 1.2, rounded up to a common tank size".
+- With `householdSize` (people):
+  - `litresPerPersonPerDay` = 100. This is an **assumption**, not a standard: litres one person uses per day for
+    non-drinking household needs (washing, cleaning, toilet flushing, garden). Real use varies with habits and the
+    house. The app states it next to the result.
+  - `demandLitresPerDay` = people × `litresPerPersonPerDay`.
+  - `daysCovered` = `harvestedLitres` ÷ `demandLitresPerDay`, one decimal (half up). How long this rain would last.
+  - `exactTankLitres` = the smaller of `harvestedLitres` × 1.2 (the same 20% safety margin as `suggestedTankLitres`) and
+    `demandLitresPerDay` × `storageDays`, one decimal. A tank larger than what the household uses in `storageDays` days
+    is not worth building, so the second figure is a cap.
+  - `recommendedTankLitres` = `exactTankLitres` rounded **up** to the next common tank size: 500, 1000, 1500, 2000, 3000,
+    5000, 10000, 20000 L, and above 20000 L the next multiple of 10000. Rounding up means it can sit a little above the
+    cap. With no rain expected it is the smallest size, 500 L.
+  - `sizingNote`: one plain sentence on why the tank is that size (capped at the storage days, or collected rain plus
+    the margin).
+- The household fields are answered per request and are **not stored** (no database change). The saved calculation, and
+  therefore R2 history, is as before; household values are not part of it.
 
 ### Pollution reports and heatmap
 
@@ -256,6 +280,8 @@ Risk to note: the key is built into the APK, so anyone who has the app can extra
 | `roofType` | `CONCRETE`, `METAL`, `TILE`, `OTHER` |
 | `forecastDays` | 1–16 (Open-Meteo maximum) |
 | `manualRainfallMm` | Optional, 0–1000 |
+| `householdSize` | Optional, whole number 1–50 |
+| `storageDays` | Optional, whole number 1–60 (default 14; ignored without `householdSize`) |
 | `latitude` / `longitude` | −90 to 90 / −180 to 180 |
 | `description` (report) | 10–1000 chars |
 | `category` (report) | One of the report categories above |

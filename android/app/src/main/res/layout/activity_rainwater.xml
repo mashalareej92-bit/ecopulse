@@ -96,6 +96,38 @@
                             android:inputType="none" />
                     </com.google.android.material.textfield.TextInputLayout>
 
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/householdSizeLayout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:hint="@string/rainwater_household_hint"
+                        app:helperText="@string/rainwater_household_help">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/householdSize"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="number"
+                            android:saveEnabled="false" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/storageDaysLayout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:hint="@string/rainwater_storage_days_hint"
+                        app:helperText="@string/rainwater_storage_days_help">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/storageDays"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="number"
+                            android:saveEnabled="false" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -316,6 +348,58 @@
                         android:textAppearance="?attr/textAppearanceTitleMedium"
                         android:textColor="@color/eco_on_surface"
                         tools:text="Suggested tank: 3,000 L" />
+
+                    <!-- Only when the request had a household. -->
+                    <LinearLayout
+                        android:id="@+id/sizingBlock"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:id="@+id/sizingCovers"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="?attr/textAppearanceTitleMedium"
+                            android:textColor="@color/eco_on_surface"
+                            tools:text="Covers about 8.5 days of household use" />
+
+                        <TextView
+                            android:id="@+id/sizingTank"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:textAppearance="?attr/textAppearanceTitleMedium"
+                            android:textColor="@color/eco_primary"
+                            tools:text="Recommended tank: 5,000 L" />
+
+                        <TextView
+                            android:id="@+id/sizingExact"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="@color/eco_on_surface_variant"
+                            tools:text="Calculated need: 4,080 L, rounded up to a common tank size" />
+
+                        <TextView
+                            android:id="@+id/sizingAssumption"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="@color/eco_on_surface_variant"
+                            tools:text="Assumes 100 litres per person per day for non-drinking use." />
+
+                        <TextView
+                            android:id="@+id/sizingNote"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="@color/eco_on_surface_variant" />
+                    </LinearLayout>
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/sourceChip"
