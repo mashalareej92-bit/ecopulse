@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ system splash: the brand mark on paper. -->
+<resources>
+    <style name="Theme.EcoPulse.Splash" parent="Theme.Ds">
+        <item name="android:windowSplashScreenBackground">@color/ds_paper</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ds_splash_icon</item>
+    </style>
+</resources>

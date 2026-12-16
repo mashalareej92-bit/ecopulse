@@ -67,7 +67,9 @@ public class ReportsActivity extends AppCompatActivity {
         binding.list.setAdapter(adapter);
 
         binding.newReport.setOnClickListener(v -> newReport.launch(new Intent(this, NewReportActivity.class)));
-        binding.retry.setOnClickListener(v -> viewModel.load());
+        binding.errorState.stateRetry.setOnClickListener(v -> viewModel.load());
+        binding.emptyState.stateTitle.setText(R.string.reports_empty);
+        binding.emptyState.stateHint.setText(R.string.ui_reports_empty_hint);
 
         viewModel.getReports().observe(this, this::render);
     }
@@ -88,15 +90,15 @@ public class ReportsActivity extends AppCompatActivity {
                 // Keep the current rows during a refresh; a full-screen spinner only when there are none.
                 binding.progress.setVisibility(hasRows ? View.GONE : View.VISIBLE);
                 binding.refreshing.setVisibility(hasRows ? View.VISIBLE : View.GONE);
-                binding.errorView.setVisibility(View.GONE);
-                binding.emptyView.setVisibility(View.GONE);
+                binding.errorState.getRoot().setVisibility(View.GONE);
+                binding.emptyState.getRoot().setVisibility(View.GONE);
                 break;
             case SUCCESS:
                 dismissError();
                 hideProgress();
                 List<ReportDto> rows = state.getData() == null ? Collections.emptyList() : state.getData();
-                binding.errorView.setVisibility(View.GONE);
-                binding.emptyView.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
+                binding.errorState.getRoot().setVisibility(View.GONE);
+                binding.emptyState.getRoot().setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
                 binding.list.setVisibility(rows.isEmpty() ? View.GONE : View.VISIBLE);
                 boolean toTop = viewModel.consumeScrollToTop();
                 adapter.submitList(rows, () -> {
@@ -113,7 +115,7 @@ public class ReportsActivity extends AppCompatActivity {
     /** With rows on screen: keep them and offer Retry in a Snackbar. Without: a full error view. */
     private void showError(@Nullable AppError error, boolean hasRows) {
         String message = error != null ? error.getMessage() : ErrorParser.MSG_UNKNOWN;
-        binding.emptyView.setVisibility(View.GONE);
+        binding.emptyState.getRoot().setVisibility(View.GONE);
         if (hasRows) {
             dismissError();
             errorSnackbar = Snackbar.make(binding.main, message, Snackbar.LENGTH_INDEFINITE)
@@ -122,8 +124,8 @@ public class ReportsActivity extends AppCompatActivity {
             errorSnackbar.show();
         } else {
             binding.list.setVisibility(View.GONE);
-            binding.errorView.setVisibility(View.VISIBLE);
-            binding.errorMessage.setText(message);
+            binding.errorState.getRoot().setVisibility(View.VISIBLE);
+            binding.errorState.stateMessage.setText(message);
         }
     }
 

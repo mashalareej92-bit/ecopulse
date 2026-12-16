@@ -1,89 +1,93 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One species row: names, scientific name, water need. -->
+<!-- One species: name, local name, water need, how well it fits now, why, and where to plant it. -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="16dp"
-    android:layout_marginVertical="4dp"
+    android:layout_marginVertical="@dimen/ds_space_1"
     android:clickable="true"
-    android:focusable="true"
-    app:cardBackgroundColor="@color/eco_card"
-    app:cardCornerRadius="16dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/eco_outline_variant"
-    app:strokeWidth="1dp">
+    android:focusable="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="@dimen/ds_space_4">
 
-        <TextView
-            android:id="@+id/name"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textAppearance="?attr/textAppearanceTitleMedium"
-            android:textColor="@color/eco_on_surface"
-            tools:text="Neem · نیم" />
+            android:gravity="top"
+            android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/scientificName"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="@color/eco_on_surface_variant"
-            android:textStyle="italic"
-            tools:text="Azadirachta indica" />
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/name"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.Ds.Title"
+                    tools:text="Neem · نیم" />
+
+                <TextView
+                    android:id="@+id/scientificName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.Ds.Caption"
+                    android:textStyle="italic"
+                    tools:text="Azadirachta indica" />
+            </LinearLayout>
+
+            <com.ecopulse.app.ui.common.StatusChip
+                android:id="@+id/fitChip"
+                style="@style/Widget.Ds.StatusChip"
+                android:layout_marginStart="@dimen/ds_space_2"
+                android:visibility="gone"
+                tools:text="Good fit now"
+                tools:visibility="visible" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/water"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textAppearance="?attr/textAppearanceLabelMedium"
-            android:textColor="@color/eco_secondary"
+            android:layout_marginTop="@dimen/ds_space_2"
+            android:drawablePadding="@dimen/ds_space_2"
+            android:gravity="center_vertical"
+            android:textAppearance="@style/TextAppearance.Ds.Label"
+            app:drawableStartCompat="@drawable/ic_ds_water"
+            app:drawableTint="@color/ds_tide"
             tools:text="Water need: Low" />
-
-        <!-- Fit now, why, and where to plant it (P2 fit, fitReasons, plantingContext). -->
-        <TextView
-            android:id="@+id/fitChip"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_pill"
-            android:paddingHorizontal="10dp"
-            android:paddingVertical="2dp"
-            android:textAppearance="?attr/textAppearanceLabelMedium"
-            android:textStyle="bold"
-            android:visibility="gone"
-            tools:backgroundTint="@color/water_normal"
-            tools:text="Good fit"
-            tools:visibility="visible" />
 
         <TextView
             android:id="@+id/fitReasons"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="@dimen/ds_space_2"
             android:lineSpacingExtra="2dp"
-            android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="@color/eco_on_surface"
+            android:textAppearance="@style/TextAppearance.Ds.Body"
             android:visibility="gone"
-            tools:text="• It is planting season"
+            tools:text="• It is the right season to plant.\n• Handles polluted air well."
             tools:visibility="visible" />
 
         <TextView
             android:id="@+id/bestIn"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="@color/eco_on_surface_variant"
+            android:layout_marginTop="@dimen/ds_space_2"
+            android:drawablePadding="@dimen/ds_space_2"
+            android:gravity="center_vertical"
+            android:textAppearance="@style/TextAppearance.Ds.Caption"
+            android:textColor="@color/ds_tide_deep"
             android:visibility="gone"
-            tools:text="Best planted in: Roadside, Home garden"
+            app:drawableStartCompat="@drawable/ic_ds_plantation"
+            app:drawableTint="@color/ds_tide_deep"
+            tools:text="Best planted in: streets, parks"
             tools:visibility="visible" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

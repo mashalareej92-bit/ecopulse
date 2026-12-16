@@ -97,7 +97,10 @@ public class SpeciesActivity extends AppCompatActivity {
         binding.location.setText(viewModel.location);
         binding.notes.setText(viewModel.notes);
         showDate();
-        binding.treeCount.addTextChangedListener(watch(binding.treeCountLayout, v -> viewModel.treeCount = v));
+        binding.treeCount.addTextChangedListener(watch(binding.treeCountLayout, v -> {
+            viewModel.treeCount = v;
+            binding.savedCard.setVisibility(View.GONE);
+        }));
         binding.location.addTextChangedListener(watch(binding.locationLayout, v -> viewModel.location = v));
         binding.notes.addTextChangedListener(watch(binding.notesLayout, v -> viewModel.notes = v));
         binding.plantedOn.setOnClickListener(v -> pickDate());
@@ -169,8 +172,13 @@ public class SpeciesActivity extends AppCompatActivity {
             binding.location.setText("");
             binding.notes.setText("");
             showDate();
-            Snackbar.make(binding.main, getResources().getQuantityString(R.plurals.plantation_saved,
-                    log.getTreeCount(), log.getTreeCount()), Snackbar.LENGTH_LONG).show();
+            String saved = getResources().getQuantityString(R.plurals.plantation_saved,
+                    log.getTreeCount(), log.getTreeCount());
+            // Confirmed twice: a card at the top of the page and the usual message at the bottom.
+            binding.savedTitle.setText(saved);
+            binding.savedCard.setVisibility(View.VISIBLE);
+            binding.scroll.smoothScrollTo(0, 0);
+            Snackbar.make(binding.main, saved, Snackbar.LENGTH_LONG).show();
             return;
         }
         AppError error = state.getError();

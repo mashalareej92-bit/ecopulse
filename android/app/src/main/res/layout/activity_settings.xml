@@ -1,30 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Settings (U1 / U2): the form, or a loading / error view. Inputs are restored from the ViewModel. -->
+<!-- My Area: your profile, your phone ID, your station, your alerts, notifications, about. -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/eco_background"
+    android:background="@color/ds_paper"
     tools:context=".ui.settings.SettingsActivity">
 
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/appBar"
+        style="@style/Widget.Ds.AppBar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/eco_primary">
+        android:layout_height="wrap_content">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
+            style="@style/Widget.Ds.Toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="@color/eco_primary"
-            app:navigationContentDescription="@string/action_back"
-            app:navigationIcon="@drawable/ic_arrow_back"
-            app:navigationIconTint="@color/eco_on_primary"
-            app:title="@string/settings_title"
-            app:titleTextColor="@color/eco_on_primary" />
+            app:title="@string/ui_my_area_title" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <FrameLayout
@@ -37,6 +33,7 @@
             android:id="@+id/scroll"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:clipToPadding="false"
             android:visibility="gone"
             tools:visibility="visible">
 
@@ -44,29 +41,153 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="@dimen/ds_space_4">
 
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/displayNameLayout"
+                <!-- ===== Profile ===== -->
+                <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="@string/settings_display_name"
-                    app:helperText="@string/settings_display_name_help">
+                    android:layout_height="wrap_content">
 
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/displayName"
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="textPersonName|textCapWords"
-                        android:saveEnabled="false" />
-                </com.google.android.material.textfield.TextInputLayout>
+                        android:orientation="vertical"
+                        android:padding="@dimen/ds_space_4">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <FrameLayout
+                                android:layout_width="56dp"
+                                android:layout_height="56dp"
+                                android:background="@drawable/ds_bg_circle">
+
+                                <TextView
+                                    android:id="@+id/avatarInitials"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:gravity="center"
+                                    android:importantForAccessibility="no"
+                                    android:textAppearance="@style/TextAppearance.Ds.Title"
+                                    android:textColor="@color/ds_tide_deep"
+                                    android:visibility="gone"
+                                    tools:text="MA" />
+
+                                <ImageView
+                                    android:id="@+id/avatarLeaf"
+                                    android:layout_width="28dp"
+                                    android:layout_height="28dp"
+                                    android:layout_gravity="center"
+                                    android:importantForAccessibility="no"
+                                    app:srcCompat="@drawable/ic_ds_leaf"
+                                    app:tint="@color/ds_tide_deep" />
+                            </FrameLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="@dimen/ds_space_4"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/profileName"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:ellipsize="end"
+                                    android:maxLines="1"
+                                    android:textAppearance="@style/TextAppearance.Ds.Headline"
+                                    tools:text="Mashal" />
+
+                                <TextView
+                                    android:id="@+id/areaLine"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:textAppearance="@style/TextAppearance.Ds.Caption"
+                                    tools:text="Your area: Islamabad Station" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/displayNameLayout"
+                            style="@style/Widget.Ds.TextInput"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/ds_space_4"
+                            android:hint="@string/settings_display_name"
+                            app:helperText="@string/settings_display_name_help">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/displayName"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="textPersonName|textCapWords"
+                                android:saveEnabled="false" />
+                        </com.google.android.material.textfield.TextInputLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- ===== My phone ID ===== -->
+                <TextView
+                    style="@style/Widget.Ds.SectionHeader"
+                    android:layout_marginTop="@dimen/ds_space_5"
+                    android:text="@string/ui_phone_id_title" />
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/deviceIdCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="@dimen/ds_space_4">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:minHeight="@dimen/ds_touch"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/deviceId"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:textAppearance="@style/TextAppearance.Ds.Title"
+                                tools:text="3f2b...9d" />
+
+                            <ImageView
+                                style="@style/Widget.Ds.RowIcon"
+                                app:srcCompat="@drawable/ic_ds_copy"
+                                app:tint="@color/ds_tide" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/ui_phone_id_help"
+                            android:textAppearance="@style/TextAppearance.Ds.Caption" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- ===== My station ===== -->
+                <TextView
+                    style="@style/Widget.Ds.SectionHeader"
+                    android:text="@string/ui_my_station_title" />
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/stationLayout"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                    style="@style/Widget.Ds.TextInput.Dropdown"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
                     android:hint="@string/settings_home_station"
                     app:helperText="@string/settings_home_station_help">
 
@@ -74,124 +195,206 @@
                         android:id="@+id/station"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="none" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:text="@string/settings_alerts_section"
-                    android:textAppearance="?attr/textAppearanceTitleMedium"
-                    android:textColor="@color/eco_on_surface" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="@string/settings_alerts_help"
-                    android:textAppearance="?attr/textAppearanceBodyMedium"
-                    android:textColor="@color/eco_on_surface_variant" />
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/pm25Layout"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:hint="@string/settings_pm25"
-                    app:helperText="@string/settings_pm25_help"
-                    app:suffixText="@string/settings_unit_ugm3">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/pm25"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="numberDecimal"
+                        android:inputType="none"
                         android:saveEnabled="false" />
                 </com.google.android.material.textfield.TextInputLayout>
 
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/pm10Layout"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:hint="@string/settings_pm10"
-                    app:helperText="@string/settings_pm10_help"
-                    app:suffixText="@string/settings_unit_ugm3">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/pm10"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="numberDecimal"
-                        android:saveEnabled="false" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/waterAlerts"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:minHeight="48dp"
-                    android:saveEnabled="false"
-                    android:text="@string/settings_water_alerts"
-                    android:textColor="@color/eco_on_surface" />
-
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/notificationsSwitch"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:minHeight="48dp"
-                    android:saveEnabled="false"
-                    android:text="@string/settings_notifications"
-                    android:textColor="@color/eco_on_surface" />
-
+                <!-- ===== My alerts ===== -->
                 <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/settings_notifications_help"
-                    android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:textColor="@color/eco_on_surface_variant" />
+                    style="@style/Widget.Ds.SectionHeader"
+                    android:text="@string/ui_my_alerts_title" />
 
-                <!-- Only while the switch is on but the phone blocks notifications. -->
+                <GridLayout
+                    android:id="@+id/presetTiles"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
                 <LinearLayout
-                    android:id="@+id/notificationsBlocked"
+                    android:id="@+id/customBlock"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ds_space_3"
                     android:orientation="vertical"
                     android:visibility="gone">
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="@string/settings_notifications_blocked"
-                        android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textColor="@color/eco_error" />
+                        android:text="@string/settings_alerts_help"
+                        android:textAppearance="@style/TextAppearance.Ds.Caption" />
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/notificationsOpenSystem"
-                        style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_width="wrap_content"
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/pm25Layout"
+                        style="@style/Widget.Ds.TextInput"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/settings_notifications_open_system" />
+                        android:layout_marginTop="@dimen/ds_space_3"
+                        android:hint="@string/settings_pm25"
+                        app:helperText="@string/settings_pm25_help"
+                        app:suffixText="@string/settings_unit_ugm3">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/pm25"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="numberDecimal"
+                            android:saveEnabled="false" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/pm10Layout"
+                        style="@style/Widget.Ds.TextInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/ds_space_3"
+                        android:hint="@string/settings_pm10"
+                        app:helperText="@string/settings_pm10_help"
+                        app:suffixText="@string/settings_unit_ugm3">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/pm10"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="numberDecimal"
+                            android:saveEnabled="false" />
+                    </com.google.android.material.textfield.TextInputLayout>
                 </LinearLayout>
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/save"
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/waterAlerts"
+                    style="@style/Widget.Ds.Switch"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:text="@string/settings_save" />
+                    android:layout_marginTop="@dimen/ds_space_3"
+                    android:text="@string/settings_water_alerts" />
 
-                <com.google.android.material.progressindicator.LinearProgressIndicator
-                    android:id="@+id/saveProgress"
+                <!-- ===== Notifications ===== -->
+                <TextView
+                    style="@style/Widget.Ds.SectionHeader"
+                    android:text="@string/settings_notifications" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/notificationsSwitch"
+                    style="@style/Widget.Ds.Switch"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:contentDescription="@string/settings_saving"
-                    android:indeterminate="true"
-                    android:visibility="gone" />
+                    android:text="@string/ui_notifications_switch" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_notifications_help"
+                    android:textAppearance="@style/TextAppearance.Ds.Caption" />
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/notificationsBlocked"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ds_space_3"
+                    android:visibility="gone"
+                    app:strokeColor="@color/ds_amber"
+                    app:strokeWidth="2dp"
+                    tools:visibility="visible">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="@dimen/ds_space_4">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/settings_notifications_blocked"
+                            android:textAppearance="@style/TextAppearance.Ds.Body" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/notificationsOpenSystem"
+                            style="@style/Widget.Ds.Button.Secondary"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/ds_space_3"
+                            android:text="@string/settings_notifications_open_system" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ds_space_6">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/save"
+                        style="@style/Widget.Ds.Button"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_save" />
+
+                    <ProgressBar
+                        android:id="@+id/saveProgress"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@string/settings_saving"
+                        android:indeterminateTint="@color/ds_surface"
+                        android:visibility="gone" />
+                </FrameLayout>
+
+                <!-- ===== About ===== -->
+                <TextView
+                    style="@style/Widget.Ds.SectionHeader"
+                    android:text="@string/ui_about_title" />
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/ds_space_4">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="@dimen/ds_space_4">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/ui_about_body"
+                            android:textAppearance="@style/TextAppearance.Ds.Body" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/ds_space_3"
+                            android:text="@string/ui_sources_title"
+                            android:textAppearance="@style/TextAppearance.Ds.Overline" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/ds_space_2"
+                            android:drawablePadding="@dimen/ds_space_2"
+                            android:text="@string/ui_source_open_meteo"
+                            android:textAppearance="@style/TextAppearance.Ds.Caption"
+                            android:textColor="@color/ds_ink" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/ds_space_1"
+                            android:text="@string/ui_source_osm"
+                            android:textAppearance="@style/TextAppearance.Ds.Caption"
+                            android:textColor="@color/ds_ink" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/ds_space_1"
+                            android:text="@string/ui_source_osmdroid"
+                            android:textAppearance="@style/TextAppearance.Ds.Caption"
+                            android:textColor="@color/ds_ink" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
 
@@ -201,7 +404,7 @@
             android:layout_height="40dp"
             android:layout_gravity="center"
             android:contentDescription="@string/settings_loading"
-            android:indeterminateTint="@color/eco_primary"
+            android:indeterminateTint="@color/ds_tide"
             android:visibility="gone" />
 
         <LinearLayout
@@ -209,9 +412,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:gravity="center"
+            android:gravity="center_horizontal"
             android:orientation="vertical"
-            android:padding="32dp"
+            android:padding="@dimen/ds_space_6"
             android:visibility="gone">
 
             <TextView
@@ -219,15 +422,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:textAppearance="?attr/textAppearanceBodyLarge"
-                android:textColor="@color/eco_on_surface" />
+                android:textAppearance="@style/TextAppearance.Ds.BodyLarge" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/retry"
-                style="@style/Widget.Material3.Button.TextButton"
+                style="@style/Widget.Ds.Button.Secondary"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="@dimen/ds_space_3"
                 android:text="@string/action_retry" />
         </LinearLayout>
     </FrameLayout>

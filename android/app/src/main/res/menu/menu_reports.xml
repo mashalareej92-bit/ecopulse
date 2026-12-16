@@ -4,7 +4,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
         android:id="@+id/action_map"
-        android:icon="@drawable/ic_map"
+        android:icon="@drawable/ic_ds_map"
         android:title="@string/reports_action_map"
         app:showAsAction="always" />
 </menu>

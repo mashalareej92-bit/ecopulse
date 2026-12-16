@@ -4,6 +4,7 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
 import android.location.Location;
 import android.os.Bundle;
 import android.util.Log;
@@ -13,6 +14,7 @@ import android.view.View;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.ColorRes;
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
@@ -27,14 +29,19 @@ import androidx.lifecycle.ViewModelProvider;
 import com.ecopulse.app.BuildConfig;
 import com.ecopulse.app.R;
 import com.ecopulse.app.databinding.ActivityMapBinding;
+import com.ecopulse.app.databinding.SheetReportBinding;
 import com.ecopulse.app.network.AppError;
 import com.ecopulse.app.network.ErrorParser;
 import com.ecopulse.app.network.dto.ReportDto;
+import com.ecopulse.app.ui.common.PakistanTime;
+import com.ecopulse.app.ui.common.PhotoViewer;
 import com.ecopulse.app.ui.common.ReportCategoryLabels;
 import com.ecopulse.app.ui.common.UiState;
 import com.ecopulse.app.ui.reports.ReportDetailActivity;
+import com.ecopulse.app.ui.reports.ReportDetailViewModel;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.snackbar.Snackbar;
 
 import org.osmdroid.api.IGeoPoint;
@@ -49,10 +56,11 @@ import org.osmdroid.views.overlay.MapEventsOverlay;
 import org.osmdroid.views.overlay.Marker;
 import org.osmdroid.views.overlay.Overlay;
 import org.osmdroid.views.overlay.Polygon;
-import org.osmdroid.views.overlay.infowindow.InfoWindow;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Locale;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
@@ -80,7 +88,14 @@ public class MapActivity extends AppCompatActivity {
     private ActivityMapBinding binding;
     private MapViewModel viewModel;
     private MapView mapView;
-    private ReportInfoWindow infoWindow;
+    private MapPins pins;
+    private ReportDetailViewModel photos;
+    /** The report whose sheet is open (-1 for none) and the sheet itself. */
+    private long selectedId = -1;
+    @Nullable private BottomSheetDialog sheet;
+    @Nullable private SheetReportBinding sheetViews;
+    /** Markers on the map by report id, so a pin can change look without redrawing everything. */
+    private final Map<Long, Marker> markersById = new HashMap<>();
     private FusedLocationProviderClient locationClient;
     private String[] categoryLabels;
     /** Markers or circles currently on the map, so a redraw can remove exactly these. */
@@ -106,6 +121,9 @@ public class MapActivity extends AppCompatActivity {
 
         viewModel = new ViewModelProvider(this).get(MapViewModel.class);
         locationClient = LocationServices.getFusedLocationProviderClient(this);
+        pins = new MapPins(this);
+        photos = new ViewModelProvider(this).get(ReportDetailViewModel.class);
+        photos.getPhoto().observe(this, this::renderSheetPhoto);
         categoryLabels = getResources().getStringArray(R.array.report_category_labels);
 
         setUpMap();
@@ -121,7 +139,7 @@ public class MapActivity extends AppCompatActivity {
      * agent) and keep the tile cache in app-private storage, so no storage permission is needed.
      * load() first, because it reads saved settings that would otherwise overwrite ours.
      */
-    private static void configureOsmdroid(Context context) {
+    public static void configureOsmdroid(Context context) {
         IConfigurationProvider config = Configuration.getInstance();
         config.load(context, context.getSharedPreferences("osmdroid", Context.MODE_PRIVATE));
         config.setUserAgentValue(context.getPackageName());
@@ -181,15 +199,12 @@ public class MapActivity extends AppCompatActivity {
             mapView.getController().setCenter(new GeoPoint(MapViewModel.DEFAULT_LAT, MapViewModel.DEFAULT_LON));
         }
 
-        infoWindow = new ReportInfoWindow(mapView, categoryLabels,
-                id -> startActivity(ReportDetailActivity.intent(this, id)));
-
-        // Bottom layer: a tap on empty map closes an open bubble. Markers and circles are above it,
+        // Bottom layer: a tap on empty map closes an open sheet. Markers and circles are above it,
         // so they still get their taps first.
         mapView.getOverlays().add(0, new MapEventsOverlay(new MapEventsReceiver() {
             @Override
             public boolean singleTapConfirmedHelper(GeoPoint p) {
-                InfoWindow.closeAllInfoWindowsOn(mapView);
+                if (sheet != null) sheet.dismiss();
                 return false;
             }
 
@@ -273,9 +288,9 @@ public class MapActivity extends AppCompatActivity {
 
     /** Replaces the markers or circles with the given reports in the current mode. */
     private void drawReports(List<ReportDto> reports) {
-        InfoWindow.closeAllInfoWindowsOn(mapView);
         mapView.getOverlays().removeAll(dataOverlays);
         dataOverlays.clear();
+        markersById.clear();
 
         boolean heatmap = viewModel.getMode() == MapViewModel.Mode.HEATMAP;
         if (heatmap) {
@@ -302,7 +317,13 @@ public class MapActivity extends AppCompatActivity {
         marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
         marker.setTitle(ReportCategoryLabels.label(report.getCategory(), categoryLabels));
         marker.setRelatedObject(report);
-        marker.setInfoWindow(infoWindow);
+        marker.setInfoWindow(null);
+        marker.setIcon(pins.pin(report.getCategory(), report.getId() == selectedId));
+        marker.setOnMarkerClickListener((m, map) -> {
+            showReportSheet(report);
+            return true;
+        });
+        markersById.put(report.getId(), marker);
         return marker;
     }
 
@@ -327,10 +348,81 @@ public class MapActivity extends AppCompatActivity {
     @ColorRes
     private static int colorFor(HeatmapAggregator.Intensity intensity) {
         switch (intensity) {
-            case HIGH: return R.color.heat_high;
-            case MEDIUM: return R.color.heat_medium;
-            default: return R.color.heat_low;
+            case HIGH: return R.color.ds_sev_unhealthy;
+            case MEDIUM: return R.color.ds_sev_sensitive;
+            default: return R.color.ds_sev_moderate;
         }
+    }
+
+    // ---------- report sheet ----------
+
+    /** Opens the sheet for a tapped marker and gives the marker its "selected" look. */
+    private void showReportSheet(@NonNull ReportDto report) {
+        if (sheet != null) {
+            // Another marker was tapped while a sheet is open: swap it quietly.
+            BottomSheetDialog old = sheet;
+            sheet = null;
+            old.dismiss();
+        }
+        setSelected(report);
+
+        SheetReportBinding views = SheetReportBinding.inflate(getLayoutInflater());
+        views.sheetCategory.setStatus(ReportCategoryLabels.label(report.getCategory(), categoryLabels),
+                ContextCompat.getColor(this, R.color.ds_tide));
+        views.sheetDescription.setText(report.getDescription());
+        String time = PakistanTime.format(report.getCreatedAt(), PakistanTime.DATE_TIME, Locale.getDefault());
+        views.sheetTime.setText(time == null ? "" : time);
+        views.sheetTime.setVisibility(time == null ? View.GONE : View.VISIBLE);
+        views.sheetPlace.setText(getString(R.string.report_detail_coordinates,
+                String.format(Locale.US, "%.5f", report.getLatitude()),
+                String.format(Locale.US, "%.5f", report.getLongitude())));
+        views.sheetDetails.setOnClickListener(v -> {
+            startActivity(ReportDetailActivity.intent(this, report.getId()));
+            if (sheet != null) sheet.dismiss();
+        });
+
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        dialog.setContentView(views.getRoot());
+        dialog.setOnDismissListener(d -> {
+            if (sheet != dialog) return; // replaced by another sheet
+            sheet = null;
+            sheetViews = null;
+            setSelected(null);
+        });
+        sheet = dialog;
+        sheetViews = views;
+        views.sheetPhotoBox.setVisibility(report.hasPhoto() ? View.VISIBLE : View.GONE);
+        if (report.hasPhoto()) {
+            photos.start(report.getId());
+            renderSheetPhoto(photos.getPhoto().getValue());
+        }
+        dialog.show();
+    }
+
+    /** Marks one report's pin as chosen (null for none) and puts the previous one back. */
+    private void setSelected(@Nullable ReportDto report) {
+        Marker before = markersById.get(selectedId);
+        selectedId = report == null ? -1 : report.getId();
+        if (before != null && before.getRelatedObject() instanceof ReportDto) {
+            before.setIcon(pins.pin(((ReportDto) before.getRelatedObject()).getCategory(), false));
+        }
+        Marker now = markersById.get(selectedId);
+        if (now != null && report != null) now.setIcon(pins.pin(report.getCategory(), true));
+        mapView.invalidate();
+    }
+
+    /** Photo of the open sheet: loading, the picture (tap to enlarge) or "unavailable". */
+    private void renderSheetPhoto(@Nullable UiState<Bitmap> state) {
+        SheetReportBinding views = sheetViews;
+        if (views == null || views.sheetPhotoBox.getVisibility() != View.VISIBLE) return;
+        Bitmap bitmap = state == null ? null : state.getData();
+        boolean failed = state != null && state.getStatus() == UiState.Status.ERROR;
+        boolean loading = !failed && bitmap == null;
+        views.sheetPhotoProgress.setVisibility(loading ? View.VISIBLE : View.GONE);
+        views.sheetPhotoUnavailable.setVisibility(failed ? View.VISIBLE : View.GONE);
+        views.sheetPhoto.setVisibility(bitmap != null ? View.VISIBLE : View.GONE);
+        views.sheetPhoto.setImageBitmap(bitmap);
+        views.sheetPhoto.setOnClickListener(bitmap == null ? null : v -> PhotoViewer.show(this, bitmap, getString(R.string.report_detail_photo)));
     }
 
     private float dp(float value) {
@@ -356,6 +448,13 @@ public class MapActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        // An open sheet would leak its window; drop it without the selection bookkeeping.
+        if (sheet != null) {
+            BottomSheetDialog open = sheet;
+            sheet = null;
+            sheetViews = null;
+            open.dismiss();
+        }
         // Frees tile threads and caches of this MapView.
         if (mapView != null) mapView.onDetach();
         super.onDestroy();

@@ -3,56 +3,38 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- EcoPulse day palette: forest green primary, teal secondary, soft green-white surfaces. -->
-    <color name="eco_primary">#FF2E6B34</color>
-    <color name="eco_on_primary">#FFFFFFFF</color>
-    <color name="eco_primary_container">#FFB4F0B0</color>
-    <color name="eco_on_primary_container">#FF002106</color>
+    <!-- Older names, kept for the layouts and logic classes that use them. Values live in ds_colors.xml. -->
+    <color name="eco_primary">@color/ds_tide</color>
 
-    <color name="eco_secondary">#FF00696E</color>
-    <color name="eco_on_secondary">#FFFFFFFF</color>
-    <color name="eco_secondary_container">#FF9CF0F5</color>
-    <color name="eco_on_secondary_container">#FF002022</color>
+    <color name="eco_secondary">@color/ds_tide_deep</color>
 
-    <color name="eco_tertiary">#FF2C638B</color>
-    <color name="eco_on_tertiary">#FFFFFFFF</color>
 
-    <color name="eco_background">#FFF6FBF3</color>
-    <color name="eco_on_background">#FF181D18</color>
-    <color name="eco_surface">#FFF6FBF3</color>
-    <color name="eco_on_surface">#FF181D18</color>
-    <color name="eco_surface_variant">#FFDEE5DA</color>
-    <color name="eco_on_surface_variant">#FF424940</color>
-    <color name="eco_card">#FFFFFFFF</color>
-    <color name="eco_outline">#FF72796F</color>
-    <color name="eco_outline_variant">#FFC2C9BD</color>
+    <color name="eco_on_surface">@color/ds_ink</color>
+    <color name="eco_on_surface_variant">@color/ds_ink_soft</color>
+    <color name="eco_outline">@color/ds_outline</color>
+    <color name="eco_outline_variant">@color/ds_hairline</color>
 
-    <color name="eco_error">#FFBA1A1A</color>
-    <color name="eco_on_error">#FFFFFFFF</color>
 
     <!-- Reports heatmap: LOW yellow, MEDIUM orange, HIGH red (fill drawn at about 35% opacity). -->
-    <color name="heat_low">#FFFDD835</color>
-    <color name="heat_medium">#FFFB8C00</color>
-    <color name="heat_high">#FFE53935</color>
     <color name="map_attribution_background">#CCFFFFFF</color>
 
     <!-- Air quality categories: the US EPA AQI colours (docs/thresholds.md section 1). -->
-    <color name="aqi_good">#FF00E400</color>
-    <color name="aqi_moderate">#FFFFFF00</color>
-    <color name="aqi_unhealthy_sensitive">#FFFF7E00</color>
-    <color name="aqi_unhealthy">#FFFF0000</color>
-    <color name="aqi_very_unhealthy">#FF8F3F97</color>
-    <color name="aqi_hazardous">#FF7E0023</color>
+    <color name="aqi_good">@color/ds_sev_good</color>
+    <color name="aqi_moderate">@color/ds_sev_moderate</color>
+    <color name="aqi_unhealthy_sensitive">@color/ds_sev_sensitive</color>
+    <color name="aqi_unhealthy">@color/ds_sev_unhealthy</color>
+    <color name="aqi_very_unhealthy">@color/ds_sev_very_unhealthy</color>
+    <color name="aqi_hazardous">@color/ds_sev_hazardous</color>
     <!-- Water levels (docs/thresholds.md section 2). -->
-    <color name="water_normal">#FF2E7D32</color>
-    <color name="water_caution">#FFF9A825</color>
-    <color name="water_needs_testing">#FFC62828</color>
+    <color name="water_normal">@color/ds_sev_good</color>
+    <color name="water_caution">@color/ds_sev_moderate</color>
+    <color name="water_needs_testing">@color/ds_sev_unhealthy</color>
     <!-- 24 h line charts. -->
-    <color name="chart_pm25">#FF00696E</color>
-    <color name="chart_pm10">#FFB3541E</color>
-    <color name="chart_water">#FF2C638B</color>
+    <color name="chart_pm25">@color/ds_tide</color>
+    <color name="chart_pm10">@color/ds_sev_sensitive</color>
+    <color name="chart_water">@color/ds_tide_deep</color>
     <!-- Alert severity chips. -->
-    <color name="alert_info">#FF2C638B</color>
-    <color name="alert_warning">#FFF9A825</color>
-    <color name="alert_critical">#FFC62828</color>
+    <color name="alert_info">@color/ds_sev_info</color>
+    <color name="alert_warning">@color/ds_sev_moderate</color>
+    <color name="alert_critical">@color/ds_sev_unhealthy</color>
 </resources>

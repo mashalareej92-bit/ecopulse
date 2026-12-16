@@ -1,30 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Reports list (M2): toolbar, list or loading / empty / error view, and a "New report" button. -->
+<!-- Report a problem: the list of reports (M2) with loading / empty / error states and a "New report" button. -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/eco_background"
+    android:background="@color/ds_paper"
     tools:context=".ui.reports.ReportsActivity">
 
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/appBar"
+        style="@style/Widget.Ds.AppBar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/eco_primary">
+        android:layout_height="wrap_content">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
+            style="@style/Widget.Ds.Toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="@color/eco_primary"
-            app:navigationContentDescription="@string/action_back"
-            app:navigationIcon="@drawable/ic_arrow_back"
-            app:navigationIconTint="@color/eco_on_primary"
-            app:title="@string/reports_title"
-            app:titleTextColor="@color/eco_on_primary" />
+            app:title="@string/ui_reports_title" />
 
         <!-- Thin bar while an existing list is being refreshed. -->
         <com.google.android.material.progressindicator.LinearProgressIndicator
@@ -34,8 +30,8 @@
             android:contentDescription="@string/reports_loading"
             android:indeterminate="true"
             android:visibility="gone"
-            app:indicatorColor="@color/eco_primary_container"
-            app:trackColor="@color/eco_primary" />
+            app:indicatorColor="@color/ds_amber"
+            app:trackColor="@color/ds_ink" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <FrameLayout
@@ -43,12 +39,13 @@
         android:layout_height="match_parent"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
+        <!-- The bottom padding (set in code with the nav bar) keeps the last row clear of the button. -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/list"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:paddingTop="8dp"
+            android:paddingTop="@dimen/ds_space_2"
             android:visibility="gone"
             tools:listitem="@layout/item_report"
             tools:visibility="visible" />
@@ -59,55 +56,37 @@
             android:layout_height="40dp"
             android:layout_gravity="center"
             android:contentDescription="@string/reports_loading"
-            android:indeterminateTint="@color/eco_primary"
+            android:indeterminateTint="@color/ds_tide"
             android:visibility="gone" />
 
-        <TextView
-            android:id="@+id/emptyView"
+        <include
+            android:id="@+id/emptyState"
+            layout="@layout/ds_state_empty"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:gravity="center"
-            android:padding="32dp"
-            android:text="@string/reports_empty"
-            android:textAppearance="?attr/textAppearanceBodyLarge"
-            android:textColor="@color/eco_on_surface_variant"
             android:visibility="gone" />
 
-        <LinearLayout
-            android:id="@+id/errorView"
+        <include
+            android:id="@+id/errorState"
+            layout="@layout/ds_state_error"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="32dp"
-            android:visibility="gone">
-
-            <TextView
-                android:id="@+id/errorMessage"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:textAppearance="?attr/textAppearanceBodyLarge"
-                android:textColor="@color/eco_error" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/retry"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="@string/action_retry" />
-        </LinearLayout>
+            android:visibility="gone" />
     </FrameLayout>
 
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/newReport"
+        style="@style/Widget.Material3.ExtendedFloatingActionButton.Primary"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
         android:layout_margin="@dimen/reports_fab_margin"
-        android:text="@string/reports_new"
-        app:icon="@drawable/ic_add" />
+        android:text="@string/ui_report_new"
+        android:textAppearance="@style/TextAppearance.Ds.Button"
+        app:backgroundTint="@color/ds_tide_deep"
+        app:icon="@drawable/ic_add"
+        app:iconTint="@color/ds_surface"
+        android:textColor="@color/ds_surface" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

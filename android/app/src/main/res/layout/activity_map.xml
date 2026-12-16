@@ -7,25 +7,21 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/eco_background"
+    android:background="@color/ds_paper"
     tools:context=".ui.map.MapActivity">
 
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/appBar"
+        style="@style/Widget.Ds.AppBar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/eco_primary">
+        android:layout_height="wrap_content">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
+            style="@style/Widget.Ds.Toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="@color/eco_primary"
-            app:navigationContentDescription="@string/action_back"
-            app:navigationIcon="@drawable/ic_arrow_back"
-            app:navigationIconTint="@color/eco_on_primary"
-            app:title="@string/map_title"
-            app:titleTextColor="@color/eco_on_primary" />
+            app:title="@string/ui_map_title" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <FrameLayout
@@ -39,20 +35,48 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
 
-        <!-- Controls: period, mode, number of reports loaded. -->
+        <!-- Controls: period, mode, number of reports. Chips wrap, so nothing overlaps on a narrow screen. -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_margin="8dp"
-            app:cardBackgroundColor="@color/eco_card"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="2dp">
+            android:layout_margin="@dimen/ds_space_2">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingHorizontal="8dp">
+                android:paddingHorizontal="@dimen/ds_space_3"
+                android:paddingVertical="@dimen/ds_space_1">
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/daysGroup"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:chipSpacingVertical="0dp"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipDays7"
+                        style="@style/Widget.Ds.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/map_days_7" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipDays30"
+                        style="@style/Widget.Ds.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/map_days_30" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipDays90"
+                        style="@style/Widget.Ds.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/map_days_90" />
+                </com.google.android.material.chip.ChipGroup>
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -61,70 +85,39 @@
                     android:orientation="horizontal">
 
                     <com.google.android.material.chip.ChipGroup
-                        android:id="@+id/daysGroup"
+                        android:id="@+id/modeGroup"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        app:chipSpacingVertical="0dp"
                         app:selectionRequired="true"
-                        app:singleLine="true"
                         app:singleSelection="true">
 
                         <com.google.android.material.chip.Chip
-                            android:id="@+id/chipDays7"
-                            style="@style/Widget.Material3.Chip.Filter"
+                            android:id="@+id/chipMarkers"
+                            style="@style/Widget.Ds.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/map_days_7" />
+                            android:text="@string/map_mode_markers" />
 
                         <com.google.android.material.chip.Chip
-                            android:id="@+id/chipDays30"
-                            style="@style/Widget.Material3.Chip.Filter"
+                            android:id="@+id/chipHeatmap"
+                            style="@style/Widget.Ds.Chip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/map_days_30" />
-
-                        <com.google.android.material.chip.Chip
-                            android:id="@+id/chipDays90"
-                            style="@style/Widget.Material3.Chip.Filter"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/map_days_90" />
+                            android:text="@string/map_mode_heatmap" />
                     </com.google.android.material.chip.ChipGroup>
 
                     <TextView
                         android:id="@+id/reportCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="4dp"
-                        android:textAppearance="?attr/textAppearanceLabelLarge"
-                        android:textColor="@color/eco_on_surface_variant"
+                        android:layout_marginStart="@dimen/ds_space_2"
+                        android:textAppearance="@style/TextAppearance.Ds.Label"
                         android:visibility="gone"
                         tools:text="12 reports"
                         tools:visibility="visible" />
                 </LinearLayout>
-
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/modeGroup"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:selectionRequired="true"
-                    app:singleLine="true"
-                    app:singleSelection="true">
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipMarkers"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/map_mode_markers" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipHeatmap"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/map_mode_heatmap" />
-                </com.google.android.material.chip.ChipGroup>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -134,7 +127,7 @@
             android:layout_height="40dp"
             android:layout_gravity="center"
             android:contentDescription="@string/map_loading"
-            android:indeterminateTint="@color/eco_primary"
+            android:indeterminateTint="@color/ds_tide"
             android:visibility="gone" />
 
         <!-- Error: the map stays visible around it. -->
@@ -143,52 +136,56 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:layout_marginHorizontal="24dp"
+            android:layout_marginHorizontal="@dimen/ds_space_6"
             android:visibility="gone"
-            app:cardBackgroundColor="@color/eco_card"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="2dp"
-            app:strokeColor="@color/eco_error"
-            app:strokeWidth="1dp"
             tools:visibility="visible">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
                 android:orientation="vertical"
-                android:padding="12dp">
+                android:padding="@dimen/ds_space_4">
 
                 <TextView
                     android:id="@+id/errorMessage"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textAppearance="?attr/textAppearanceBodyMedium"
-                    android:textColor="@color/eco_error"
+                    android:gravity="center"
+                    android:textAppearance="@style/TextAppearance.Ds.BodyLarge"
                     tools:text="Cannot reach the server." />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/retry"
-                    style="@style/Widget.Material3.Button.TextButton"
+                    style="@style/Widget.Ds.Button.Secondary"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="end"
+                    android:layout_marginTop="@dimen/ds_space_3"
                     android:text="@string/action_retry" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <TextView
+        <!-- Nothing reported in this period. -->
+        <com.google.android.material.card.MaterialCardView
             android:id="@+id/emptyView"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:background="@color/eco_card"
-            android:elevation="2dp"
-            android:paddingHorizontal="16dp"
-            android:paddingVertical="10dp"
-            android:text="@string/map_empty"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="@color/eco_on_surface"
-            android:visibility="gone" />
+            android:layout_marginHorizontal="@dimen/ds_space_6"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:drawablePadding="@dimen/ds_space_3"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="@dimen/ds_space_4"
+                android:paddingVertical="@dimen/ds_space_3"
+                android:text="@string/map_empty"
+                android:textAppearance="@style/TextAppearance.Ds.Subtitle"
+                app:drawableStartCompat="@drawable/ic_ds_map"
+                app:drawableTint="@color/ds_tide" />
+        </com.google.android.material.card.MaterialCardView>
 
         <!-- Heatmap legend, only in heatmap mode. -->
         <com.google.android.material.card.MaterialCardView
@@ -196,62 +193,58 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|start"
-            android:layout_marginStart="8dp"
-            android:layout_marginBottom="28dp"
+            android:layout_marginStart="@dimen/ds_space_2"
+            android:layout_marginBottom="@dimen/ds_space_8"
             android:visibility="gone"
-            app:cardBackgroundColor="@color/eco_card"
-            app:cardCornerRadius="8dp"
-            app:cardElevation="2dp"
             tools:visibility="visible">
 
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="8dp">
+                android:padding="@dimen/ds_space_3">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/map_legend_title"
-                    android:textAppearance="?attr/textAppearanceLabelMedium"
-                    android:textColor="@color/eco_on_surface" />
+                    android:textAppearance="@style/TextAppearance.Ds.Overline" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:drawablePadding="6dp"
+                    android:layout_marginTop="@dimen/ds_space_1"
+                    android:drawablePadding="@dimen/ds_space_2"
                     android:gravity="center_vertical"
                     android:text="@string/map_legend_low"
-                    android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:textColor="@color/eco_on_surface"
+                    android:textAppearance="@style/TextAppearance.Ds.Caption"
+                    android:textColor="@color/ds_ink"
                     app:drawableStartCompat="@drawable/bg_legend_dot"
-                    app:drawableTint="@color/heat_low" />
+                    app:drawableTint="@color/ds_sev_moderate" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:drawablePadding="6dp"
+                    android:layout_marginTop="@dimen/ds_space_1"
+                    android:drawablePadding="@dimen/ds_space_2"
                     android:gravity="center_vertical"
                     android:text="@string/map_legend_medium"
-                    android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:textColor="@color/eco_on_surface"
+                    android:textAppearance="@style/TextAppearance.Ds.Caption"
+                    android:textColor="@color/ds_ink"
                     app:drawableStartCompat="@drawable/bg_legend_dot"
-                    app:drawableTint="@color/heat_medium" />
+                    app:drawableTint="@color/ds_sev_sensitive" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:drawablePadding="6dp"
+                    android:layout_marginTop="@dimen/ds_space_1"
+                    android:drawablePadding="@dimen/ds_space_2"
                     android:gravity="center_vertical"
                     android:text="@string/map_legend_high"
-                    android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:textColor="@color/eco_on_surface"
+                    android:textAppearance="@style/TextAppearance.Ds.Caption"
+                    android:textColor="@color/ds_ink"
                     app:drawableStartCompat="@drawable/bg_legend_dot"
-                    app:drawableTint="@color/heat_high" />
+                    app:drawableTint="@color/ds_sev_unhealthy" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -260,24 +253,27 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|end"
-            android:layout_marginEnd="12dp"
-            android:layout_marginBottom="28dp"
+            android:layout_marginEnd="@dimen/ds_space_3"
+            android:layout_marginBottom="@dimen/ds_space_8"
             android:contentDescription="@string/map_my_location"
-            app:fabSize="mini"
-            app:srcCompat="@drawable/ic_my_location" />
+            app:backgroundTint="@color/ds_surface"
+            app:elevation="2dp"
+            app:fabSize="normal"
+            app:srcCompat="@drawable/ic_ds_location"
+            app:tint="@color/ds_tide_deep" />
 
         <!-- Required by the tile licences; MapActivity sets the text to match the tile source. -->
         <TextView
             android:id="@+id/attribution"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="bottom|center_horizontal"
-            android:layout_marginBottom="4dp"
+            android:layout_gravity="bottom|start"
+            android:layout_marginStart="@dimen/ds_space_2"
+            android:layout_marginBottom="@dimen/ds_space_1"
             android:background="@color/map_attribution_background"
-            android:paddingHorizontal="6dp"
-            android:paddingVertical="1dp"
+            android:paddingHorizontal="@dimen/ds_space_2"
+            android:paddingVertical="2dp"
             android:text="@string/map_attribution"
-            android:textAppearance="?attr/textAppearanceLabelSmall"
-            android:textColor="@color/eco_on_surface" />
+            android:textAppearance="@style/TextAppearance.Ds.LabelSmall" />
     </FrameLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

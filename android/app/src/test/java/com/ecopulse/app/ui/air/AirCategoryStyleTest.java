@@ -11,7 +11,7 @@ import org.junit.Test;
 /** Plain JVM test: air category labels and colours (docs/thresholds.md section 1). */
 public class AirCategoryStyleTest {
 
-    /** Same order as R.array.air_category_labels in strings.xml. */
+    /** Same order as R.array.ui_air_category_labels in strings_ui.xml. */
     private static final String[] LABELS = {"Good", "Moderate", "Unhealthy for sensitive groups",
             "Unhealthy", "Very unhealthy", "Hazardous"};
 

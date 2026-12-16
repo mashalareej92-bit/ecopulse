@@ -1,9 +1,8 @@
 package com.ecopulse.app.ui.water;
 
-import android.content.res.ColorStateList;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
@@ -16,18 +15,25 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.ecopulse.app.R;
+import com.ecopulse.app.ui.alerts.AlertBanner;
+import com.ecopulse.app.ui.alerts.AlertBannerView;
+import com.ecopulse.app.ui.alerts.AlertsActivity;
+import com.ecopulse.app.ui.alerts.AlertsViewModel;
 import com.ecopulse.app.databinding.ActivityWaterBinding;
 import com.ecopulse.app.databinding.ItemWaterFlagBinding;
 import com.ecopulse.app.network.dto.StationDto;
 import com.ecopulse.app.network.dto.WaterReadingDto;
 import com.ecopulse.app.ui.common.AdviceCard;
 import com.ecopulse.app.ui.common.LineChartView;
+import com.ecopulse.app.ui.common.Motion;
 import com.ecopulse.app.ui.common.PakistanTime;
+import com.ecopulse.app.ui.common.TimeAxis;
 import com.ecopulse.app.ui.common.ReadingFormat;
 import com.ecopulse.app.ui.common.ReadingsScreenState;
 import com.ecopulse.app.ui.common.StationPicker;
 import com.ecopulse.app.ui.common.UiState;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -38,12 +44,17 @@ import java.util.Locale;
  */
 public class WaterActivity extends AppCompatActivity {
 
+    /** Optional: the station to open on (Home passes the home station). */
+    public static final String EXTRA_STATION_ID = "com.ecopulse.app.extra.STATION_ID";
+
     private ActivityWaterBinding binding;
     private WaterViewModel viewModel;
+    private AlertsViewModel alerts;
     private StationPicker picker;
     private String[] levelLabels;
     private String[] parameterLabels;
     private String[][] adviceText;
+    private static final int MAX_CHART_POINTS = 150;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -73,10 +84,38 @@ public class WaterActivity extends AppCompatActivity {
             render();
         });
 
-        viewModel.getStations().observe(this, s -> render());
-        viewModel.getLatest().observe(this, s -> render());
+        viewModel.getStations().observe(this, s -> { render(); renderAlertStrip(); });
+        viewModel.getLatest().observe(this, s -> { render(); renderAlertStrip(); });
         viewModel.getHistory().observe(this, s -> render());
+        long station = getIntent().getLongExtra(EXTRA_STATION_ID, -1);
+        if (savedInstanceState == null && station >= 0) viewModel.selectStation(station);
         viewModel.start();
+
+        alerts = new ViewModelProvider(this).get(AlertsViewModel.class);
+        alerts.getAlerts().observe(this, s -> renderAlertStrip());
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        // A failed or slow alerts call only hides the strip; it never touches the screen.
+        alerts.load();
+    }
+
+    /** An unread WATER alert for the selected station, if any; otherwise nothing. */
+    private void renderAlertStrip() {
+        String station = null;
+        UiState<List<StationDto>> stations = viewModel.getStations().getValue();
+        if (stations != null && stations.getData() != null) {
+            for (StationDto s : stations.getData()) {
+                if (s.getId() == viewModel.getStationId()) station = s.getName();
+            }
+        }
+        AlertBanner banner = AlertBanner.of(alerts.getAlerts().getValue(), alerts.getLastPage(),
+                alerts.getLocallyRead().getValue() == null ? Collections.<Long>emptySet()
+                        : alerts.getLocallyRead().getValue(), AlertBanner.TYPE_WATER, station);
+        AlertBannerView.bind(binding.alertStrip, banner, false,
+                v -> startActivity(new Intent(this, AlertsActivity.class)));
     }
 
     private void render() {
@@ -88,7 +127,9 @@ public class WaterActivity extends AppCompatActivity {
         picker.setEnabled(state.pickerEnabled);
         if (state.pickerEnabled && stations != null) picker.show(stations.getData(), viewModel.getStationId());
 
-        binding.progress.setVisibility(state.main == ReadingsScreenState.Main.LOADING ? View.VISIBLE : View.GONE);
+        boolean loadingMain = state.main == ReadingsScreenState.Main.LOADING;
+        binding.progress.setVisibility(loadingMain ? View.VISIBLE : View.GONE);
+        Motion.pulse(binding.loadingState.getRoot(), loadingMain);
         binding.messageCard.setVisibility(state.main == ReadingsScreenState.Main.MESSAGE ? View.VISIBLE : View.GONE);
         binding.currentCard.setVisibility(state.main == ReadingsScreenState.Main.READING ? View.VISIBLE : View.GONE);
         if (state.main == ReadingsScreenState.Main.MESSAGE) binding.message.setText(messageText(state));
@@ -105,6 +146,7 @@ public class WaterActivity extends AppCompatActivity {
         boolean chart = state.history == ReadingsScreenState.History.CHART;
         binding.chart.setVisibility(chart ? View.VISIBLE : View.GONE);
         binding.parameterGroup.setVisibility(chart ? View.VISIBLE : View.GONE);
+        if (!chart) binding.historySummary.setVisibility(View.GONE);
         boolean empty = state.history == ReadingsScreenState.History.EMPTY;
         boolean failed = state.history == ReadingsScreenState.History.ERROR;
         binding.historyMessage.setVisibility(empty || failed ? View.VISIBLE : View.GONE);
@@ -128,13 +170,17 @@ public class WaterActivity extends AppCompatActivity {
         binding.updated.setVisibility(time == null ? View.GONE : View.VISIBLE);
         if (time != null) binding.updated.setText(getString(R.string.reading_updated, time));
 
-        stylePill(binding.status, r.getStatus());
-        binding.status.setText(WaterLevelStyle.levelLabel(r.getStatus(), levelLabels));
+        int statusColor = ContextCompat.getColor(this, WaterLevelStyle.color(r.getStatus()));
+        String statusLabel = WaterLevelStyle.levelLabel(r.getStatus(), levelLabels);
+        binding.status.setStatus(statusLabel, statusColor);
+        binding.statusStripe.setBackgroundColor(statusColor);
+        binding.currentCard.setContentDescription(getString(R.string.ui_water_card_description, statusLabel));
 
         List<WaterReadingDto.Flag> flags = r.getFlags();
-        showFlag(binding.flagPh, flags, "PH", R.string.water_value_ph, locale);
-        showFlag(binding.flagTds, flags, "TDS", R.string.water_value_tds, locale);
-        showFlag(binding.flagTurbidity, flags, "TURBIDITY", R.string.water_value_turbidity, locale);
+        showFlag(binding.flagPh, flags, "PH", R.string.water_value_ph, R.string.ui_water_explain_ph, locale);
+        showFlag(binding.flagTds, flags, "TDS", R.string.water_value_tds, R.string.ui_water_explain_tds, locale);
+        showFlag(binding.flagTurbidity, flags, "TURBIDITY", R.string.water_value_turbidity,
+                R.string.ui_water_explain_turbidity, locale);
 
         // The server's text wins when present; the layout already shows the same text from strings.xml.
         String disclaimer = r.getDisclaimer();
@@ -142,29 +188,32 @@ public class WaterActivity extends AppCompatActivity {
     }
 
     private void showFlag(@NonNull ItemWaterFlagBinding row, @NonNull List<WaterReadingDto.Flag> flags,
-                          @NonNull String parameter, @StringRes int valueFormat, @NonNull Locale locale) {
+                          @NonNull String parameter, @StringRes int valueFormat, @StringRes int explanation,
+                          @NonNull Locale locale) {
         WaterReadingDto.Flag flag = WaterLevelStyle.flagFor(flags, parameter);
         row.getRoot().setVisibility(flag == null ? View.GONE : View.VISIBLE);
         if (flag == null) return;
         row.parameter.setText(WaterLevelStyle.parameterLabel(parameter, parameterLabels));
         row.value.setText(getString(valueFormat, formatValue(parameter, flag.getValue(), locale)));
-        row.level.setText(WaterLevelStyle.levelLabel(flag.getLevel(), levelLabels));
-        stylePill(row.level, flag.getLevel());
+        row.explain.setText(explanation);
+        row.level.setStatus(WaterLevelStyle.levelLabel(flag.getLevel(), levelLabels),
+                ContextCompat.getColor(this, WaterLevelStyle.color(flag.getLevel())));
         String note = flag.getNote();
         row.note.setVisibility(note == null || note.isEmpty() ? View.GONE : View.VISIBLE);
         row.note.setText(note);
     }
 
-    private void stylePill(@NonNull TextView pill, String level) {
-        pill.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, WaterLevelStyle.color(level))));
-        pill.setTextColor(ContextCompat.getColor(this, WaterLevelStyle.textColor(level)));
-    }
-
-    private void showHistory(@NonNull List<WaterReadingDto> rows) {
+    private void showHistory(@NonNull List<WaterReadingDto> all) {
         Locale locale = Locale.getDefault();
         String parameter = viewModel.getChartParameter();
+        int[] kept = TimeAxis.thin(all.size(), MAX_CHART_POINTS);
+        List<WaterReadingDto> rows = new ArrayList<>(kept.length);
+        for (int i : kept) rows.add(all.get(i));
+        long[] times = new long[rows.size()];
+        for (int i = 0; i < times.length; i++) times[i] = TimeAxis.millis(rows.get(i).getRecordedAt());
+
         float[] values = ReadingFormat.values(rows, r -> WaterLevelStyle.valueOf(r, parameter));
-        binding.chart.setData(ReadingFormat.timeLabels(rows, WaterReadingDto::getRecordedAt, locale),
+        binding.chart.setTimedData(TimeAxis.fractions(times), TimeAxis.ticks(times, locale),
                 Collections.singletonList(
                         new LineChartView.Series(ContextCompat.getColor(this, R.color.chart_water), values)));
 
@@ -172,6 +221,10 @@ public class WaterActivity extends AppCompatActivity {
         @StringRes int unit = valueFormatFor(parameter);
         binding.chart.setContentDescription(getString(R.string.water_chart_description,
                 WaterLevelStyle.parameterLabel(parameter, parameterLabels), rows.size(),
+                getString(unit, formatValue(parameter, range[0], locale)),
+                getString(unit, formatValue(parameter, range[1], locale))));
+        binding.historySummary.setVisibility(Float.isNaN(range[0]) ? View.GONE : View.VISIBLE);
+        binding.historySummary.setText(getString(R.string.ui_water_summary,
                 getString(unit, formatValue(parameter, range[0], locale)),
                 getString(unit, formatValue(parameter, range[1], locale))));
     }

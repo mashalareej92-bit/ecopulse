@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 4dp grid. -->
+<resources>
+    <dimen name="ds_space_1">4dp</dimen>
+    <dimen name="ds_space_2">8dp</dimen>
+    <dimen name="ds_space_3">12dp</dimen>
+    <dimen name="ds_space_4">16dp</dimen>
+    <dimen name="ds_space_5">20dp</dimen>
+    <dimen name="ds_space_6">24dp</dimen>
+    <dimen name="ds_space_7">32dp</dimen>
+    <dimen name="ds_space_8">48dp</dimen>
+    <dimen name="ds_radius">12dp</dimen>
+    <dimen name="ds_radius_pill">999dp</dimen>
+    <dimen name="ds_hairline_width">1dp</dimen>
+    <dimen name="ds_touch">48dp</dimen>
+    <dimen name="ds_icon">24dp</dimen>
+</resources>

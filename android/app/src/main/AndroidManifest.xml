@@ -20,9 +20,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.EcoPulse">
         <activity
-            android:name=".ui.home.MainActivity"
+            android:name=".ui.splash.SplashActivity"
             android:exported="true"
-            android:windowSoftInputMode="adjustResize">
+            android:theme="@style/Theme.EcoPulse.Splash">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -30,10 +30,31 @@
             </intent-filter>
         </activity>
         <activity
+            android:name=".ui.home.MainActivity"
+            android:exported="false"
+            android:theme="@style/Theme.EcoPulse"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.onboarding.OnboardingActivity"
+            android:exported="false" />
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+        <activity
             android:name=".ui.rainwater.RainwaterActivity"
             android:exported="false"
             android:parentActivityName=".ui.home.MainActivity"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.rainwater.LocationPickerActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.rainwater.RainwaterActivity" />
         <activity
             android:name=".ui.reports.ReportsActivity"
             android:exported="false"

@@ -1,7 +1,6 @@
 package com.ecopulse.app.ui.plantation;
 
 import android.content.Context;
-import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -61,10 +60,8 @@ public class SpeciesAdapter extends ListAdapter<SpeciesDto, SpeciesAdapter.Holde
         int label = FitText.verdictLabel(s.getFit());
         b.fitChip.setVisibility(label == 0 ? View.GONE : View.VISIBLE);
         if (label != 0) {
-            b.fitChip.setText(label);
-            b.fitChip.setBackgroundTintList(ColorStateList.valueOf(
-                    ContextCompat.getColor(context, FitText.verdictColor(s.getFit()))));
-            b.fitChip.setTextColor(ContextCompat.getColor(context, FitText.verdictTextColor(s.getFit())));
+            b.fitChip.setStatus(context.getString(label),
+                    ContextCompat.getColor(context, FitText.verdictColor(s.getFit())));
         }
         List<String> reasons = new ArrayList<>();
         for (int res : FitText.reasonStrings(s.getFitReasons())) reasons.add(context.getString(res));

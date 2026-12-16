@@ -102,7 +102,7 @@
     <string name="notif_permission_message">EcoPulse can notify you when an air or water alert arrives for your home station.</string>
     <string name="notif_permission_allow">Allow</string>
     <string name="notif_permission_later">Not now</string>
-    <string name="notif_permission_denied">Notifications stay off. You can turn them on in Settings.</string>
+    <string name="notif_permission_denied">Notifications stay off. You can turn them on later in My Area.</string>
     <string name="settings_notifications">Notifications</string>
     <string name="settings_notifications_help">Checks for new alerts about every 15 minutes, and when you open the app. It is not instant.</string>
     <string name="settings_notifications_blocked">Notifications are blocked for EcoPulse in your phone settings, so no alerts will appear.</string>
@@ -140,8 +140,8 @@
     </string-array>
     <string name="plantation_reason_season_now">It is planting season</string>
     <string name="plantation_reason_plan_ahead">Not planting season yet</string>
-    <string name="plantation_reason_tolerates_pollution">Copes well with polluted air like at your station</string>
-    <string name="plantation_reason_sensitive_pollution">Sensitive to polluted air like at your station</string>
+    <string name="plantation_reason_tolerates_pollution">Copes well with polluted air like at your home station</string>
+    <string name="plantation_reason_sensitive_pollution">Sensitive to polluted air like at your home station</string>
     <string name="plantation_reason_suits_soil">Suits the soil you chose</string>
     <string name="plantation_reason_poor_soil">Not a good match for the soil you chose</string>
     <string name="plantation_reason_needs_water_dry">Needs a lot of water and the week ahead is dry</string>

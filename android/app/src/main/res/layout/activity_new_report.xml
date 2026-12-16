@@ -1,30 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- New report (M1): category, description with counter, location, optional photo, Submit. -->
+<!-- Report a problem, as one flow: what, describe, where, photo, send. -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/eco_background"
+    android:background="@color/ds_paper"
     tools:context=".ui.reports.NewReportActivity">
 
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/appBar"
+        style="@style/Widget.Ds.AppBar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/eco_primary">
+        android:layout_height="wrap_content">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
+            style="@style/Widget.Ds.Toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="@color/eco_primary"
-            app:navigationContentDescription="@string/action_back"
-            app:navigationIcon="@drawable/ic_arrow_back"
-            app:navigationIconTint="@color/eco_on_primary"
-            app:title="@string/new_report_title"
-            app:titleTextColor="@color/eco_on_primary" />
+            app:title="@string/ui_report_new_title" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView
@@ -38,173 +34,275 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:padding="@dimen/ds_space_4">
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/categoryLayout"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+            <!-- Step -->
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/new_report_category_hint">
+                android:layout_marginBottom="@dimen/ds_space_3">
 
-                <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                    android:id="@+id/category"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="none" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:orientation="vertical"
+                    android:padding="@dimen/ds_space_4">
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/descriptionLayout"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:accessibilityHeading="true"
+                        android:text="@string/ui_step_what"
+                        android:textAppearance="@style/TextAppearance.Ds.Title" />
+
+                    <GridLayout
+                        android:id="@+id/categoryTiles"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/ds_space_3" />
+
+                    <TextView
+                        android:id="@+id/categoryError"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/ds_space_1"
+                        android:textAppearance="@style/TextAppearance.Ds.Caption"
+                        android:textColor="@color/ds_error"
+                        android:visibility="gone" />
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Step -->
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:hint="@string/new_report_description_hint"
-                app:counterEnabled="true"
-                app:counterMaxLength="1000"
-                app:helperText="@string/new_report_description_helper">
+                android:layout_marginBottom="@dimen/ds_space_3">
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/description"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="top|start"
-                    android:inputType="textMultiLine|textCapSentences"
-                    android:maxLength="1000"
-                    android:minLines="3" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:orientation="vertical"
+                    android:padding="@dimen/ds_space_4">
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/new_report_section_location"
-                android:textAppearance="?attr/textAppearanceTitleMedium"
-                android:textColor="@color/eco_on_surface" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:baselineAligned="false"
-                android:orientation="horizontal">
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/latitudeLayout"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
-                    android:layout_weight="1"
-                    android:hint="@string/new_report_latitude_hint">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/latitude"
+                    <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:imeOptions="actionNext"
-                        android:inputType="numberDecimal|numberSigned"
-                        android:maxLength="12" />
-                </com.google.android.material.textfield.TextInputLayout>
+                        android:accessibilityHeading="true"
+                        android:text="@string/ui_step_describe"
+                        android:textAppearance="@style/TextAppearance.Ds.Title" />
 
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/longitudeLayout"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:layout_weight="1"
-                    android:hint="@string/new_report_longitude_hint">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/longitude"
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/descriptionLayout"
+                        style="@style/Widget.Ds.TextInput"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:imeOptions="actionDone"
-                        android:inputType="numberDecimal|numberSigned"
-                        android:maxLength="12" />
-                </com.google.android.material.textfield.TextInputLayout>
-            </LinearLayout>
+                        android:layout_marginTop="@dimen/ds_space_3"
+                        android:hint="@string/new_report_description_hint"
+                        app:counterEnabled="true"
+                        app:counterMaxLength="1000"
+                        app:helperText="@string/new_report_description_helper">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/useLocation"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="@string/new_report_use_my_location" />
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/description"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="top"
+                            android:inputType="textMultiLine|textCapSentences"
+                            android:minLines="4"
+                            android:saveEnabled="false" />
+                    </com.google.android.material.textfield.TextInputLayout>
 
-            <TextView
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Step -->
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/new_report_section_photo"
-                android:textAppearance="?attr/textAppearanceTitleMedium"
-                android:textColor="@color/eco_on_surface" />
+                android:layout_marginBottom="@dimen/ds_space_3">
 
-            <LinearLayout
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/ds_space_4">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:accessibilityHeading="true"
+                        android:text="@string/ui_step_where"
+                        android:textAppearance="@style/TextAppearance.Ds.Title" />
+
+                    <TextView
+                        android:id="@+id/placeLine"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/ds_space_3"
+                        android:drawablePadding="@dimen/ds_space_2"
+                        android:gravity="center_vertical"
+                        android:minHeight="@dimen/ds_touch"
+                        android:textAppearance="@style/TextAppearance.Ds.Subtitle"
+                        app:drawableStartCompat="@drawable/ic_ds_location"
+                        app:drawableTint="@color/ds_tide"
+                        tools:text="Your location" />
+
+                    <TextView
+                        android:id="@+id/placeCoordinates"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.Ds.Caption"
+                        tools:text="33.68440, 73.04790" />
+
+                    <TextView
+                        android:id="@+id/locationError"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/ds_space_1"
+                        android:textAppearance="@style/TextAppearance.Ds.Caption"
+                        android:textColor="@color/ds_error"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/ds_space_3"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/useLocation"
+                            style="@style/Widget.Ds.Button.Secondary"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="@dimen/ds_space_1"
+                            android:layout_weight="1"
+                            android:text="@string/new_report_use_my_location" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/pickOnMap"
+                            style="@style/Widget.Ds.Button.Secondary"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/ds_space_1"
+                            android:layout_weight="1"
+                            android:text="@string/rainwater_pick_on_map" />
+                    </LinearLayout>
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Step -->
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:layout_marginBottom="@dimen/ds_space_3">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/addPhoto"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/new_report_add_photo" />
+                    android:orientation="vertical"
+                    android:padding="@dimen/ds_space_4">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/removePhoto"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:text="@string/new_report_remove_photo"
-                    android:visibility="gone"
-                    tools:visibility="visible" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:accessibilityHeading="true"
+                        android:text="@string/ui_step_photo"
+                        android:textAppearance="@style/TextAppearance.Ds.Title" />
 
-                <ProgressBar
-                    android:id="@+id/photoProgress"
-                    style="?android:attr/progressBarStyleSmall"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:layout_marginStart="12dp"
-                    android:contentDescription="@string/new_report_photo_processing"
-                    android:indeterminateTint="@color/eco_primary"
-                    android:visibility="gone" />
-            </LinearLayout>
+                    <ImageView
+                        android:id="@+id/thumbnail"
+                        android:layout_width="match_parent"
+                        android:layout_height="180dp"
+                        android:layout_marginTop="@dimen/ds_space_3"
+                        android:background="@color/ds_surface_sunken"
+                        android:contentDescription="@string/new_report_photo_preview"
+                        android:scaleType="centerCrop"
+                        android:visibility="gone" />
 
-            <ImageView
-                android:id="@+id/thumbnail"
-                android:layout_width="160dp"
-                android:layout_height="160dp"
-                android:layout_marginTop="8dp"
-                android:background="@color/eco_surface_variant"
-                android:contentDescription="@string/new_report_photo_preview"
-                android:scaleType="centerCrop"
-                android:visibility="gone"
-                tools:visibility="visible" />
+                    <TextView
+                        android:id="@+id/photoError"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/ds_space_2"
+                        android:text="@string/new_report_photo_failed"
+                        android:textAppearance="@style/TextAppearance.Ds.Caption"
+                        android:textColor="@color/ds_error"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/ds_space_3"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/takePhoto"
+                            style="@style/Widget.Ds.Button.Secondary"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="@dimen/ds_space_1"
+                            android:layout_weight="1"
+                            android:text="@string/ui_photo_camera"
+                            app:icon="@drawable/ic_ds_camera" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/addPhoto"
+                            style="@style/Widget.Ds.Button.Secondary"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/ds_space_1"
+                            android:layout_weight="1"
+                            android:text="@string/ui_photo_gallery"
+                            app:icon="@drawable/ic_ds_gallery" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/removePhoto"
+                            style="@style/Widget.Ds.Button.Text"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/new_report_remove_photo"
+                            android:visibility="gone" />
+
+                        <ProgressBar
+                            android:id="@+id/photoProgress"
+                            style="?android:attr/progressBarStyleSmall"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_marginStart="@dimen/ds_space_2"
+                            android:contentDescription="@string/new_report_photo_processing"
+                            android:indeterminateTint="@color/ds_tide"
+                            android:visibility="gone" />
+                    </LinearLayout>
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <TextView
                 android:id="@+id/submitError"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:textColor="@color/eco_error"
+                android:layout_marginBottom="@dimen/ds_space_2"
+                android:drawablePadding="@dimen/ds_space_2"
+                android:textAppearance="@style/TextAppearance.Ds.BodyLarge"
+                android:textColor="@color/ds_error"
                 android:visibility="gone"
-                tools:text="Photo must be a JPEG or PNG image"
-                tools:visibility="visible" />
+                tools:text="The photo is too large." />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/submit"
+                style="@style/Widget.Ds.Button"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
                 android:text="@string/new_report_submit" />
 
             <ProgressBar
@@ -212,9 +310,9 @@
                 android:layout_width="32dp"
                 android:layout_height="32dp"
                 android:layout_gravity="center_horizontal"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="@dimen/ds_space_3"
                 android:contentDescription="@string/new_report_submitting"
-                android:indeterminateTint="@color/eco_primary"
+                android:indeterminateTint="@color/ds_tide"
                 android:visibility="gone" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

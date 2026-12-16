@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- EcoPulse design system, "field-station instrument": warm paper, deep ink, one cool accent.
+     The older eco_*, aqi_*, water_* and alert_* names in colors.xml point here. -->
+<resources>
+    <color name="ds_paper">#FFF5F3EC</color>
+    <color name="ds_surface">#FFFFFFFF</color>
+    <color name="ds_surface_sunken">#FFECE9DF</color>
+    <color name="ds_ink">#FF0F2A33</color>
+    <color name="ds_ink_soft">#FF4A6068</color>
+    <color name="ds_hairline">#FFDAD6CA</color>
+    <!-- Borders of controls: at least 3:1 on paper. -->
+    <color name="ds_outline">#FF6F7F85</color>
+    <color name="ds_tide">#FF1F6F8B</color>
+    <color name="ds_tide_deep">#FF154B5F</color>
+    <color name="ds_lichen">#FFDCE7DF</color>
+    <color name="ds_amber">#FFE39B2D</color>
+    <color name="ds_on_ink_soft">#FFC5D3D6</color>
+    <color name="ds_error">#FFB3362F</color>
+    <color name="ds_ripple">#1F1F6F8B</color>
+
+    <!-- Severity scale. Always shown with a text label. "good" is tuned so black and white both reach 4.5:1,
+         "unhealthy" slightly darker than the brief so white text reaches 4.5:1. -->
+    <color name="ds_sev_good">#FF2C8553</color>
+    <color name="ds_sev_moderate">#FFD6A21E</color>
+    <color name="ds_sev_sensitive">#FFE07B24</color>
+    <color name="ds_sev_unhealthy">#FFC93C3C</color>
+    <color name="ds_sev_very_unhealthy">#FF8E3B8F</color>
+    <color name="ds_sev_hazardous">#FF6B1F2A</color>
+    <color name="ds_sev_info">#FF1F6F8B</color>
+</resources>

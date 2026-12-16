@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Surface with a hairline border and a ripple on press. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/ds_ripple">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/ds_surface" />
+            <stroke android:width="@dimen/ds_hairline_width" android:color="@color/ds_hairline" />
+            <corners android:radius="@dimen/ds_radius" />
+        </shape>
+    </item>
+</ripple>

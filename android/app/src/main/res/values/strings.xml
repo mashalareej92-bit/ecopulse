@@ -2,29 +2,12 @@
     <string name="app_name">EcoPulse</string>
 
     <!-- Home -->
-    <string name="home_title">EcoPulse</string>
-    <string name="home_greeting_named">Hello, %1$s</string>
-    <string name="home_greeting_default">Welcome to EcoPulse</string>
-    <string name="home_tagline">Monitor your environment, act locally.</string>
-    <string name="home_loading">Loading your profile</string>
     <string name="action_retry">Retry</string>
-    <string name="coming_soon">Coming soon</string>
 
     <!-- Home feature cards -->
-    <string name="feature_air_title">Air Quality</string>
-    <string name="feature_air_subtitle">PM2.5 and PM10 near you</string>
-    <string name="feature_water_title">Water Quality</string>
-    <string name="feature_water_subtitle">pH, TDS and turbidity</string>
-    <string name="feature_plantation_title">Plantation Advisor</string>
-    <string name="feature_plantation_subtitle">What to plant and when</string>
-    <string name="feature_rainwater_title">Rainwater Calculator</string>
-    <string name="feature_rainwater_subtitle">Estimate your harvest</string>
-    <string name="feature_reports_title">Pollution Reports</string>
-    <string name="feature_reports_subtitle">Report and view hotspots</string>
 
     <!-- Rainwater calculator -->
     <string name="action_back">Back</string>
-    <string name="rainwater_title">Rainwater Calculator</string>
     <string name="rainwater_section_roof">Your roof</string>
     <string name="rainwater_roof_area_hint">Roof area (m²)</string>
     <string name="rainwater_roof_area_helper">1 to 5000 m²</string>
@@ -36,19 +19,12 @@
         <item>Other</item>
     </string-array>
     <string name="rainwater_section_location">Location</string>
-    <string name="rainwater_latitude_hint">Latitude</string>
-    <string name="rainwater_longitude_hint">Longitude</string>
     <string name="rainwater_use_my_location">Use my location</string>
-    <string name="rainwater_location_denied">Location permission denied. Using the coordinates above.</string>
-    <string name="rainwater_location_unavailable">Location not available right now. Using the coordinates above.</string>
-    <string name="rainwater_location_filled">Location filled in from your device.</string>
-    <string name="rainwater_manual_switch">Enter rainfall manually</string>
     <string name="rainwater_forecast_note">Uses the 7-day rainfall forecast for this location.</string>
     <string name="rainwater_manual_rainfall_hint">Rainfall (mm)</string>
     <string name="rainwater_manual_rainfall_helper">0 to 1000 mm</string>
     <string name="rainwater_calculate">Calculate</string>
     <string name="rainwater_idle_hint">Enter your roof details and tap Calculate.</string>
-    <string name="rainwater_loading">Calculating</string>
 
     <string name="rainwater_error_required">Required</string>
     <string name="rainwater_error_not_a_number">Enter a number</string>
@@ -63,7 +39,7 @@
     <string name="rainwater_litres">%1$s L</string>
     <string name="rainwater_suggested_tank">Suggested tank: %1$s L</string>
     <string name="rainwater_total_rainfall">Total rainfall: %1$s mm</string>
-    <string name="rainwater_runoff_factor">Runoff factor: %1$s</string>
+    <string name="rainwater_runoff_factor">Runoff factor (share of rain that reaches the tank): %1$s</string>
     <string name="rainwater_source_forecast">Live forecast</string>
     <string name="rainwater_source_cached">Saved forecast (offline)</string>
     <string name="rainwater_source_manual">Manual rainfall</string>
@@ -80,27 +56,14 @@
         <item>Industrial</item>
         <item>Other</item>
     </string-array>
-    <string name="reports_title">Pollution Reports</string>
-    <string name="reports_new">New report</string>
     <string name="reports_loading">Loading reports</string>
     <string name="reports_empty">No reports yet. Be the first.</string>
     <string name="reports_item_meta">%1$s · %2$s</string>
     <string name="reports_item_has_photo">Has a photo</string>
 
-    <string name="new_report_title">New Report</string>
-    <string name="new_report_category_hint">Category</string>
     <string name="new_report_description_hint">Description</string>
     <string name="new_report_description_helper">10 to 1000 characters</string>
-    <string name="new_report_section_location">Location</string>
-    <string name="new_report_latitude_hint">Latitude</string>
-    <string name="new_report_longitude_hint">Longitude</string>
     <string name="new_report_use_my_location">Use my location</string>
-    <string name="new_report_location_denied">Location permission denied. Using the coordinates above.</string>
-    <string name="new_report_location_unavailable">Location not available right now. Using the coordinates above.</string>
-    <string name="new_report_location_filled">Location filled in from your device.</string>
-    <string name="new_report_section_photo">Photo (optional)</string>
-    <string name="new_report_add_photo">Add photo</string>
-    <string name="new_report_change_photo">Change photo</string>
     <string name="new_report_remove_photo">Remove photo</string>
     <string name="new_report_photo_preview">Selected photo</string>
     <string name="new_report_photo_processing">Preparing photo</string>
@@ -127,7 +90,6 @@
 
     <!-- Reports map -->
     <string name="reports_action_map">Map</string>
-    <string name="map_title">Reports Map</string>
     <string name="map_loading">Loading reports</string>
     <string name="map_days_7">7 days</string>
     <string name="map_days_30">30 days</string>
@@ -155,7 +117,7 @@
     <string name="map_attribution_carto">© OpenStreetMap contributors © CARTO</string>
 
     <!-- Air and Water screens (Q1/Q2, W1/W2) -->
-    <string name="label_simulated">SIMULATED</string>
+    <string name="label_simulated">Simulated</string>
     <string name="station_hint">Station</string>
     <string name="stations_empty">No stations are available yet.</string>
     <string name="reading_none_yet">No readings yet for this station. New simulated readings arrive every 2 minutes.</string>
@@ -163,35 +125,14 @@
     <string name="history_title">Last 24 hours</string>
     <string name="history_empty">No readings in the last 24 hours.</string>
 
-    <string name="air_title">Air Quality</string>
-    <string name="air_current_title">Current air quality</string>
     <string name="air_pm25_label">PM2.5</string>
     <string name="air_pm10_label">PM10</string>
     <string name="air_value_ugm3">%1$s µg/m³</string>
-    <string name="air_source_live">Live (CAMS model via Open-Meteo)</string>
-    <string name="air_source_simulated">Simulated</string>
     <string name="air_attribution">Air quality data: Open-Meteo.com (CAMS), CC BY 4.0. Modelled for the area, not measured at the station.</string>
     <string name="air_some_simulated">Some values shown are simulated.</string>
-    <string name="air_categories_note">Categories follow the US EPA AQI breakpoints for PM2.5 and PM10.</string>
+    <string name="air_categories_note">Categories follow the US EPA air quality index (AQI) bands.</string>
     <string name="air_chart_description">PM2.5 and PM10 over the last 24 hours, %1$d readings. PM2.5 from %2$s to %3$s, PM10 from %4$s to %5$s µg/m³.</string>
-    <string name="air_category_good">Good</string>
-    <string name="air_category_moderate">Moderate</string>
-    <string name="air_category_unhealthy_sensitive">Unhealthy for sensitive groups</string>
-    <string name="air_category_unhealthy">Unhealthy</string>
-    <string name="air_category_very_unhealthy">Very unhealthy</string>
-    <string name="air_category_hazardous">Hazardous</string>
-    <!-- Same order as AirCategoryStyle.CATEGORIES. -->
-    <string-array name="air_category_labels">
-        <item>@string/air_category_good</item>
-        <item>@string/air_category_moderate</item>
-        <item>@string/air_category_unhealthy_sensitive</item>
-        <item>@string/air_category_unhealthy</item>
-        <item>@string/air_category_very_unhealthy</item>
-        <item>@string/air_category_hazardous</item>
-    </string-array>
 
-    <string name="water_title">Water Quality</string>
-    <string name="water_current_title">Current water quality</string>
     <!-- Word for word from docs/thresholds.md section 2; replaced by the server's disclaimer field when it arrives. -->
     <string name="water_disclaimer">These values are simulated indicators, not a laboratory test. Do not use them to decide whether water is safe to drink. If the status is Caution or Needs further testing, have the water tested by an accredited laboratory.</string>
     <string name="water_level_normal">Normal</string>
@@ -218,13 +159,10 @@
     <string name="water_chart_description">%1$s over the last 24 hours, %2$d readings, from %3$s to %4$s.</string>
 
     <!-- Alerts (L1/L2) -->
-    <string name="feature_alerts_title">Alerts</string>
-    <string name="feature_alerts_subtitle">Air and water warnings</string>
     <string name="alerts_title">Alerts</string>
     <string name="alerts_loading">Loading alerts</string>
     <string name="alerts_empty">No alerts right now</string>
     <string name="alerts_truncated">Showing the newest %1$d of %2$d alerts.</string>
-    <string name="alerts_badge_description">%1$s unread alerts</string>
     <string name="alert_severity_info">Info</string>
     <string name="alert_severity_warning">Warning</string>
     <string name="alert_severity_critical">Critical</string>
@@ -236,22 +174,18 @@
     </string-array>
 
     <!-- Settings (U1/U2) and the Home hint -->
-    <string name="home_station_hint">Choose your home station to get alerts</string>
-    <string name="home_station_hint_action">Open settings</string>
-    <string name="settings_title">Settings</string>
-    <string name="settings_loading">Loading your settings</string>
-    <string name="settings_saving">Saving your settings</string>
-    <string name="settings_saved">Settings saved</string>
+    <string name="settings_loading">Loading My Area</string>
+    <string name="settings_saving">Saving</string>
+    <string name="settings_saved">Saved</string>
     <string name="settings_save">Save</string>
     <string name="settings_display_name">Display name (optional)</string>
-    <string name="settings_display_name_help">Shown on your pollution reports</string>
-    <string name="settings_home_station">Home station</string>
+    <string name="settings_display_name_help">Shown on your reports</string>
+    <string name="settings_home_station">Station</string>
     <string name="settings_home_station_help">Alerts are about this station</string>
-    <string name="settings_alerts_section">Alerts</string>
     <string name="settings_alerts_help">You get an air alert when a reading reaches either level. Lower levels mean more alerts.</string>
-    <string name="settings_pm25">PM2.5 alert level</string>
+    <string name="settings_pm25">Fine dust (PM2.5) alert level</string>
     <string name="settings_pm25_help">Default 55.5, where Unhealthy starts</string>
-    <string name="settings_pm10">PM10 alert level</string>
+    <string name="settings_pm10">Coarse dust (PM10) alert level</string>
     <string name="settings_pm10_help">Default 255, where Unhealthy starts</string>
     <string name="settings_unit_ugm3">µg/m³</string>
     <string name="settings_water_alerts">Water quality alerts</string>
@@ -263,12 +197,10 @@
     <string name="settings_error_name_length">Use 2 to 60 characters, or leave it empty</string>
 
     <!-- Plantation advisor (P1-P3) -->
-    <string name="plantation_title">Plantation Advisor</string>
     <string name="plantation_species_title">Species</string>
     <string name="plantation_region">Region</string>
     <string name="plantation_season_spring">Spring (Feb–Apr)</string>
     <string name="plantation_season_monsoon">Monsoon (Jul–Sep)</string>
-    <string name="plantation_loading">Loading species</string>
     <string name="plantation_empty">No species listed for this region and season yet</string>
     <string name="plantation_water_need">Water need: %1$s</string>
     <!-- Same order as PlantationFormat.WATER_NEEDS. -->
@@ -281,7 +213,6 @@
     <string name="plantation_water_medium">Medium</string>
     <string name="plantation_water_high">High</string>
     <string name="plantation_disclaimer">General guidance only, not agronomic advice: check with a local nursery or forest department before planting.</string>
-    <string name="plantation_log_title">Log a planting</string>
     <string name="plantation_tree_count">Number of plants</string>
     <string name="plantation_location">Where you planted</string>
     <string name="plantation_planted_on">Planting date</string>

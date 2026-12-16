@@ -1,30 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Rainwater calculator (R1): input card, loading / idle / error states, result card with a 7-day chart. -->
+<!-- Save rainwater: your roof, where you are, where the rain comes from, then the result. -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/eco_background"
+    android:background="@color/ds_paper"
     tools:context=".ui.rainwater.RainwaterActivity">
 
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/appBar"
+        style="@style/Widget.Ds.AppBar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/eco_primary">
+        android:layout_height="wrap_content">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
+            style="@style/Widget.Ds.Toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="@color/eco_primary"
-            app:navigationContentDescription="@string/action_back"
-            app:navigationIcon="@drawable/ic_arrow_back"
-            app:navigationIconTint="@color/eco_on_primary"
-            app:title="@string/rainwater_title"
-            app:titleTextColor="@color/eco_on_primary" />
+            app:title="@string/ui_rainwater_title" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView
@@ -38,69 +34,246 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:padding="@dimen/ds_space_4">
 
-            <!-- ===== Input card ===== -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardBackgroundColor="@color/eco_card"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/eco_outline_variant"
-                app:strokeWidth="1dp">
+                android:layout_marginBottom="@dimen/ds_space_3">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="@dimen/ds_space_4">
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:accessibilityHeading="true"
                         android:text="@string/rainwater_section_roof"
-                        android:textAppearance="?attr/textAppearanceTitleMedium"
-                        android:textColor="@color/eco_on_surface" />
+                        android:textAppearance="@style/TextAppearance.Ds.Title" />
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/roofAreaLayout"
-                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        style="@style/Widget.Ds.TextInput"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
+                        android:layout_marginTop="@dimen/ds_space_3"
                         android:hint="@string/rainwater_roof_area_hint"
-                        app:helperText="@string/rainwater_roof_area_helper">
+                        app:helperText="@string/rainwater_roof_area_helper"
+                        app:suffixText="@string/ui_unit_m2">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/roofArea"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:imeOptions="actionNext"
                             android:inputType="numberDecimal"
-                            android:maxLength="10" />
+                            android:maxLength="8"
+                            android:saveEnabled="false" />
                     </com.google.android.material.textfield.TextInputLayout>
 
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:id="@+id/roofTypeLayout"
-                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                    <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:hint="@string/rainwater_roof_type_hint">
+                        android:layout_marginTop="@dimen/ds_space_4"
+                        android:text="@string/rainwater_roof_type_hint"
+                        android:textAppearance="@style/TextAppearance.Ds.Label" />
 
-                        <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                            android:id="@+id/roofType"
+                    <GridLayout
+                        android:id="@+id/roofTiles"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/ds_space_1" />
+
+                    <TextView
+                        android:id="@+id/roofTypeError"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.Ds.Caption"
+                        android:textColor="@color/ds_error"
+                        android:visibility="gone" />
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/ds_space_3">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/ds_space_4">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:accessibilityHeading="true"
+                        android:text="@string/rainwater_section_location"
+                        android:textAppearance="@style/TextAppearance.Ds.Title" />
+                    <!-- The chosen place: one readable line, the coordinates in small text. -->
+                    <LinearLayout
+                        android:id="@+id/selectedPlace"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/placeLine"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:inputType="none" />
+                            android:textAppearance="@style/TextAppearance.Ds.Title"
+                            tools:text="Islamabad" />
+
+                        <TextView
+                            android:id="@+id/placeCoordinates"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.Ds.Caption"
+                            tools:text="33.6844, 73.0479" />
+
+                        <TextView
+                            android:id="@+id/locationError"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:textColor="@color/ds_error"
+                            android:visibility="gone" />
+                    </LinearLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/placeSearchLayout"
+                        style="@style/Widget.Ds.TextInput.Dropdown"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:hint="@string/rainwater_search_hint">
+
+                        <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                            android:id="@+id/placeSearch"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:imeOptions="actionDone"
+                            android:inputType="text"
+                            android:saveEnabled="false" />
                     </com.google.android.material.textfield.TextInputLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/pickOnMap"
+                            style="@style/Widget.Ds.Button.Secondary"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="8dp"
+                            android:text="@string/rainwater_pick_on_map" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/useLocation"
+                            style="@style/Widget.Ds.Button.Secondary"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/rainwater_use_my_location" />
+                    </LinearLayout>
+
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/ds_space_3">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/ds_space_4">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:accessibilityHeading="true"
+                        android:text="@string/ui_rain_source_title"
+                        android:textAppearance="@style/TextAppearance.Ds.Title" />
+
+                    <GridLayout
+                        android:id="@+id/sourceTiles"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/ds_space_3" />
+
+                    <TextView
+                        android:id="@+id/forecastNote"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/ds_space_2"
+                        android:text="@string/rainwater_forecast_note"
+                        android:textAppearance="@style/TextAppearance.Ds.Caption" />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/manualRainfallLayout"
+                        style="@style/Widget.Ds.TextInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/ds_space_3"
+                        android:hint="@string/rainwater_manual_rainfall_hint"
+                        android:visibility="gone"
+                        app:helperText="@string/rainwater_manual_rainfall_helper"
+                        app:suffixText="@string/ui_unit_mm">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/manualRainfall"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="numberDecimal"
+                            android:maxLength="8"
+                            android:saveEnabled="false" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/ds_space_3">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/ds_space_4">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:accessibilityHeading="true"
+                        android:text="@string/ui_household_title"
+                        android:textAppearance="@style/TextAppearance.Ds.Title" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/ds_space_1"
+                        android:text="@string/ui_household_intro"
+                        android:textAppearance="@style/TextAppearance.Ds.Caption" />
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/householdSizeLayout"
+                        style="@style/Widget.Ds.TextInput"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="@dimen/ds_space_3"
                         android:hint="@string/rainwater_household_hint"
                         app:helperText="@string/rainwater_household_help">
 
@@ -109,14 +282,16 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:inputType="number"
+                            android:maxLength="3"
                             android:saveEnabled="false" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/storageDaysLayout"
+                        style="@style/Widget.Ds.TextInput"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="@dimen/ds_space_3"
                         android:hint="@string/rainwater_storage_days_hint"
                         app:helperText="@string/rainwater_storage_days_help">
 
@@ -125,346 +300,295 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:inputType="number"
+                            android:maxLength="3"
                             android:saveEnabled="false" />
                     </com.google.android.material.textfield.TextInputLayout>
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:text="@string/rainwater_section_location"
-                        android:textAppearance="?attr/textAppearanceTitleMedium"
-                        android:textColor="@color/eco_on_surface" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:baselineAligned="false"
-                        android:orientation="horizontal">
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/latitudeLayout"
-                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginEnd="6dp"
-                            android:layout_weight="1"
-                            android:hint="@string/rainwater_latitude_hint">
-
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/latitude"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:imeOptions="actionNext"
-                                android:inputType="numberDecimal|numberSigned"
-                                android:maxLength="12" />
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/longitudeLayout"
-                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="6dp"
-                            android:layout_weight="1"
-                            android:hint="@string/rainwater_longitude_hint">
-
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/longitude"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:imeOptions="actionDone"
-                                android:inputType="numberDecimal|numberSigned"
-                                android:maxLength="12" />
-                        </com.google.android.material.textfield.TextInputLayout>
-                    </LinearLayout>
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/useLocation"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="@string/rainwater_use_my_location" />
-
-                    <com.google.android.material.materialswitch.MaterialSwitch
-                        android:id="@+id/manualSwitch"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:text="@string/rainwater_manual_switch"
-                        android:textAppearance="?attr/textAppearanceBodyLarge" />
-
-                    <TextView
-                        android:id="@+id/forecastNote"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/rainwater_forecast_note"
-                        android:textAppearance="?attr/textAppearanceBodySmall"
-                        android:textColor="@color/eco_on_surface_variant" />
-
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:id="@+id/manualRainfallLayout"
-                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:hint="@string/rainwater_manual_rainfall_hint"
-                        android:visibility="gone"
-                        app:helperText="@string/rainwater_manual_rainfall_helper"
-                        tools:visibility="visible">
-
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/manualRainfall"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:imeOptions="actionDone"
-                            android:inputType="numberDecimal"
-                            android:maxLength="8" />
-                    </com.google.android.material.textfield.TextInputLayout>
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/calculate"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:text="@string/rainwater_calculate" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- ===== Idle / loading ===== -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/calculate"
+                style="@style/Widget.Ds.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/ds_space_3"
+                android:text="@string/rainwater_calculate" />
+
             <TextView
                 android:id="@+id/idleHint"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
                 android:gravity="center"
+                android:padding="@dimen/ds_space_2"
                 android:text="@string/rainwater_idle_hint"
-                android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:textColor="@color/eco_on_surface_variant" />
+                android:textAppearance="@style/TextAppearance.Ds.Caption" />
 
-            <ProgressBar
+            <!-- Loading: a pulsing skeleton, never an empty gap. -->
+            <com.google.android.material.card.MaterialCardView
                 android:id="@+id/progress"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="24dp"
-                android:contentDescription="@string/rainwater_loading"
-                android:indeterminateTint="@color/eco_primary"
-                android:visibility="gone"
-                tools:visibility="visible" />
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone">
 
-            <!-- ===== Error card ===== -->
+                <include
+                    android:id="@+id/loadingState"
+                    layout="@layout/ds_state_loading" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Error: what went wrong, the manual-rainfall hint for WEATHER_UNAVAILABLE, and Retry. -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/errorCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
                 android:visibility="gone"
-                app:cardBackgroundColor="@color/eco_card"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/eco_error"
-                app:strokeWidth="1dp"
                 tools:visibility="visible">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="@dimen/ds_space_4">
 
                     <TextView
                         android:id="@+id/errorMessage"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textAppearance="?attr/textAppearanceBodyLarge"
-                        android:textColor="@color/eco_error"
-                        tools:text="Weather forecast is unavailable right now." />
+                        android:textAppearance="@style/TextAppearance.Ds.BodyLarge"
+                        android:textColor="@color/ds_error"
+                        tools:text="Cannot reach the server." />
 
                     <TextView
                         android:id="@+id/weatherHint"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="@dimen/ds_space_2"
                         android:text="@string/rainwater_weather_unavailable_hint"
-                        android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textColor="@color/eco_on_surface"
-                        android:visibility="gone"
-                        tools:visibility="visible" />
+                        android:textAppearance="@style/TextAppearance.Ds.Body"
+                        android:visibility="gone" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/retry"
-                        style="@style/Widget.Material3.Button.TextButton"
+                        style="@style/Widget.Ds.Button.Secondary"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_gravity="end"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="@dimen/ds_space_3"
                         android:text="@string/action_retry" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- ===== Result card ===== -->
+
+            <!-- ===== Result ===== -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/resultCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
                 android:visibility="gone"
-                app:cardBackgroundColor="@color/eco_card"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/eco_outline_variant"
-                app:strokeWidth="1dp"
                 tools:visibility="visible">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
+                    android:orientation="vertical">
 
-                    <TextView
+                    <View
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/rainwater_result_label"
-                        android:textAppearance="?attr/textAppearanceTitleSmall"
-                        android:textColor="@color/eco_on_surface_variant" />
+                        android:layout_height="6dp"
+                        android:background="@color/ds_tide" />
 
-                    <TextView
-                        android:id="@+id/harvested"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="?attr/textAppearanceDisplaySmall"
-                        android:textColor="@color/eco_primary"
-                        tools:text="2,465 L" />
-
-                    <TextView
-                        android:id="@+id/suggestedTank"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textAppearance="?attr/textAppearanceTitleMedium"
-                        android:textColor="@color/eco_on_surface"
-                        tools:text="Suggested tank: 3,000 L" />
-
-                    <!-- Only when the request had a household. -->
                     <LinearLayout
-                        android:id="@+id/sizingBlock"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
                         android:orientation="vertical"
-                        android:visibility="gone">
+                        android:padding="@dimen/ds_space_5">
 
                         <TextView
-                            android:id="@+id/sizingCovers"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:textAppearance="?attr/textAppearanceTitleMedium"
-                            android:textColor="@color/eco_on_surface"
-                            tools:text="Covers about 8.5 days of household use" />
+                            android:text="@string/rainwater_result_label"
+                            android:textAppearance="@style/TextAppearance.Ds.Overline" />
 
                         <TextView
-                            android:id="@+id/sizingTank"
-                            android:layout_width="match_parent"
+                            android:id="@+id/harvested"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:textAppearance="?attr/textAppearanceTitleMedium"
-                            android:textColor="@color/eco_primary"
-                            tools:text="Recommended tank: 5,000 L" />
+                            android:layout_marginTop="@dimen/ds_space_2"
+                            android:textAppearance="@style/TextAppearance.Ds.Display"
+                            tools:text="2,465 L" />
+
+                        <com.ecopulse.app.ui.common.StatusChip
+                            android:id="@+id/sourceChip"
+                            style="@style/Widget.Ds.StatusChip"
+                            android:layout_marginTop="@dimen/ds_space_2"
+                            tools:text="Live forecast" />
 
                         <TextView
-                            android:id="@+id/sizingExact"
+                            android:id="@+id/fetchedAt"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:textAppearance="?attr/textAppearanceBodySmall"
-                            android:textColor="@color/eco_on_surface_variant"
-                            tools:text="Calculated need: 4,080 L, rounded up to a common tank size" />
+                            android:layout_marginTop="@dimen/ds_space_1"
+                            android:textAppearance="@style/TextAppearance.Ds.Caption"
+                            tools:text="Forecast fetched 7 Dec 2026, 3:48 PM" />
+
+                        <!-- The tank to build: the main takeaway. -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/ds_space_4"
+                            android:background="@drawable/ds_bg_lichen"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="@dimen/ds_space_4">
+
+                            <ImageView
+                                style="@style/Widget.Ds.RowIcon"
+                                app:srcCompat="@drawable/ic_ds_rainwater"
+                                app:tint="@color/ds_tide_deep" />
+
+                            <TextView
+                                android:id="@+id/suggestedTank"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="@dimen/ds_space_3"
+                                android:layout_weight="1"
+                                android:textAppearance="@style/TextAppearance.Ds.Title"
+                                tools:text="Suggested tank: 2,000 L" />
+                        </LinearLayout>
+
+                        <!-- Only when the request had a household. -->
+                        <LinearLayout
+                            android:id="@+id/sizingBlock"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/ds_space_4"
+                            android:orientation="vertical"
+                            android:visibility="gone"
+                            tools:visibility="visible">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/ui_sizing_title"
+                                android:textAppearance="@style/TextAppearance.Ds.Overline" />
+
+                            <TextView
+                                android:id="@+id/sizingCovers"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/ds_space_2"
+                                android:textAppearance="@style/TextAppearance.Ds.Headline"
+                                tools:text="Covers about 4.5 days" />
+
+                            <TextView
+                                android:id="@+id/sizingTank"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/ds_space_1"
+                                android:textAppearance="@style/TextAppearance.Ds.Title"
+                                tools:text="Recommended tank: 1,500 L" />
+
+                            <TextView
+                                android:id="@+id/sizingExact"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/ds_space_1"
+                                android:textAppearance="@style/TextAppearance.Ds.Body"
+                                tools:text="Exact need: 1,432 L" />
+
+                            <TextView
+                                android:id="@+id/sizingAssumption"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/ds_space_1"
+                                android:textAppearance="@style/TextAppearance.Ds.Caption"
+                                tools:text="Assumes 50 litres per person per day" />
+
+                            <TextView
+                                android:id="@+id/sizingNote"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/ds_space_2"
+                                android:textAppearance="@style/TextAppearance.Ds.Caption"
+                                tools:text="Rounded up to a common tank size." />
+                        </LinearLayout>
+
+                        <View
+                            style="@style/Widget.Ds.Divider"
+                            android:layout_marginVertical="@dimen/ds_space_4" />
 
                         <TextView
-                            android:id="@+id/sizingAssumption"
+                            android:id="@+id/totalRainfall"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:textAppearance="?attr/textAppearanceBodySmall"
-                            android:textColor="@color/eco_on_surface_variant"
-                            tools:text="Assumes 100 litres per person per day for non-drinking use." />
+                            android:drawablePadding="@dimen/ds_space_2"
+                            android:gravity="center_vertical"
+                            android:minHeight="@dimen/ds_space_6"
+                            android:textAppearance="@style/TextAppearance.Ds.Label"
+                            app:drawableStartCompat="@drawable/ic_ds_cloud"
+                            app:drawableTint="@color/ds_tide"
+                            tools:text="Total rainfall: 12.3 mm" />
 
                         <TextView
-                            android:id="@+id/sizingNote"
+                            android:id="@+id/chartTitle"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:textAppearance="?attr/textAppearanceBodySmall"
-                            android:textColor="@color/eco_on_surface_variant" />
+                            android:layout_marginTop="@dimen/ds_space_3"
+                            android:text="@string/rainwater_chart_title"
+                            android:textAppearance="@style/TextAppearance.Ds.Overline" />
+
+                        <com.ecopulse.app.ui.common.BarChartView
+                            android:id="@+id/chart"
+                            android:layout_width="match_parent"
+                            android:layout_height="160dp"
+                            android:layout_marginTop="@dimen/ds_space_2" />
+
+                        <!-- How it is worked out, in one line, with the numbers behind it a tap away. -->
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/ds_space_4"
+                            android:text="@string/ui_formula_plain"
+                            android:textAppearance="@style/TextAppearance.Ds.Body" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/learnMore"
+                            style="@style/Widget.Ds.Button.Text"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/ui_learn_more" />
+
+                        <LinearLayout
+                            android:id="@+id/formulaBlock"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:visibility="gone">
+
+                            <TextView
+                                android:id="@+id/runoffFactor"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textAppearance="@style/TextAppearance.Ds.Caption"
+                                tools:text="Runoff factor: 0.90" />
+
+                            <TextView
+                                android:id="@+id/formula"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/ds_space_1"
+                                android:textAppearance="@style/TextAppearance.Ds.Caption"
+                                tools:text="harvest = rain x area x runoff" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/credit"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/ds_space_3"
+                            android:text="@string/ui_open_meteo_credit"
+                            android:textAppearance="@style/TextAppearance.Ds.LabelSmall"
+                            android:textColor="@color/ds_ink_soft" />
                     </LinearLayout>
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/sourceChip"
-                        style="@style/Widget.Material3.Chip.Assist"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:clickable="false"
-                        android:focusable="false"
-                        tools:text="Live forecast" />
-
-                    <TextView
-                        android:id="@+id/fetchedAt"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="?attr/textAppearanceBodySmall"
-                        android:textColor="@color/eco_on_surface_variant"
-                        tools:text="Forecast fetched 7 Dec 2026, 3:48 PM" />
-
-                    <com.google.android.material.divider.MaterialDivider
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:layout_marginBottom="12dp" />
-
-                    <TextView
-                        android:id="@+id/totalRainfall"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="?attr/textAppearanceBodyLarge"
-                        android:textColor="@color/eco_on_surface"
-                        tools:text="Total rainfall: 29.0 mm" />
-
-                    <TextView
-                        android:id="@+id/runoffFactor"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:textAppearance="?attr/textAppearanceBodyLarge"
-                        android:textColor="@color/eco_on_surface"
-                        tools:text="Runoff factor: 0.85" />
-
-                    <TextView
-                        android:id="@+id/chartTitle"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:text="@string/rainwater_chart_title"
-                        android:textAppearance="?attr/textAppearanceTitleSmall"
-                        android:textColor="@color/eco_on_surface" />
-
-                    <com.ecopulse.app.ui.common.BarChartView
-                        android:id="@+id/chart"
-                        android:layout_width="match_parent"
-                        android:layout_height="180dp"
-                        android:layout_marginTop="8dp" />
-
-                    <TextView
-                        android:id="@+id/formula"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:textAppearance="?attr/textAppearanceBodySmall"
-                        android:textColor="@color/eco_on_surface_variant"
-                        tools:text="Harvested water (L) = Rainfall (mm) x Roof area (m2) x Runoff factor" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>

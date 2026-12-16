@@ -1,0 +1,212 @@
+[
+ {
+  "name": "Islamabad",
+  "lat": 33.6844,
+  "lon": 73.0479
+ },
+ {
+  "name": "Rawalpindi",
+  "lat": 33.5651,
+  "lon": 73.0169
+ },
+ {
+  "name": "Lahore",
+  "lat": 31.5204,
+  "lon": 74.3587
+ },
+ {
+  "name": "Karachi",
+  "lat": 24.8607,
+  "lon": 67.0011
+ },
+ {
+  "name": "Peshawar",
+  "lat": 34.0151,
+  "lon": 71.5249
+ },
+ {
+  "name": "Quetta",
+  "lat": 30.1798,
+  "lon": 66.975
+ },
+ {
+  "name": "Faisalabad",
+  "lat": 31.4504,
+  "lon": 73.135
+ },
+ {
+  "name": "Multan",
+  "lat": 30.1575,
+  "lon": 71.5249
+ },
+ {
+  "name": "Hyderabad",
+  "lat": 25.396,
+  "lon": 68.3578
+ },
+ {
+  "name": "Gujranwala",
+  "lat": 32.1877,
+  "lon": 74.1945
+ },
+ {
+  "name": "Sialkot",
+  "lat": 32.4945,
+  "lon": 74.5229
+ },
+ {
+  "name": "Abbottabad",
+  "lat": 34.1463,
+  "lon": 73.2117
+ },
+ {
+  "name": "Murree",
+  "lat": 33.907,
+  "lon": 73.3943
+ },
+ {
+  "name": "Gilgit",
+  "lat": 35.9208,
+  "lon": 74.308
+ },
+ {
+  "name": "Muzaffarabad",
+  "lat": 34.37,
+  "lon": 73.4711
+ },
+ {
+  "name": "Bahawalpur",
+  "lat": 29.3956,
+  "lon": 71.6836
+ },
+ {
+  "name": "Sargodha",
+  "lat": 32.074,
+  "lon": 72.6861
+ },
+ {
+  "name": "Sukkur",
+  "lat": 27.7052,
+  "lon": 68.8574
+ },
+ {
+  "name": "Larkana",
+  "lat": 27.56,
+  "lon": 68.2264
+ },
+ {
+  "name": "Mardan",
+  "lat": 34.1989,
+  "lon": 72.0231
+ },
+ {
+  "name": "Mingora (Swat)",
+  "lat": 34.7717,
+  "lon": 72.36
+ },
+ {
+  "name": "Kohat",
+  "lat": 33.5869,
+  "lon": 71.4414
+ },
+ {
+  "name": "Dera Ismail Khan",
+  "lat": 31.8626,
+  "lon": 70.9019
+ },
+ {
+  "name": "Gwadar",
+  "lat": 25.1264,
+  "lon": 62.3225
+ },
+ {
+  "name": "Sheikhupura",
+  "lat": 31.7167,
+  "lon": 73.985
+ },
+ {
+  "name": "Rahim Yar Khan",
+  "lat": 28.4202,
+  "lon": 70.2952
+ },
+ {
+  "name": "Jhelum",
+  "lat": 32.9425,
+  "lon": 73.7257
+ },
+ {
+  "name": "Gujrat",
+  "lat": 32.5731,
+  "lon": 74.0789
+ },
+ {
+  "name": "Sahiwal",
+  "lat": 30.6682,
+  "lon": 73.1114
+ },
+ {
+  "name": "Okara",
+  "lat": 30.8138,
+  "lon": 73.4534
+ },
+ {
+  "name": "Mirpur (AJK)",
+  "lat": 33.1478,
+  "lon": 73.7518
+ },
+ {
+  "name": "Skardu",
+  "lat": 35.2971,
+  "lon": 75.6333
+ },
+ {
+  "name": "Chitral",
+  "lat": 35.8518,
+  "lon": 71.7864
+ },
+ {
+  "name": "Taxila",
+  "lat": 33.7463,
+  "lon": 72.8397
+ },
+ {
+  "name": "Attock",
+  "lat": 33.766,
+  "lon": 72.3609
+ },
+ {
+  "name": "Bannu",
+  "lat": 32.9889,
+  "lon": 70.6056
+ },
+ {
+  "name": "Nawabshah",
+  "lat": 26.2483,
+  "lon": 68.4096
+ },
+ {
+  "name": "Mansehra",
+  "lat": 34.3333,
+  "lon": 73.2
+ },
+ {
+  "name": "Hunza (Karimabad)",
+  "lat": 36.3167,
+  "lon": 74.65
+ },
+ {
+  "name": "Naran",
+  "lat": 34.9,
+  "lon": 73.65
+ },
+ {
+  "name": "Dera Ghazi Khan",
+  "lat": 30.0489,
+  "lon": 70.6455
+ },
+ {
+  "name": "Jacobabad",
+  "lat": 28.2769,
+  "lon": 68.4514
+ }
+]

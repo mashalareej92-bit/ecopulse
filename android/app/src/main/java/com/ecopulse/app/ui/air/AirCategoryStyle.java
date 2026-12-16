@@ -16,7 +16,7 @@ import java.util.List;
  */
 public final class AirCategoryStyle {
 
-    /** API values, best to worst; same order as R.array.air_category_labels. */
+    /** API values, best to worst; same order as R.array.ui_air_category_labels. */
     public static final List<String> CATEGORIES = Collections.unmodifiableList(Arrays.asList(
             "GOOD", "MODERATE", "UNHEALTHY_SENSITIVE", "UNHEALTHY", "VERY_UNHEALTHY", "HAZARDOUS"));
 
@@ -39,7 +39,7 @@ public final class AirCategoryStyle {
         return category == null ? -1 : CATEGORIES.indexOf(category);
     }
 
-    /** The label from R.array.air_category_labels; the raw value (or "") if it is unknown. */
+    /** The label from R.array.ui_air_category_labels; the raw value (or "") if it is unknown. */
     @NonNull
     public static String label(@Nullable String category, @NonNull String[] labels) {
         int i = index(category);
